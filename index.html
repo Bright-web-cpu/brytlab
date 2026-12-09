@@ -5,18 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BrytLab</title>
 <meta name="claude:search" content="BrytLab is a song analysis workstation for producers and music directors. Open a song, select a section on the waveform, and it detects the tempo, key, groove pattern, swing and every layer in the mix, including the keyboard patch and dual layers such as a grand piano with a warm pad. It produces a band sheet and step patterns you can copy and share. Dark, modern audio-editor look; works offline in the browser.">
+<meta name="description" content="BrytLab hears every layer of a song: keyboard patch and duals, vocal, bass and drums, plus tempo, key, groove and a band sheet you can share. Free, private and works offline.">
+<meta property="og:title" content="BrytLab: hear every layer, rebuild any beat">
+<meta property="og:description" content="Drop in a song and get the BPM, key, groove grid, keyboard patch and a band sheet for your players. Free, private, works offline.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://brytlab.vercel.app/"><meta property="og:image" content="https://brytlab.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0d0f12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff5d5d'/%3E%3Cpath d='M6 17h3l2-7 3 13 3-16 3 12 2-5h4' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@500&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a precise studio workstation; direct, useful, honest that results are guesses to check by ear.
    IDEA: a modern multitrack editor where the song becomes labelled lanes, a step grid and a band sheet.
    PICTURE: the track view: ruler, stereo waveform with a coral selection, beat grid lines and a playhead.
    COLOUR and TYPE: graphite UI, teal waveform, coral selection and actions, one hue per layer kind; Manrope UI, JetBrains Mono for readouts.
    LAYOUT: app bar, readout strip, track view, then panels: layers, groove grid, keys patch, band sheet. */
-:root{color-scheme:light dark;--bg:light-dark(#eef0f2,#101215);--bar:light-dark(#ffffff,#171a1e);--pan:light-dark(#ffffff,#181b20);--pan2:light-dark(#f4f6f8,#1f2329);
---ink:light-dark(#14171b,#e9ecef);--mute:light-dark(#5d6670,#99a2ad);--line:light-dark(#dde1e6,#2a2f36);--acc:#ff5d5d;--wave:light-dark(#0f9c8c,#5fd4c4);--lane:light-dark(#f7f9fa,#13161a);
+:root{color-scheme:dark;--bg:#0d0f12;--bar:#15181c;--pan:#15181c;--pan2:#1d2127;
+--ink:#eef0f2;--mute:#9aa3ae;--line:#272c33;--acc:#ff5d5d;--acc2:#ffb547;--wave:#5fd4c4;--lane:#101317;
 --voice:#ff8fb1;--keys:#ffb547;--bass:#8f9cff;--drums:#4fd1c5}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
@@ -62,7 +68,7 @@ h2{font-size:18px;margin:0 0 4px;line-height:1.25}.sub{color:var(--mute);font-si
 .seq{display:grid;grid-template-columns:7.5em repeat(16,minmax(0,1fr));gap:4px;align-items:center}
 .seq .n{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seq .c{aspect-ratio:1/1.15;border-radius:5px;background:var(--pan2);border:1px solid var(--line)}
-.seq .c.q{border-color:light-dark(#c3c9d0,#3a414a)}
+.seq .c.q{border-color:#3a414a}
 .seq .h{font-size:11px;color:var(--mute);text-align:center}
 .seq .off{opacity:.35}
 .patch{background:var(--pan2);border-radius:12px;padding:16px;margin-bottom:14px}
@@ -79,13 +85,112 @@ ol{padding-left:1.2em;margin:0}ol li{margin:5px 0;font-size:15px}
 @media(max-width:900px){.s7,.s5{grid-column:span 12}.read{grid-template-columns:repeat(3,minmax(0,1fr))}.read>div:nth-child(3){border-right:0}.read>div:nth-child(-n+3){border-bottom:1px solid var(--line)}}
 @media(max-width:600px){.tracks{grid-template-columns:1fr}.heads{display:none}.fig{height:190px}.read{grid-template-columns:repeat(2,minmax(0,1fr))}.read>div{border-right:1px solid var(--line)!important;border-bottom:1px solid var(--line)}.read>div:nth-child(2n){border-right:0!important}
 .sec{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.sec .chips{grid-column:1/-1}.sec .pt{grid-column:1/-1;grid-row:2}.lay{grid-template-columns:6px minmax(0,1fr) 3em;row-gap:6px}.lay .sw{grid-row:1/span 3;height:100%}.lay .num{grid-row:1;grid-column:3}.lay .d,.lay .bar{grid-column:2/-1}.seq{grid-template-columns:4.5em repeat(16,minmax(0,1fr));gap:2px}.seq .c{border-radius:3px}.why li{grid-template-columns:1fr;gap:0}.fname{display:none}.prog{flex-basis:100%}.read b{white-space:normal;font-size:17px}.read em{white-space:normal}pre{font-size:12px}}
+/* ---------- landing ---------- */
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.disp{font-family:Unbounded,Manrope,sans-serif;letter-spacing:-.02em}
+.nav{position:sticky;top:0;z-index:20;background:rgba(13,15,18,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+.nav .in{max-width:1240px;margin:0 auto;padding:10px max(4vw,16px);display:flex;align-items:center;gap:18px}
+.nav .logo{margin-right:auto;font-family:Unbounded,Manrope,sans-serif;font-size:19px}
+.nav a{color:var(--mute);text-decoration:none;font-weight:600;font-size:15px}.nav a:hover{color:var(--ink)}
+.nav .cta{color:#fff;background:var(--acc);padding:10px 16px;border-radius:999px}
+.hero{position:relative;overflow:hidden;background:radial-gradient(900px 520px at 85% 15%,rgba(255,93,93,.22),transparent 60%),radial-gradient(700px 480px at 10% 90%,rgba(255,181,71,.13),transparent 60%),radial-gradient(600px 400px at 60% 100%,rgba(95,212,196,.12),transparent 60%),#0d0f12}
+.hero .in{max-width:1240px;margin:0 auto;padding:clamp(40px,7vw,96px) max(4vw,16px) clamp(40px,6vw,80px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.pill{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:600;color:#ffd7b0;background:rgba(255,181,71,.1);border:1px solid rgba(255,181,71,.3);padding:6px 12px;border-radius:999px}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--acc2);box-shadow:0 0 12px var(--acc2)}
+.hero h1{font-family:Unbounded,Manrope,sans-serif;font-weight:800;font-size:clamp(36px,5.6vw,68px);line-height:1.02;letter-spacing:-.035em;margin:18px 0 18px;text-wrap:balance}
+.hero h1 span{background:linear-gradient(92deg,#ff5d5d,#ffb547 60%,#ffd27a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:clamp(17px,1.6vw,19px);color:#c4cad2;max-width:52ch;margin:0 0 28px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.big{min-height:54px;padding:0 24px;border-radius:999px;font-size:16px;font-weight:800}
+.big.primary{box-shadow:0 10px 30px rgba(255,93,93,.35)}
+.big.ghost{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.16)}
+.trust{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px;color:var(--mute);font-size:14px}
+.trust span{display:inline-flex;gap:7px;align-items:center}.trust svg{width:16px;height:16px;color:var(--wave)}
+.stage{position:relative;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);padding:16px}
+.stage .bar0{display:flex;gap:6px;align-items:center;margin:0 0 12px}.stage .bar0 i{width:10px;height:10px;border-radius:50%;background:#2c3138}
+.stage .bar0 b{margin-left:auto;font:500 12px "JetBrains Mono",monospace;color:var(--mute)}
+.stems{position:relative;height:clamp(250px,30vw,340px)}.stems canvas{position:absolute;inset:0;width:100%;height:100%}
+.chips2{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips2 span{font:500 13px "JetBrains Mono",monospace;padding:7px 11px;border-radius:10px;background:#0f1215;border:1px solid var(--line);white-space:nowrap}
+.chips2 span b{color:var(--acc2);font-weight:500}
+.wrapx{max-width:1240px;margin:0 auto;padding:clamp(48px,7vw,96px) max(4vw,16px)}
+.kick{font-size:14px;font-weight:800;color:var(--acc);margin:0 0 10px}
+h2.big2{font-family:Unbounded,Manrope,sans-serif;font-size:clamp(28px,3.6vw,44px);line-height:1.08;letter-spacing:-.03em;margin:0 0 14px;text-wrap:balance}
+.intro{color:var(--mute);max-width:60ch;margin:0 0 32px;font-size:17px}
+.feats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.feat{border-radius:18px;padding:22px;background:linear-gradient(180deg,#171a1f,#121418);border:1px solid var(--line);position:relative;overflow:hidden}
+.feat .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:16px}
+.feat .ic svg{width:24px;height:24px}
+.feat h3{font-size:18px;margin:0 0 8px;line-height:1.25}.feat p{color:var(--mute);margin:0;font-size:15px}
+.feat .who{font-size:12px;font-weight:800;color:var(--mute);margin-bottom:6px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s}
+.step{padding:24px;border-radius:18px;border:1px solid var(--line);background:#121418}
+.step b.n{font-family:Unbounded,Manrope,sans-serif;font-size:40px;line-height:1;background:linear-gradient(180deg,#ff5d5d,#ffb547);-webkit-background-clip:text;background-clip:text;color:transparent;display:block;margin-bottom:12px}
+.step h3{margin:0 0 6px;font-size:18px}.step p{margin:0;color:var(--mute);font-size:15px}
+.privacy{border-radius:24px;padding:clamp(24px,4vw,44px);background:radial-gradient(500px 260px at 90% 0%,rgba(95,212,196,.16),transparent 70%),#121418;border:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.privacy ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.privacy li{display:flex;gap:10px;align-items:flex-start;color:#c4cad2}.privacy li svg{flex:none;width:20px;height:20px;color:var(--wave);margin-top:2px}
+.faq details{border-bottom:1px solid var(--line);padding:16px 0}.faq summary{cursor:pointer;font-weight:800;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::after{content:"+";color:var(--acc);font-size:22px;line-height:1}.faq details[open] summary::after{content:"–"}
+.faq p{color:var(--mute);margin:10px 0 0;max-width:70ch}
+.labhead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin:0 0 18px}
+.labhead p{color:var(--mute);margin:0;max-width:60ch}
+#lab{background:linear-gradient(180deg,#0d0f12,#0b0d10);border-top:1px solid rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.05)}
+#lab .app{padding-top:clamp(36px,5vw,64px)}
+.card{background:linear-gradient(180deg,#16191e,#131519)}
+.tracks{box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.read{background:linear-gradient(180deg,#171a1f,#14171b)}
+footer{border-top:1px solid var(--line)}
+footer .in{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 40px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;color:var(--mute);font-size:14px}
+footer .logo{font-family:Unbounded,Manrope,sans-serif;font-size:16px;color:var(--ink);margin-right:auto}
+footer a{color:var(--ink)}
+.demo-note{font-size:13px;color:var(--mute)}
+@media(max-width:1000px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.hero .in{grid-template-columns:1fr}.privacy{grid-template-columns:1fr}.nav .hide{display:none}}
+@media(max-width:600px){.feats,.steps{grid-template-columns:1fr}.big{width:100%;justify-content:center}.nav .in{gap:12px}}
 </style>
 </head>
 <body>
-<div class="app">
+<nav class="nav"><div class="in">
+  <a class="logo" href="#top" style="color:var(--ink)"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#ff5d5d"/><path d="M6 17h3l2-7 3 13 3-16 3 12 2-5h4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>BrytLab</a>
+  <a class="hide" href="#features">Features</a><a class="hide" href="#how">How it works</a><a class="hide" href="#faq">FAQ</a>
+  <a class="cta" href="#lab">Open the lab</a>
+</div></nav>
+
+<section class="hero" id="top"><div class="in">
+  <div>
+    <span class="pill"><i></i>Free for producers and music directors</span>
+    <h1>Hear every layer. <span>Rebuild any beat.</span></h1>
+    <p class="lead">Drop in a song and BrytLab finds the tempo, the key, the groove and the exact kind of keyboard sound, even layered ones like a grand piano with a warm pad. Then it writes a band sheet your players can use tonight.</p>
+    <div class="ctas">
+      <label class="btn big primary">Analyse a song<input type="file" id="file2" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac"></label>
+      <button class="big ghost" id="demo">&#9654; Try the demo</button>
+    </div>
+    <div class="trust"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>No sign-up</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Your audio never leaves your device</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Works offline</span></div>
+  </div>
+  <div class="stage" aria-hidden="true">
+    <div class="bar0"><i></i><i></i><i></i><b>demo_song.wav · 0:16</b></div>
+    <div class="stems"><canvas id="stemcv"></canvas></div>
+    <div class="chips2"><span><b>120</b> BPM</span><span>Key <b>C major</b></span><span>Grand piano <b>+</b> Warm pad</span><span>Backbeat</span></div>
+  </div>
+</div></section>
+
+<section id="features"><div class="wrapx">
+  <p class="kick">What you get</p>
+  <h2 class="big2">From a song to a rehearsal plan in under a minute</h2>
+  <p class="intro">Built for the people who have to turn a recording into a live band or a fresh production, fast.</p>
+  <div class="feats">
+    <div class="feat"><div class="ic" style="background:rgba(255,181,71,.14);color:#ffb547"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v8M11 5v8M15 5v8M19 5v8"/></svg></div><div class="who">For keyboardists</div><h3>Name that keys sound</h3><p>Grand piano, electric piano, organ, pads, strings or bells, and whether two sounds are layered as a dual.</p></div>
+    <div class="feat"><div class="ic" style="background:rgba(95,212,196,.14);color:#5fd4c4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="4" height="4" rx="1"/><rect x="10" y="4" width="4" height="4" rx="1"/><rect x="17" y="10" width="4" height="4" rx="1"/><rect x="3" y="16" width="4" height="4" rx="1"/><rect x="10" y="16" width="4" height="4" rx="1"/></svg></div><div class="who">For producers</div><h3>Rebuild the beat</h3><p>BPM, swing and a 16-step grid of kick, snare, hats, bass and chords, ready to copy into your DAW.</p></div>
+    <div class="feat"><div class="ic" style="background:rgba(255,93,93,.14);color:#ff5d5d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></div><div class="who">For music directors</div><h3>Band sheet in one tap</h3><p>Tempo, key, the chords in the key and every player's part and sound. Paste it straight into the band chat.</p></div>
+    <div class="feat"><div class="ic" style="background:rgba(143,156,255,.14);color:#8f9cff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h5M10 7h11M3 12h9M14 12h7M3 17h3M8 17h13"/></svg></div><div class="who">For arrangers</div><h3>Map the whole song</h3><p>Analyse up to 5 minutes and see what plays in each part: who comes in at the intro, the verse and the drop.</p></div>
+  </div>
+</div></section>
+
+<section id="lab"><div class="app">
+<div class="labhead"><div><p class="kick">The lab</p><h2 class="big2" style="margin:0">Open a song and analyse it</h2></div><p>Select up to 5 minutes on the waveform, press Analyse, and every panel below fills in.</p></div>
 <header>
-  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#ff5d5d"/><path d="M6 17h3l2-7 3 13 3-16 3 12 2-5h4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>BrytLab</div>
-  <span class="fname" id="fname">No song open</span>
+  <span class="fname" id="fname" style="margin-right:auto">No song open</span>
   <label class="btn">Open song<input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac"></label>
   <button id="play" disabled>&#9654; Play</button>
   <button id="go" class="primary" disabled>Analyse section</button>
@@ -151,7 +256,41 @@ ol{padding-left:1.2em;margin:0}ol li{margin:5px 0;font-size:15px}
     </ul>
   </section>
 </div>
-</div>
+</div></section>
+
+<section id="how"><div class="wrapx">
+  <p class="kick">How it works</p>
+  <h2 class="big2">Three steps, no learning curve</h2>
+  <div class="steps" style="margin-top:28px">
+    <div class="step"><b class="n">1</b><h3>Open a song</h3><p>MP3, WAV, M4A or OGG from your phone or computer. Or press Try the demo to see it in action.</p></div>
+    <div class="step"><b class="n">2</b><h3>Pick the part</h3><p>Drag across the waveform, up to 5 minutes. For the keys sound, an intro or a part without singing works best.</p></div>
+    <div class="step"><b class="n">3</b><h3>Share the results</h3><p>Copy the band sheet to your group chat, or use the groove grid to rebuild the beat in your DAW.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrapx" style="padding-top:0">
+  <div class="privacy">
+    <div><p class="kick">Private by design</p><h2 class="big2">Your music never leaves your device</h2><p class="intro" style="margin:0">BrytLab listens inside your browser. There's no upload, no account and no server, so unreleased songs and client work stay yours.</p></div>
+    <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Runs fully in your browser</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Works offline once the page is open, or download the offline copy below</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Free to use, no sign-up</li></ul>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrapx" style="padding-top:0">
+  <p class="kick">FAQ</p>
+  <h2 class="big2">Good to know</h2>
+  <div class="faq">
+    <details><summary>How accurate is it?</summary><p>Tempo, key and the drum pattern are usually reliable on clear sections. Naming the keyboard sound is an informed guess from how the notes strike, fade and spread in stereo, so always confirm by ear. Busy mixes, heavy reverb, vocals and guitars can blur the result.</p></details>
+    <details><summary>Can it name the exact keyboard or preset?</summary><p>No. It tells you the family of sound (for example a tine electric piano with tremolo, or a grand piano layered with a warm pad) and gives you a starting setup to dial in on your own keyboard.</p></details>
+    <details><summary>Which instruments does it detect?</summary><p>Lead vocal, keyboard sounds and their layers, bass (plucked, 808 or sub), kick, snare or clap and hi-hats. Guitars and brass are not identified yet.</p></details>
+    <details><summary>Does it work offline?</summary><p>Yes. Everything runs on your device. Download the offline copy and open it any time, even without internet.</p></details>
+  </div>
+</div></section>
+
+<footer><div class="in">
+  <span class="logo" style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#ff5d5d"/><path d="M6 17h3l2-7 3 13 3-16 3 12 2-5h4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>BrytLab</span>
+  <span>Made for producers and music directors.</span>
+  <a id="offline" href="index.html" download="BrytLab.html">Download offline copy</a>
+</div></footer>
 
 <script id="an">/* Keyboard tone analyzer: pure JS DSP, runs in browser and Node.
    Input: mid and side Float32Arrays at SR (22050). Output: features + ranked patch guesses. */
@@ -704,8 +843,13 @@ $('file').addEventListener('change', (e) => { const f = e.target.files[0]; if (f
 
 async function load(file) {
   stop(); fileName = file.name; $('fname').textContent = file.name; setStatus('Decoding audio…', 0.05);
-  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); buf = await ctx.decodeAudioData(await file.arrayBuffer()); }
+  let b;
+  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); b = await ctx.decodeAudioData(await file.arrayBuffer()); }
   catch (err) { buf = null; setStatus('This file could not be decoded. Try an MP3 or WAV.', 0); updSel(); return; }
+  setBuf(b, file.name);
+}
+function setBuf(b, name) {
+  stop(); buf = b; fileName = name; $('fname').textContent = name;
   const ch = buf.getChannelData(0), ch2 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : ch, bins = 3000, step = Math.max(1, Math.floor(ch.length / bins));
   peaks = new Float32Array(bins); let mx = 0;
   for (let i = 0; i < bins; i++) { let m = 0; for (let j = i * step; j < (i + 1) * step && j < ch.length; j += 8) m = Math.max(m, Math.abs(ch[j]), Math.abs(ch2[j])); peaks[i] = m; mx = Math.max(mx, m); }
@@ -846,6 +990,94 @@ $('dl').addEventListener('click', () => {
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([$('sheet').textContent], { type: 'text/plain' })); a.download = `BrytLab sheet - ${(fileName || 'song').replace(/\.[^.]+$/, '')}.txt`; document.body.appendChild(a); a.click(); a.remove(); $('copied').textContent = 'Saved to your downloads.'; }
   catch (e) { $('copied').textContent = 'Saving is blocked here. Use Copy instead.'; }
 });
+
+// ---------- landing: hero file button, demo song, stem animation ----------
+$('file2').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) { goLab(); load(f); } });
+function goLab() { const l = $('lab'); if (l && l.scrollIntoView) l.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+try { if (window.self !== window.top) $('offline').hidden = true; } catch (e) { $('offline').hidden = true; }
+
+function makeDemo() {
+  const R0 = 22050, DUR = 16, n = R0 * DUR, L = new Float32Array(n), R = new Float32Array(n);
+  const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const chords = [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]];
+  const note = (t0, dur, fn) => { const s0 = Math.floor(t0 * R0), len = Math.floor(dur * R0); for (let i = 0; i < len && s0 + i < n; i++) fn(s0 + i, i / R0); };
+  for (let bar = 0; bar < 8; bar++) {
+    const c = chords[bar % 4], t = bar * 2;
+    // grand piano: quarter-note chord tones plus a left-hand root
+    for (let b = 0; b < 4; b++) {
+      const m = c[b], f0 = hz(m), pan = 0.35 + 0.3 * ((m - 55) / 20);
+      note(t + b * 0.5, 2.2, (j, tt) => { let v = 0; for (let h = 1; h <= 8; h++) v += Math.sin(2 * Math.PI * f0 * h * Math.sqrt(1 + 0.0004 * h * h) * tt) * Math.exp(-(1.2 + h * 1.1) * tt) * 0.5 / h ** 1.1; v *= Math.min(1, tt / 0.003); L[j] += v * (1 - pan); R[j] += v * pan; });
+      if (b % 2 === 0) { const g = hz(c[0] - 12); note(t + b * 0.5, 2, (j, tt) => { let v = 0; for (let h = 1; h <= 6; h++) v += Math.sin(2 * Math.PI * g * h * tt) * Math.exp(-(1 + h) * tt) * 0.45 / h; v *= Math.min(1, tt / 0.003); L[j] += v * 0.55; R[j] += v * 0.45; }); }
+    }
+    // warm pad: detuned, slow attack, wide
+    for (const m of c.slice(0, 3)) { const f0 = hz(m); const ph = [rnd(), rnd(), rnd()];
+      note(t, 2.4, (j, tt) => { const env = Math.min(1, tt / 0.6) * Math.min(1, (2.4 - tt) / 0.4) * 0.05; let l = 0, r = 0;
+        [-0.1, 0.02, 0.12].forEach((d, k) => { for (let h = 1; h <= 4; h++) { l += Math.sin(2 * Math.PI * (f0 * 2 ** (d / 12) * h * tt + ph[k])) / (h * h); r += Math.sin(2 * Math.PI * (f0 * 2 ** (-d / 12) * h * tt + ph[k] * 1.7)) / (h * h); } });
+        L[j] += env * l; R[j] += env * r; }); }
+    if (bar < 2) continue; // drums and bass enter after the intro
+    const root = hz(c[0] - 24);
+    for (const [bt, len] of [[0, 0.74], [1.5, 0.24], [2, 0.98]]) note(t + bt * 0.5, len, (j, tt) => { const v = 0.5 * Math.exp(-1.6 * tt) * Math.min(1, (len - tt) / 0.03) * (Math.sin(2 * Math.PI * root * tt) + 0.35 * Math.sin(4 * Math.PI * root * tt)); L[j] += v; R[j] += v; });
+    for (const bt of [0, 2]) note(t + bt * 0.5, 0.3, (j, tt) => { const v = 0.6 * Math.sin(2 * Math.PI * 52 * tt * (1 + 1.5 * Math.exp(-tt * 30))) * Math.exp(-tt * 14); L[j] += v; R[j] += v; });
+    for (const bt of [1, 3]) note(t + bt * 0.5, 0.25, (j, tt) => { const v = (0.28 * (rnd() * 2 - 1) + 0.2 * Math.sin(2 * Math.PI * 185 * tt)) * Math.exp(-tt * 18); L[j] += v; R[j] += v; });
+    let prev = 0; for (let e = 0; e < 8; e++) note(t + e * 0.25, 0.08, (j, tt) => { const nz = rnd() * 2 - 1, v = 0.12 * (nz - prev) * Math.exp(-tt * 60); prev = nz; L[j] += v * 0.8; R[j] += v; });
+  }
+  let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i]));
+  for (let i = 0; i < n; i++) { L[i] *= 0.9 / pk; R[i] *= 0.9 / pk; }
+  return { L, R, sr: R0 };
+}
+$('demo').addEventListener('click', () => {
+  goLab(); setStatus('Building the demo song in your browser…', 0.03);
+  setTimeout(async () => {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const d = makeDemo(), b = ctx.createBuffer(2, d.L.length, d.sr); b.copyToChannel(d.L, 0); b.copyToChannel(d.R, 1);
+      setBuf(b, 'BrytLab demo (piano + warm pad, then bass and drums).wav');
+      setTimeout(() => $('go').click(), 400);
+    } catch (e) { setStatus('The demo could not be built in this browser. Try opening your own song.', 0); }
+  }, 60);
+});
+
+// hero stem animation
+{
+  const cvs = $('stemcv'), box = cvs.parentElement;
+  const lanes = [['Vocal', '#ff8fb1', 'voice'], ['Grand piano', '#ffb547', 'keys'], ['Warm pad', '#ffd27a', 'pad'], ['Bass', '#8f9cff', 'bass'], ['Drums', '#4fd1c5', 'drums']];
+  const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let T = 0, last = 0, on = true, rafId = 0;
+  const amp = (k, t) => { const b = t % 0.5, bar = t % 2;
+    if (k === 'keys') return Math.exp(-b * 7) * 0.9 + 0.05;
+    if (k === 'pad') return 0.35 + 0.15 * Math.sin(t * 1.3) ;
+    if (k === 'bass') return (bar < 0.45 ? Math.exp(-bar * 5) : bar > 0.75 && bar < 1.2 ? Math.exp(-(bar - 0.75) * 5) : bar > 1 && bar < 1.5 ? Math.exp(-(bar - 1) * 5) : 0.04) * 0.85;
+    if (k === 'drums') return Math.exp(-(t % 0.25) * 30) * ((t % 1) < 0.1 ? 1 : 0.45) + 0.03;
+    const ph = t % 4; return ph < 3.2 ? (0.45 + 0.3 * Math.sin(t * 3.1) * Math.sin(t * 0.9)) * Math.min(1, ph * 3) : 0.03; };
+  function frame(ts) {
+    if (!rm && on) { T += Math.min(0.05, (ts - (last || ts)) / 1000); last = ts; }
+    const W = box.clientWidth, H = box.clientHeight, dpr = devicePixelRatio || 1; if (!W) return;
+    if (cvs.width !== Math.round(W * dpr)) { cvs.width = W * dpr; cvs.height = H * dpr; }
+    const g = cvs.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const lab = W < 420 ? 78 : 104, lh = H / lanes.length, secs = 6, px = (W - lab) / secs, head = lab + (W - lab) * 0.62;
+    for (let b = Math.ceil((T - secs * 0.62) * 2) / 2; b < T + secs; b += 0.5) { const x = head + (b - T) * px; if (x < lab || x > W) continue; g.fillStyle = (Math.round(b * 2) % 4 === 0) ? 'rgba(255,255,255,.10)' : 'rgba(255,255,255,.04)'; g.fillRect(x, 0, 1, H); }
+    lanes.forEach(([name, col, k], i) => {
+      const y0 = i * lh, mid = y0 + lh / 2;
+      g.fillStyle = 'rgba(255,255,255,.03)'; g.fillRect(lab, y0 + 4, W - lab, lh - 8);
+      g.fillStyle = col; g.fillRect(8, mid - 9, 4, 18);
+      g.fillStyle = '#e9ecef'; g.font = `600 ${W < 420 ? 11 : 13}px Manrope, sans-serif`; g.fillText(name, 18, mid + 4);
+      for (let x = lab; x < W; x += 3) {
+        const t = T + (x - head) / px; if (t < 0) continue;
+        const a = amp(k, t) * (0.75 + 0.25 * Math.sin(x * 1.7 + i)) * (lh / 2 - 7), past = x <= head;
+        g.globalAlpha = past ? 1 : 0.35; g.fillStyle = col; g.fillRect(x, mid - a, 2, a * 2);
+      }
+      g.globalAlpha = 1;
+    });
+    const grd = g.createLinearGradient(head - 18, 0, head + 2, 0); grd.addColorStop(0, 'rgba(255,93,93,0)'); grd.addColorStop(1, 'rgba(255,93,93,.35)');
+    g.fillStyle = grd; g.fillRect(head - 18, 0, 20, H); g.fillStyle = '#ff5d5d'; g.fillRect(head, 0, 2, H);
+    if (!rm && on) rafId = requestAnimationFrame(frame);
+  }
+  const io = new IntersectionObserver((es) => { const v = es[0].isIntersecting; if (v && !on) { on = true; last = 0; rafId = requestAnimationFrame(frame); } else if (!v) { on = false; cancelAnimationFrame(rafId); } });
+  io.observe(box);
+  const ro2 = new ResizeObserver(() => { if (rm || !on) frame(0); }); ro2.observe(box);
+  T = 4.1; requestAnimationFrame(frame);
+}
 }
 </script>
 </body>
