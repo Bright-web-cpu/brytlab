@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.brytlab",
+      "sha256_cert_fingerprints": [
+        "DD:8B:CD:E8:89:5A:05:6B:7D:2B:30:98:D8:52:E3:90:0D:2C:77:51:04:44:32:AE:E0:DA:E6:C5:64:A4:97:7A"
+      ]
+    }
+  }
+]

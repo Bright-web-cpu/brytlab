@@ -1,0 +1,47 @@
+// BrytLab for Android: a Trusted Web Activity that opens https://brytlab.vercel.app full screen.
+// Signing: set BRYTLAB_KEYSTORE (path), BRYTLAB_KEYSTORE_PASSWORD and BRYTLAB_KEY_PASSWORD, then run: gradle bundleRelease
+plugins { id 'com.android.application' }
+
+def keystorePath = System.getenv('BRYTLAB_KEYSTORE')
+
+android {
+    namespace 'app.vercel.brytlab'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'app.vercel.brytlab'
+        minSdk 23
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+        manifestPlaceholders = [host: 'brytlab.vercel.app', launchUrl: 'https://brytlab.vercel.app/']
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePath) {
+                storeFile file(keystorePath)
+                storePassword System.getenv('BRYTLAB_KEYSTORE_PASSWORD')
+                keyAlias 'upload'
+                keyPassword System.getenv('BRYTLAB_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keystorePath) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+}
