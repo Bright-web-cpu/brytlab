@@ -10,6 +10,7 @@
 <meta property="og:description" content="Drop in a song and get the BPM, key, groove grid, keyboard patch and a band sheet for your players. Free, private, works offline.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://brytlab.vercel.app/"><meta property="og:image" content="https://brytlab.vercel.app/og.png">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0d0f12">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BrytLab">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff5d5d'/%3E%3Cpath d='M6 17h3l2-7 3 13 3-16 3 12 2-5h4' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@500&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
@@ -105,6 +106,10 @@ html{scroll-behavior:smooth;scroll-padding-top:76px}
 .nav a{color:var(--mute);text-decoration:none;font-weight:600;font-size:15px}.nav a:hover{color:var(--ink)}
 .nav .cta{color:#fff;background:var(--acc);padding:10px 16px;border-radius:999px}
 .nav .inst{min-height:40px;border-radius:999px;padding:0 14px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);font-size:14px}
+.nav .cta,.nav .inst{white-space:nowrap}@media(max-width:480px){.nav .in{gap:10px}.nav .logo{font-size:17px}.nav .cta{padding:9px 13px;font-size:14px}.nav .inst{padding:0 11px;font-size:13px;min-height:38px}.nav .hm{display:none}}
+dialog.howto{max-width:420px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:18px;background:var(--pan);color:var(--ink);padding:22px 22px 18px}
+dialog.howto::backdrop{background:rgba(0,0,0,.6)}dialog.howto h2{font-size:20px;margin:0 0 6px}dialog.howto ol{margin:12px 0 16px;padding-left:22px;display:grid;gap:10px}dialog.howto li{line-height:1.45}
+dialog.howto .shr{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--pan2);vertical-align:middle;margin:0 2px}dialog.howto .shr svg{width:16px;height:16px;color:#4ea1ff}
 .off-ok{font-size:13px;font-weight:700;color:var(--wave);white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:#1d2127;border:1px solid var(--line);color:var(--ink);padding:12px 18px;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.5);font-size:15px;max-width:calc(100vw - 32px)}
 @media(max-width:600px){.off-ok{display:none}}
@@ -170,7 +175,8 @@ footer a{color:var(--ink)}
   <a class="hide" href="#features">Features</a><a class="hide" href="#how">How it works</a><a class="hide" href="#faq">FAQ</a>
   <span class="off-ok" id="offok" hidden title="Saved on this device: opens without internet">&#9679; Offline ready</span>
   <button class="inst" id="install" hidden>Install app</button>
-  <a class="cta" href="#lab">Open the lab</a>
+  <dialog class="howto" id="howto" aria-labelledby="howtoT"><h2 id="howtoT">Install BrytLab</h2><p class="sub" style="margin:0">Put BrytLab on your home screen. It opens like an app and works with no internet.</p><ol id="howtoSteps"></ol><div class="row2"><button id="howtoOk" class="big" style="min-height:46px">Got it</button></div></dialog>
+  <a class="cta" href="#lab">Open <span class="hm">the </span>lab</a>
 </div></nav>
 
 <section class="hero" id="top"><div class="in">
@@ -1371,7 +1377,7 @@ listMine();
   let inFrame = true; try { inFrame = window.self !== window.top; } catch (e) {}
   if ((location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && !inFrame && 'serviceWorker' in navigator) {
     const add = (rel, href) => { const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.appendChild(l); };
-    add('manifest', 'manifest.webmanifest'); add('apple-touch-icon', 'icon-192.png');
+    add('manifest', 'manifest.webmanifest'); add('apple-touch-icon', 'icon-512.png');
     const toast = (msg) => { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 5000); };
     const firstTime = !navigator.serviceWorker.controller;
     navigator.serviceWorker.register('sw.js').then((reg) => {
@@ -1381,8 +1387,20 @@ listMine();
       });
     }).catch(() => {});
     let deferred = null;
+    const ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
+    const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+    const SHARE = '<span class="shr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span>';
+    const howto = () => {
+      $('howtoSteps').innerHTML = ios
+        ? `<li>Tap the Share button ${SHARE} at the bottom of Safari (top right on iPad).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. BrytLab appears on your home screen.</li>`
+        : '<li>Open your browser menu (the three dots &#8942;).</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Confirm. BrytLab appears with your apps.</li>';
+      const d = $('howto'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    };
+    $('howtoOk').addEventListener('click', () => { const d = $('howto'); if (d.close) d.close(); else d.removeAttribute('open'); });
+    if (!standalone && ios) $('install').hidden = false;
+    if (!standalone && android) setTimeout(() => { if (!deferred) $('install').hidden = false; }, 4000);
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; $('install').hidden = false; });
-    $('install').addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; $('install').hidden = true; });
+    $('install').addEventListener('click', async () => { if (!deferred) { howto(); return; } deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; $('install').hidden = true; });
     window.addEventListener('appinstalled', () => { $('install').hidden = true; toast('BrytLab is installed. Open it from your home screen or apps.'); });
   }
 }
