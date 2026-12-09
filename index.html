@@ -80,6 +80,16 @@ h2{font-size:18px;margin:0 0 4px;line-height:1.25}.sub{color:var(--mute);font-si
 pre{background:var(--pan2);border-radius:10px;padding:14px;font:13px/1.55 "JetBrains Mono",monospace;white-space:pre;overflow:auto;margin:0 0 12px;max-height:460px}
 .row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 ol{padding-left:1.2em;margin:0}ol li{margin:5px 0;font-size:15px}
+.where{margin:14px 0 0;display:grid;gap:8px}.where .wh{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;font-size:14px;padding:8px 10px;background:var(--pan2);border-radius:10px}.where .wh b{font-weight:800}.where .wh span{color:#c4cad2}
+.sel{font:600 14px Manrope,sans-serif;min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--pan);color:var(--ink)}
+.teach{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) auto auto;gap:10px;align-items:center;margin:4px 0 12px}
+.teach input{font:500 15px Manrope,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);color:var(--ink);min-width:0}
+.teach .sel{min-height:44px}
+#tRec.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.mine .t{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.mine .t small{color:var(--mute);display:block;font-size:12px}.mine .t button{min-height:36px;padding:0 12px;font-size:13px}
+.match{background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.3);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:14px}.match b{color:var(--acc2)}
+@media(max-width:700px){.teach{grid-template-columns:1fr 1fr}.teach input{grid-column:1/-1}}
 .tips{list-style:none;padding:0;margin:0}.tips li{padding:8px 0;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}.tips b{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}}
 @media(max-width:900px){.s7,.s5{grid-column:span 12}.read{grid-template-columns:repeat(3,minmax(0,1fr))}.read>div:nth-child(3){border-right:0}.read>div:nth-child(-n+3){border-bottom:1px solid var(--line)}}
@@ -177,7 +187,7 @@ footer a{color:var(--ink)}
   <div class="stage" aria-hidden="true">
     <div class="bar0"><i></i><i></i><i></i><b>demo_song.wav · 0:16</b></div>
     <div class="stems"><canvas id="stemcv"></canvas></div>
-    <div class="chips2"><span><b>120</b> BPM</span><span>Key <b>C major</b></span><span>Grand piano <b>+</b> Warm pad</span><span>Backbeat</span></div>
+    <div class="chips2"><span><b>120</b> BPM</span><span>Key <b>C major</b></span><span>Concert grand <b>+</b> Warm pad</span><span>Backbeat</span></div>
   </div>
 </div></section>
 
@@ -186,7 +196,7 @@ footer a{color:var(--ink)}
   <h2 class="big2">From a song to a rehearsal plan in under a minute</h2>
   <p class="intro">Built for the people who have to turn a recording into a live band or a fresh production, fast.</p>
   <div class="feats">
-    <div class="feat"><div class="ic" style="background:rgba(255,181,71,.14);color:#ffb547"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v8M11 5v8M15 5v8M19 5v8"/></svg></div><div class="who">For keyboardists</div><h3>Name that keys sound</h3><p>Grand piano, electric piano, organ, pads, strings or bells, and whether two sounds are layered as a dual.</p></div>
+    <div class="feat"><div class="ic" style="background:rgba(255,181,71,.14);color:#ffb547"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v8M11 5v8M15 5v8M19 5v8"/></svg></div><div class="who">For keyboardists</div><h3>Name that keys sound</h3><p>24 tones modelled on classic Korg, Yamaha and Nord sounds, from grands, Rhodes and Wurli to B3, pads, choir and brass, plus duals. Teach it your own patches too.</p></div>
     <div class="feat"><div class="ic" style="background:rgba(95,212,196,.14);color:#5fd4c4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="4" height="4" rx="1"/><rect x="10" y="4" width="4" height="4" rx="1"/><rect x="17" y="10" width="4" height="4" rx="1"/><rect x="3" y="16" width="4" height="4" rx="1"/><rect x="10" y="16" width="4" height="4" rx="1"/></svg></div><div class="who">For producers</div><h3>Rebuild the beat</h3><p>BPM, swing and a 16-step grid of kick, snare, hats, bass and chords, ready to copy into your DAW.</p></div>
     <div class="feat"><div class="ic" style="background:rgba(255,93,93,.14);color:#ff5d5d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></div><div class="who">For music directors</div><h3>Band sheet in one tap</h3><p>Tempo, key, the chords in the key and every player's part and sound. Paste it straight into the band chat.</p></div>
     <div class="feat"><div class="ic" style="background:rgba(143,156,255,.14);color:#8f9cff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h5M10 7h11M3 12h9M14 12h7M3 17h3M8 17h13"/></svg></div><div class="who">For arrangers</div><h3>Map the whole song</h3><p>Analyse up to 5 minutes and see what plays in each part: who comes in at the intro, the verse and the drop.</p></div>
@@ -220,7 +230,7 @@ footer a{color:var(--ink)}
   <section class="card s12">
     <h2>Layers in this section</h2>
     <p class="sub">Each part BrytLab can hear, with how sure it is.</p>
-    <div id="layers" class="empty">Vocal, keyboard sounds and their layers, bass, kick, snare or clap and hi-hats appear here after analysis. Guitars and brass aren't identified yet.</div>
+    <div id="layers" class="empty">Vocal, keyboard and synth sounds and their layers, bass, kick, snare or clap and hi-hats appear here after analysis. Guitars aren't identified yet.</div>
   </section>
 
   <section class="card s12" id="secCard" hidden>
@@ -237,7 +247,7 @@ footer a{color:var(--ink)}
 
   <section class="card s5">
     <h2>Keys patch</h2>
-    <p class="sub">The keyboard sound, including duals.</p>
+    <p class="sub">The keyboard sound, including duals, from 24 tone types.</p>
     <div class="patch"><div class="p1" id="pMode">Waiting for analysis</div><div class="p2" id="pName">&mdash;</div><div class="p1" id="pConf"></div></div>
     <div class="rows" id="rank"></div>
     <ul class="why" id="why"></ul>
@@ -253,13 +263,30 @@ footer a{color:var(--ink)}
   <section class="card s5">
     <h2>Recreate the keys</h2>
     <p class="sub">A starting setup for your own keyboard.</p>
+    <div class="row2" style="margin:0 0 12px"><label for="myBrand" style="font-size:14px;color:var(--mute)">My keyboard</label><select id="myBrand" class="sel"><option value="">Nord, Yamaha and Korg</option><option>Nord</option><option>Yamaha</option><option>Korg</option></select></div>
     <div id="recipe" class="empty">Appears after analysis.</div>
+    <div id="where" class="where"></div>
     <h2 style="margin-top:20px">Getting a good read</h2>
     <ul class="tips">
       <li><b>Select up to 5 minutes.</b> Long selections are split into parts; BrytLab picks the clearest part for the keys patch and builds a song map.</li>
-      <li><b>Check by ear.</b> These are informed guesses. Busy mixes, heavy reverb and guitars blur them, and BrytLab can't name an exact preset.</li>
+      <li><b>Check by ear.</b> These are informed guesses. Busy mixes, heavy reverb and guitars blur them, and BrytLab can't tell which brand made a sound. Teach it your own patches under My tones.</li>
       <li><b>Half or double time.</b> If the tempo feels off, try the half or double value shown under it.</li>
     </ul>
+  </section>
+
+  <section class="card s12 mine" id="mine">
+    <h2>My tones</h2>
+    <p class="sub">Teach BrytLab the patches on your own keyboard. Play one patch on its own for about 10 seconds (some chords and single notes), or upload a recording of it. Its fingerprint is saved on this device, works offline, and BrytLab looks for it in every song you analyse.</p>
+    <div class="teach">
+      <input id="tName" placeholder="Patch name, e.g. White Grand" maxlength="60" aria-label="Patch name">
+      <select id="tBrand" class="sel" aria-label="Keyboard brand"><option>Nord</option><option>Yamaha</option><option>Korg</option><option>Roland</option><option>Casio</option><option>Kurzweil</option><option>Other</option></select>
+      <button id="tRec">&#9679; Record 10 s</button>
+      <label class="btn" for="tFile">Upload recording</label><input id="tFile" type="file" accept="audio/*" hidden>
+    </div>
+    <p id="tStatus" class="sub" style="margin:0 0 10px" role="status"></p>
+    <div id="tMatch"></div>
+    <div id="tList"><p class="empty" style="margin:0">No tones yet. Your saved patches appear here.</p></div>
+    <div class="row2" style="margin-top:12px"><button id="tExport" disabled>Share my tones (file)</button><label class="btn" for="tImport">Import tones</label><input id="tImport" type="file" accept=".json,application/json" hidden><span class="empty" style="font-size:13px">Send the file to your band so everyone has the same library.</span></div>
   </section>
 </div>
 </div></section>
@@ -286,8 +313,8 @@ footer a{color:var(--ink)}
   <h2 class="big2">Good to know</h2>
   <div class="faq">
     <details><summary>How accurate is it?</summary><p>Tempo, key and the drum pattern are usually reliable on clear sections. Naming the keyboard sound is an informed guess from how the notes strike, fade and spread in stereo, so always confirm by ear. Busy mixes, heavy reverb, vocals and guitars can blur the result.</p></details>
-    <details><summary>Can it name the exact keyboard or preset?</summary><p>No. It tells you the family of sound (for example a tine electric piano with tremolo, or a grand piano layered with a warm pad) and gives you a starting setup to dial in on your own keyboard.</p></details>
-    <details><summary>Which instruments does it detect?</summary><p>Lead vocal, keyboard sounds and their layers, bass (plucked, 808 or sub), kick, snare or clap and hi-hats. Guitars and brass are not identified yet.</p></details>
+    <details><summary>Can it name the exact keyboard or preset?</summary><p>It names one of 24 tone types modelled on classic Korg, Yamaha and Nord sounds (for example a Wurlitzer, a DX7-style FM piano or a B3 organ on fast rotary) and shows where to find that kind of sound on Nord, Yamaha and Korg keyboards. It can't tell which brand made a recording. For exact patch names, teach BrytLab your own patches under <b>My tones</b>: it then looks for them in every song.</p></details>
+    <details><summary>Which instruments does it detect?</summary><p>Lead vocal; 24 keyboard and synth tones (grand, upright, house and electric grand pianos, Rhodes, Wurlitzer, FM piano, clav, harpsichord, four organs, pads, synth strings, strings, choir, brass, synth brass, bells, plucks and leads) and their layers; bass (plucked, 808 or sub); kick, snare or clap and hi-hats. Guitars are not identified yet.</p></details>
     <details><summary>Does it work offline?</summary><p>Yes. Open BrytLab once with internet and it saves itself on your device; after that it loads and analyses with no connection at all. Press <b>Install app</b> at the top to add it to your home screen or desktop (on iPhone: Share, then Add to Home Screen). You can also download the offline copy below.</p></details>
   </div>
 </div></section>
@@ -387,11 +414,11 @@ footer a{color:var(--ink)}
     const SL = stft(left); onProgress(0.2);
     const SRt = stft(right); onProgress(0.4);
     const { frames, B } = SL;
-    const mag = new Float32Array(frames * B), sideP = new Float32Array(frames * B);
+    const mag = new Float32Array(frames * B), sideP = new Float32Array(frames * B), phs = new Float32Array(frames * B);
     const Lp = new Float32Array(frames), Rp = new Float32Array(frames);
     for (let f = 0; f < frames; f++) for (let k = 0; k < B; k++) {
       const i = f * B + k, mr = (SL.R[i] + SRt.R[i]) / 2, mi = (SL.I[i] + SRt.I[i]) / 2, sr = (SL.R[i] - SRt.R[i]) / 2, si = (SL.I[i] - SRt.I[i]) / 2;
-      mag[i] = Math.hypot(mr, mi); sideP[i] = sr * sr + si * si;
+      mag[i] = Math.hypot(mr, mi); phs[i] = Math.atan2(mi, mr); sideP[i] = sr * sr + si * si;
       if (k >= LO && k < HI) { Lp[f] += SL.R[i] ** 2 + SL.I[i] ** 2; Rp[f] += SRt.R[i] ** 2 + SRt.I[i] ** 2; }
     }
     const { H, W } = hpss(mag, frames, B); onProgress(0.7);
@@ -459,6 +486,49 @@ footer a{color:var(--ink)}
         for (let f = Math.max(pk + 3, end - 3); f <= end; f++) { lateC.push(C[f]); lateW.push(Se[f] / (Me[f] + 1e-12)); }
       }
     }
+    // Attack time: how long each note takes to reach most of its peak (piano near 0, brass ~60 ms, strings and pads longer).
+    const riseT = [];
+    for (const o of onsets) {
+      if (o < 1 || o >= frames - 2) continue;
+      let lo = o; for (let f = Math.max(0, o - 8); f <= o; f++) if (Me[f] < Me[lo]) lo = f;
+      let pk = o; for (let f = o + 1; f < Math.min(frames - 1, o + Math.round(1.2 * FPS)); f++) { const v = Me[f - 1] + Me[f] + Me[f + 1]; if (v > Me[pk - 1] + Me[pk] + Me[pk + 1]) pk = f; else if (v < 0.8 * (Me[pk - 1] + Me[pk] + Me[pk + 1])) break; }
+      let g = lo; while (g < pk && Me[g] < 0.6 * Me[pk]) g++;
+      riseT.push((g - lo) / FPS * 1000);
+    }
+    // Vibrato: frequency wobble of held partials (strings, choir, brass, leads), from the phase change between frames.
+    const kA = Math.round(200 * N / SR), kB = Math.round(2000 * N / SR), near = new Uint8Array(frames);
+    for (const o of onsets) for (let f = Math.max(0, o - 2); f < Math.min(frames, o + 6); f++) near[f] = 1;
+    const vibs = [], vrs = [], TW = 2 * Math.PI, wrap = (x) => x - TW * Math.round(x / TW);
+    let tracks = new Map();
+    const close = (tr) => {
+      const n = tr.length; if (n < 14) return;
+      const c = tr.map((x) => 1200 * Math.log2(Math.max(20, x))); let sx = 0, sy = 0, sxx = 0, sxy = 0;
+      for (let j = 0; j < n; j++) { sx += j; sy += c[j]; sxx += j * j; sxy += j * c[j]; }
+      const b = (n * sxy - sx * sy) / (n * sxx - sx * sx), a = (sy - b * sx) / n, r = c.map((v, j) => v - a - b * j);
+      let zc = 0; for (let j = 1; j < n; j++) if ((r[j] > 0) !== (r[j - 1] > 0)) zc++;
+      vibs.push(Math.min(60, Math.sqrt(mean(r.map((v) => v * v))))); vrs.push(zc / 2 / (n / FPS));
+    };
+    for (let f = 1; f < frames; f++) {
+      const next = new Map();
+      if (act(f) && !near[f]) {
+        let mx = 0; for (let k = kA; k <= kB; k++) if (mag[f * B + k] > mx) mx = mag[f * B + k];
+        for (let k = kA + 1; k < kB; k++) {
+          const v = mag[f * B + k]; if (v < 0.12 * mx || v < mag[f * B + k - 1] || v < mag[f * B + k + 1]) continue;
+          const dev = wrap(phs[f * B + k] - phs[(f - 1) * B + k] - TW * k * HOP / N);
+          const fr = (k + dev / TW * N / HOP) * SR / N;
+          const prev = tracks.get(k) || tracks.get(k - 1) || tracks.get(k + 1);
+          if (prev) { tracks.delete(k); tracks.delete(k - 1); tracks.delete(k + 1); prev.push(fr); next.set(k, prev); if (prev.length >= 48) { close(prev); next.set(k, []); } }
+          else next.set(k, [fr]);
+        }
+      }
+      for (const tr of tracks.values()) close(tr);
+      tracks = next;
+    }
+    for (const tr of tracks.values()) close(tr);
+    // Tone colour: energy of the held sound per octave (150 Hz to 6 kHz), in dB below the loudest octave.
+    const oct = [150, 300, 600, 1200, 2400, 4800, 6000].map((fr) => Math.round(fr * N / SR) - LO), shp = new Array(6).fill(0);
+    for (const f of active) for (let b = 0; b < 6; b++) for (let k = oct[b]; k < Math.min(W, oct[b + 1]); k++) shp[b] += H[f * W + k] ** 2;
+    const smx = Math.max(...shp) || 1, shape = shp.map((v) => Math.max(-40, db(v / smx)));
     const mE = modulation(active.map((f) => db(E[f])));
     const mPan = modulation(active.map((f) => db(Lp[f]) - db(Rp[f])));
     const allW = active.map((f) => Se[f] / (Me[f] + 1e-12));
@@ -477,6 +547,7 @@ footer a{color:var(--ink)}
       width: pct(allW, 0.5), widthTrans: transW.length ? pct(transW, 0.5) : pct(allW, 0.5), widthLate: lateW.length ? pct(lateW, 0.5) : pct(allW, 0.5),
       tremDb: mE.depth, tremRate: mE.rate, panDb: mPan.depth, panRate: mPan.rate,
       harmonicShare: mean(active.map((f) => E[f] / (Me[f] + 1e-12))),
+      riseMs: riseT.length ? pct(riseT, 0.5) : 0, vibCents: vibs.length >= 3 ? pct(vibs, 0.5) : 0, vibRate: vrs.length >= 3 ? pct(vrs, 0.5) : 0, shape,
       notes: decays.length, seconds: frames / FPS,
     };
     onProgress(0.95);
@@ -494,31 +565,126 @@ footer a{color:var(--ink)}
     return { features, guess, layers: Array.from(layers), music, env: Array.from(E, (v) => v / Emax), onsets, fps: FPS };
   }
 
-  // Fuzzy scoring of patch families from features (calibrated on synthesized references).
-  function classify(f) {
-    const perc = ramp(f.attackDb, 4, 8);                  // hammer / tine / mallet attack
-    const decaying = ramp(f.decayDbS, -4, -12);           // notes fade after the strike
-    const steady = 1 - ramp(f.decayDbS, -3, -9);
+  // Tone fingerprint: the features that describe a sound, scaled so that one unit is roughly one clear audible step.
+  function toneVector(f) {
+    const vibReal = f.vibCents * ramp(f.vibRate, 4, 5) * ramp(f.vibRate, 8, 7);
+    const fast = Math.max(f.panDb / 2, f.tremDb) * (Math.max(f.panRate, f.tremRate) >= 6 ? 1 : 0);
+    const sh = f.shape || [0, 0, 0, 0, 0, 0];
+    return [
+      clamp(f.attackDb, 0, 30) / 3, Math.log2(1 + f.riseMs / 20) / 0.6, clamp(f.decayDbS, -60, 10) / 5, clamp(f.hiDecayDbS, -60, 30) / 12, f.sustain / 0.12,
+      Math.log2(Math.max(100, f.transCentroid)) / 0.25, Math.log2(Math.max(100, f.lateCentroid)) / 0.25, f.hiShare / 0.05,
+      Math.min(f.widthTrans, 1.5) / 0.2, Math.min(f.widthLate, 1.5) / 0.2, clamp(f.tremDb, 0, 6), Math.log2(1 + clamp(f.panDb, 0, 24)) / 0.7, fast / 1.5,
+      Math.min(f.vibCents, 30) / 4, Math.min(vibReal, 30) / 3,
+      ...sh.map((v) => Math.max(-40, v) / 7),
+    ];
+  }
+  // Per-dimension weights, chosen by leave-one-out matching on the reference set.
+  const TW = [0.25, 0.25, 0.5, 1, 1, 0.25, 0.25, 0.25, 1, 0.25, 0.25, 1, 0.25, 0.25, 0.25, 1, 0.25, 0.25, 1, 1, 1], TWS = TW.reduce((a, b) => a + b, 0);
+  function toneDist(a, b) { let d = 0; for (let i = 0; i < TW.length; i++) d += TW[i] * ((a[i] || 0) - (b[i] || 0)) ** 2; return Math.sqrt(d / TWS); }
+
+  // ---------- Tone library ----------
+  // Each tone: where to find it on Nord, Yamaha and Korg keyboards (category level, not an exact preset).
+  const FAMS = { piano: 'Acoustic and electric grand', ep: 'Electric piano', clav: 'Clav and harpsichord', organ: 'Organ', pad: 'Pad', ens: 'Strings and choir', brass: 'Brass', bells: 'Bells and mallets', synth: 'Synth pluck and lead' };
+  const T = (id, name, short, fam, sustained, desc, nord, yamaha, korg) => ({ id, name, short, fam, famName: FAMS[fam], sustained, desc, brands: { Nord: nord, Yamaha: yamaha, Korg: korg } });
+  const TONES = [
+    T('concert_grand', 'Concert grand piano', 'Concert grand', 'piano', false, 'A full, rich concert grand with a long ring.', 'Piano section, Grand category', 'CFX grand (CP88/73, Montage, MODX)', 'German Grand or Berlin Grand (Kronos, Nautilus)'),
+    T('bright_grand', 'Bright pop grand', 'Bright grand', 'piano', false, 'A bright, punchy grand that cuts through a band mix.', 'Piano section, a bright grand from the Grand category', 'C7 or C3 grand', 'Japanese Grand'),
+    T('upright', 'Upright piano', 'Upright', 'piano', false, 'A smaller, darker upright piano with a shorter ring.', 'Piano section, Upright category', 'U1 or SU7 upright', 'an Upright piano program'),
+    T('house_piano', 'House piano (M1 style)', 'House piano', 'piano', false, 'The bright, boxy, quickly fading dance piano made famous by the Korg M1.', 'Piano section, Digital category, or an M1-style sample', 'a bright grand with short decay', 'M1-style "Piano 16\'" program'),
+    T('electric_grand', 'Electric grand (CP-80 style)', 'Electric grand', 'piano', false, 'A metallic, chorused electric grand like the Yamaha CP-80.', 'Piano section, Electric category (electric grand)', 'CP80 electric grand', 'an Electric Grand program'),
+    T('rhodes', 'Rhodes / tine electric piano', 'Rhodes', 'ep', false, 'A warm, bell-like tine electric piano, often with tremolo.', 'Piano section, Electric category (Mk I / Mk II tine EP)', 'RD types (73 RD, 78 RD and others)', 'EP-1 tine electric piano'),
+    T('wurlitzer', 'Wurlitzer electric piano', 'Wurlitzer', 'ep', false, 'A reedy, barky electric piano with a nasal bite.', 'Piano section, Electric category (Wurlitzer)', 'WR or WR Wide', 'EP-1 reed (Wurly) electric piano'),
+    T('fm_ep', 'FM electric piano (DX7 style)', 'FM e-piano', 'ep', false, 'The glassy, bell-topped FM piano of the Yamaha DX7.', 'Piano section, Digital category (DX-style EP)', 'FM piano (DX7 style, FM-X on Montage/MODX)', 'FM e-piano (opsix or MOD-7)'),
+    T('clavinet', 'Clavinet', 'Clav', 'clav', false, 'A bright, percussive, funky clav.', 'Piano section, Clav/Harpsichord category (Clavinet)', 'Clavi', 'a Clav program'),
+    T('harpsichord', 'Harpsichord', 'Harpsichord', 'clav', false, 'A bright plucked harpsichord.', 'Piano section, Clav/Harpsichord category', 'Harpsichord', 'Harpsichord'),
+    T('drawbar_organ', 'Drawbar organ, slow rotary', 'Drawbar organ', 'organ', true, 'A tonewheel (B3-type) organ with the rotary on slow.', 'Organ section, B3, rotary slow', 'tonewheel organ (YC series), rotary slow', 'CX-3 tonewheel organ, rotary slow'),
+    T('gospel_organ', 'Gospel organ, fast rotary', 'Gospel organ', 'organ', true, 'A full-drawbar tonewheel organ with the rotary on fast.', 'Organ section, B3, drawbars out, rotary fast', 'tonewheel organ (YC series), rotary fast', 'CX-3 tonewheel organ, rotary fast'),
+    T('combo_organ', 'Combo organ (Vox / Farfisa style)', 'Combo organ', 'organ', true, 'A buzzy transistor combo organ with vibrato.', 'Organ section, Vox Continental or Farfisa model', 'transistor organ (YC series)', 'a combo / transistor organ program'),
+    T('pipe_organ', 'Church pipe organ', 'Pipe organ', 'organ', true, 'A church pipe organ in a big room.', 'Organ section, Pipe organ model', 'pipe organ', 'a Pipe Organ program'),
+    T('warm_pad', 'Warm pad', 'Warm pad', 'pad', true, 'A soft, dark, slowly swelling pad.', 'Synth section, warm analog-style pad', 'Pad category (warm pad)', 'Pad category (warm pad)'),
+    T('bright_pad', 'Bright synth pad', 'Synth pad', 'pad', true, 'A bright, shimmering synth pad.', 'Synth section, bright pad', 'Pad category (bright synth pad)', 'Pad category (bright synth pad)'),
+    T('synth_strings', 'Synth strings', 'Synth strings', 'pad', true, 'Smooth string-machine style strings, no real vibrato.', 'Nord Sample Library, string machine', 'Synth strings (Strings or Pad category)', 'Synth strings'),
+    T('strings', 'Strings ensemble', 'Strings', 'ens', true, 'An orchestral string section with natural vibrato.', 'Nord Sample Library, strings', 'Strings category', 'Strings category'),
+    T('choir', 'Choir / voices pad', 'Choir', 'ens', true, 'Sung "aah" voices, like a choir pad.', 'Nord Sample Library, choir', 'Choir category', 'Choir category'),
+    T('brass', 'Brass section', 'Brass', 'brass', true, 'A real-sounding horn section (trumpets, trombones).', 'Nord Sample Library, brass section', 'Brass category', 'Brass category'),
+    T('synth_brass', 'Synth brass', 'Synth brass', 'brass', true, 'A bright, swelling analog-style synth brass.', 'Synth section, brass patch', 'Synth brass', 'Synth brass'),
+    T('bells', 'Bells / mallets', 'Bells', 'bells', false, 'Bells, celesta, vibes or marimba.', 'Nord Sample Library, mallets and bells', 'Chromatic percussion (vibes, marimba, celesta)', 'Bell / mallet category'),
+    T('pluck', 'Pluck synth', 'Pluck', 'synth', false, 'A short, bright synth pluck, often with delay.', 'Synth section, pluck patch', 'Synth pluck', 'Synth pluck'),
+    T('synth_lead', 'Synth lead', 'Lead', 'synth', true, 'A single-note synth lead line.', 'Synth section, lead patch', 'Synth lead', 'Lead category'),
+  ];
+  const TONE = Object.fromEntries(TONES.map((t) => [t.id, t]));
+  // Reference fingerprints, measured from synthesized performances of each tone (dev/train.js writes this block).
+  /*PROTOS*/const PROTOS = {
+    concert_grand: [[0.87,1.85,-2.69,-1.17,0.32,41.32,40.52,0.6,0.24,0.26,0.96,0.69,0.64,0,0,-0.04,0,-0.7,-1.24,-1.96,-3.29], [1.32,2.89,-1.81,-0.87,2.87,42.77,41.21,0.87,0.42,0.42,0.72,0.09,0,0.04,0,-0.99,0,-0.66,-1.19,-1.9,-3.1], [0.75,1.85,-2.68,-0.47,0.34,39.99,39.79,0.41,1.23,2.2,0.57,0.59,0,0.42,0.56,0,-0.74,-1.24,-1.78,-2.61,-4.21], [0.88,1.85,-2.13,-0.91,0.5,42.1,41.23,1.05,0.65,0.59,0.13,0.71,0,0,0,-0.18,0,-0.2,-0.85,-1.47,-2.78], [1.4,2.89,-1.88,-1.03,2.57,40.8,39.26,0.39,0.35,0.76,0.58,0.32,0,0.09,0.12,0,-0.17,-0.76,-1.57,-2.27,-3.7], [0.63,0,-2.35,-0.44,0.64,42.22,41.73,1.32,0.83,0.94,0.82,0.46,0,0,0,-0.24,0,-0.11,-0.82,-1.39,-2.63], [0.92,1.85,-2.64,-1.44,0.38,39.51,38.91,0.32,0.26,0.29,1.03,0.6,0.69,0,0,0,-0.45,-1.04,-1.68,-2.49,-4.23], [1.57,2.89,-1.91,0.13,1.49,42.21,41.68,1.42,1.95,4.63,0.21,0.35,0,0.51,0.68,-0.67,0,-0.75,-0.88,-1.57,-2.71]],
+    bright_grand: [[2.4,2.89,-3.01,-1.51,1.95,43.68,41.07,1.33,0.04,0.04,1.16,0.01,0,0.04,0.05,-0.18,0,-0.29,-0.64,-1.18,-2.3], [1.1,2.89,-3.77,-1.69,0.6,43.19,42.24,2.32,0.09,0.09,1.49,0.53,0,0,0,-0.39,0,-0.41,-0.69,-1.08,-2.11], [1.61,2.89,-2.19,-1.22,1.99,42.81,40.89,1.04,0.51,1.52,0.67,0.67,0.45,0.35,0.46,0,-0.28,-0.51,-1.11,-1.56,-2.73], [2.96,2.89,-2.86,-1.2,1.62,44.56,42.36,2.3,0.24,0.25,0.99,0.05,0,0.02,0,-5.71,0,-0.05,-0.36,-0.83,-1.94], [1.28,2.89,-3.48,-1.91,0.48,42.73,41.41,1.46,0.25,0.57,0.18,0.49,0,0,0,-0.04,0,-0.32,-0.82,-1.25,-2.37], [2.14,2.89,-3.06,-0.99,2.13,44.73,43.4,3.24,0.27,0.26,1.03,0.04,0.69,0.01,0,-5.71,-0.15,0,-0.41,-0.74,-1.86], [2.54,2.89,-3.18,-1.64,1.84,42.74,39.55,0.68,0.05,0.04,1.13,0.06,0,0.06,0.07,0,-0.2,-0.53,-1.03,-1.67,-2.9], [1.02,2.89,-2.82,0.09,0.6,43.43,43.19,2.93,2.16,4.98,0.12,0.09,0.08,0,0,-0.59,0,-0.48,-0.54,-0.98,-2.12]],
+    upright: [[5.31,2.89,-6.3,-0.31,0.64,37.82,37.36,0.06,0,0.01,2.24,0.07,0,0.15,0,-0.08,0,-1.31,-2.32,-3.62,-5.66], [2.5,2.89,-7.81,0.36,0.03,38.91,38.8,0.27,0.01,0.01,3.26,0.25,0,0,0,-0.35,0,-0.99,-1.96,-3.1,-4.72], [2.88,2.89,-3.85,-0.28,1.65,36.77,36.35,0.03,0.22,1.74,1.04,1.2,0.69,0.8,1.06,0,-0.92,-1.93,-3.14,-4.36,-5.71], [4.83,2.89,-4.43,-1.36,0.62,40.68,39.48,0.28,0.03,0.02,1.43,0.04,0,1.57,0,-5.71,0,-0.3,-1.49,-2.59,-4.38], [2.48,2.89,-7.14,-0.89,0.02,36.84,36.44,0.06,0.15,0.88,0.3,0.7,0,0,0,0,-0.43,-1.65,-2.78,-4.05,-5.71], [3.64,2.89,-4.34,-0.73,0.85,40.88,40.43,0.63,0.03,0.04,1.86,0.07,0,0,0,-5.71,0,-0.06,-1.25,-2.29,-3.92], [4.63,2.89,-5.61,-0.9,1.05,36.24,35.21,0.01,0.01,0.01,2.03,0.05,0,0.12,0.17,0,-0.79,-1.98,-3.3,-4.69,-5.71], [1.55,2.89,-3.41,0.39,0.13,38.4,38.7,0.13,1.76,5.36,0.21,0.7,0.14,0,0,-0.5,0,-0.71,-2.15,-3.4,-5.07]],
+    house_piano: [[10,3.61,-12,-0.7,0.06,41.11,40.13,0.8,0.04,0.04,2.45,0.04,1.63,0,0,-0.87,0,-0.08,-0.5,-1.74,-3.9], [6.55,2.89,-7.92,-0.97,0.63,42.52,41.41,1.82,0.15,0.15,3.16,0.01,0,0.06,0,-1.28,-0.02,0,-0.2,-1.17,-2.87], [5.29,2.89,-6.52,0.11,0.87,39.6,39.77,0.45,0.18,3.69,1.83,1.26,0,1.09,0.45,-0.44,0,-0.15,-1.15,-2.25,-5.17], [10,3.61,-12,-1.41,0,43.73,43.1,3.84,0.38,0.38,4.08,0.04,0,0,0,-5.71,-0.52,0,-0.18,-0.68,-2.47], [7.06,2.89,-7.96,-0.99,0.39,39.72,39.1,0.43,0.11,1.48,2.29,0.31,0,0.24,0.32,-0.55,0,-0.12,-0.97,-2.12,-4.42], [10,3.61,-12,-0.54,0.13,43.83,43.47,4.59,0.38,0.38,4.05,0.16,2.7,0,0,-5.71,-0.65,0,-0.22,-0.64,-2.26], [10,3.61,-12,-1.35,0.06,39.33,38.25,0.2,0.07,0.06,1.02,0.12,0,0,0,-0.49,0,-0.18,-1.22,-2.56,-5.71], [4.42,2.89,-4.82,0.64,0.69,41.96,42.12,1.94,0.29,4.59,0.29,0.47,0.19,1.3,1.73,-1.12,-0.11,0,-0.14,-1.12,-3.05]],
+    electric_grand: [[2.68,2.89,-7.52,-1.4,0.11,41.18,40.33,0.74,1.38,4.99,3.03,0.38,0,0,0,-0.03,0,-0.65,-1.2,-1.86,-3.29], [3.8,2.89,-4.6,-1.17,0.9,41.5,40.59,0.69,1.64,3.18,1.89,0.07,0,1.98,2.64,-0.95,0,-0.59,-1.2,-2,-3.38], [1.21,2.89,-3.18,-0.48,0.27,40.48,40.81,0.57,1.89,3.48,1.14,0.46,0,0,0,0,-0.52,-1.02,-1.54,-2.29,-3.74], [2.81,3.61,-5.73,-1.24,0.08,42.54,41.47,1.62,1.63,3.61,0.2,0.41,0,0,0,-0.43,0,-0.23,-0.81,-1.45,-2.64], [3.97,2.89,-4.34,-1.63,0.75,40.31,39.06,0.25,1.33,2.79,1.48,0.4,0,1.74,0.71,0,-0.05,-0.76,-1.56,-2.32,-3.73], [2.26,2.89,-4.26,-0.98,0.13,42.59,42.18,2.15,2.3,3.35,2.14,0.19,1.43,0,0,-0.31,0,0,-0.57,-1.2,-2.32], [2.48,2.89,-7.02,-1.93,0.17,39.48,38.46,0.28,1.01,3.47,2.87,0.43,1.91,0,0,0,-0.56,-1.13,-1.79,-2.63,-4.63], [1.86,2.89,-1.66,-0.49,1.25,42.01,41.65,0.66,2.88,5.75,0.01,0.77,0,1.39,1.86,-1.03,0,-0.43,-1.29,-2.01,-3.28]],
+    rhodes: [[1.12,2.89,-3.47,-5,0,36.41,34.49,0.07,1.91,2.03,1.48,5.87,0,0,0,0,-0.09,-1.55,-2.82,-3.3,-5.71], [2.96,2.89,-3.97,-5,2.31,38.93,36.04,0.07,3.31,2.2,1.42,5.87,0,0.04,0,-1,0,-0.89,-2.75,-3.14,-4.4], [1.08,2.89,-3.28,-0.32,0.04,35.08,34.95,0.14,1.9,2.46,1.01,3.26,0,0,0,0,-0.88,-2.29,-2.68,-4.27,-5.71], [1.47,2.89,-3.66,-5,0.02,38.74,36.34,0.08,2.06,2.08,0.25,5.87,0,0,0,-0.58,0,-0.46,-1.97,-2.98,-4.21], [3.31,2.89,-4.1,-2.83,1.75,36.35,34.29,0.04,2.16,2.26,1.13,4.96,0,0.48,0.64,0,-0.2,-1.79,-2.99,-3.33,-5.71], [0.78,1.85,-3.37,-5,0.07,39.41,35.8,0.23,2.06,2.04,1.15,5.87,0,0,0,-0.51,0,-0.26,-1.68,-2.94,-3.75], [1.14,2.89,-3.63,-5,0.01,34.35,32.67,0.02,1.6,2.26,1.36,5.33,0,0,0,0,-0.89,-2.41,-2.98,-4.31,-5.71], [2.19,2.89,-3.13,-0.48,1.6,37.66,38.16,0.23,3.42,6.87,0.48,2.04,0,2.63,3.5,-0.66,0,-0.94,-2.35,-2.6,-5.71]],
+    wurlitzer: [[5.34,2.89,-5.96,-0.13,0.88,40.94,40.17,1.02,0,0,2.44,0,0,0.06,0.08,-0.64,-0.19,0,-0.25,-1.46,-5.71], [2.74,2.89,-7.02,-0.63,0.15,41.78,41.25,3.12,0,0,2.99,0,0,0,0,-0.65,0,-0.09,-0.06,-0.88,-2.67], [3.75,2.89,-4.17,0.8,1.51,39.35,38.9,0.46,0.26,2.63,1.43,0.86,0,0.59,0.79,-0.12,0,-0.04,-0.54,-2.39,-5.71], [6.83,2.89,-6.71,-0.34,0.47,44,43.4,4.39,0,0,2.04,0,0,0.06,0.08,-5.71,-0.41,-0.23,0,-0.44,-2.41], [2.73,2.89,-6.91,0.03,0.14,39.47,39.28,0.95,0.11,0.68,1.34,0.4,0,0,0,-0.27,-0.26,0,-0.6,-1.69,-5.71], [5.24,2.89,-6.08,-0.29,1.07,44.13,43.39,5.28,0,0,2.22,0,0,0.05,0.07,-5.71,-0.47,-0.05,0,-0.3,-1.58], [5.16,2.89,-5.67,-0.11,1,38.98,38.47,0.19,0,0,2.31,0,0,0.13,0.17,-0.35,-0.07,0,-0.79,-2.45,-5.71], [1.57,2.89,-3.08,-0.12,0.27,41.49,41.17,2.56,1.77,4.47,0.35,0.69,0,0,0,-0.65,0,-0.08,-0.04,-0.91,-4.08]],
+    fm_ep: [[1.25,2.89,-4,-5,0,41.82,36.92,1.03,0.34,0.65,1.57,0.13,0,0,0,0,-0.13,-1.45,-2.01,-1.48,-1.91], [4.37,3.61,-6.12,-5,0.87,42.39,37.93,0.55,0.27,5.59,1.65,0.11,0,0.23,0,-0.93,0,-0.9,-2.85,-1.96,-2.15], [0.79,1.85,-3.21,-2.5,0.03,42.73,41.76,2.08,0.93,1.73,0.99,0.84,0,0,0,0,-0.96,-1.98,-1.99,-1.38,-2.45], [2.5,2.89,-4.63,-1.64,0.01,39.95,36.74,0.33,0.64,3.28,0.69,0.12,0,0,0,-0.49,0,-0.58,-1.92,-2.08,-2.24], [3.89,2.89,-5.35,-2.17,0.96,42.66,37.94,1.03,0.22,5.52,1.15,0.4,0,0.4,0,0,-0.27,-1.69,-2.43,-1.43,-2.23], [0.86,1.85,-2.78,0.49,0.03,39.69,37.11,0.62,0.83,6.28,1.87,0.1,0,0,0,-0.43,0,-0.4,-1.66,-1.9,-2.16], [1.17,2.89,-3.62,-5,0.01,41.09,35.84,1.25,0.16,0.38,1.68,0.06,0,0,0,0,-0.87,-1.93,-2.2,-1.5,-3.15], [1.85,4.16,-2.14,-1.52,1.16,43.38,41.75,1.74,1.45,4.97,0.06,0.4,0,1.09,0.15,-0.92,0,-1.1,-3.22,-1.38,-1.94]],
+    clavinet: [[10,3.61,-12,-0.03,0,41.71,41.09,0.64,0,0,3.2,0,0,0,0,-0.57,-0.05,0,-1.36,-1.62,-2.86], [5.98,2.89,-7.87,-0.4,0.79,42.68,41.98,1.33,0,0,2.9,0,0,0.05,0,-1.94,-0.48,0,-0.49,-1.82,-2.66], [3.81,2.89,-6.78,0.16,0.19,41.27,41.01,0.6,0.26,2.64,1.82,0.87,1.21,2.58,1.07,-0.33,0,-0.59,-1.76,-1.86,-3.19], [10,3.61,-12,0.01,0,42.85,42.59,1.02,0,0,4.23,0,0,0,0,-1.52,-0.42,0,-0.23,-1.63,-2.24], [6.13,2.89,-7.53,-0.82,0.57,41.5,40.16,0.45,0.03,1.09,2.18,0.32,0,0.14,0.16,-0.91,-0.01,0,-1.21,-1.88,-3.16], [10,3.61,-12,0.14,0.01,42.82,42.46,1.72,0,0,6,0,0,0,0,-1.85,-0.52,0,-0.27,-1.38,-2.43], [9.45,3.61,-12,0.29,0.01,40.59,39.96,0.5,0,0,3.89,0,2.59,0,0,-0.34,0,-0.72,-1.7,-1.97,-3.55], [4.86,2.89,-4.65,0.25,0.6,42.52,43.05,1.36,0.19,4.67,0.38,0.44,0,1.36,1.82,-1.59,-0.42,0,-0.52,-1.62,-2.35]],
+    harpsichord: [[0.97,1.85,-2.67,-0.63,0.7,43.76,43.4,4.17,0.2,0.2,1,0,0.66,0,0,-0.61,-0.05,0,-0.12,-0.45,-1.43], [2.11,2.89,-3.2,-0.29,1.82,44.76,44.22,6.09,0.2,0.2,1.26,0,0.84,0.04,0,-1.56,-0.4,0,-0.01,-0.25,-1.22], [0.77,1.85,-2.17,-0.27,0.92,43.51,43.43,3.34,1.34,2.19,0.75,0.44,0,0.24,0.32,-0.14,0,-0.03,-0.18,-0.59,-1.43], [1.2,1.85,-2.61,-0.33,0.49,44.49,44.13,6.82,0.2,0.2,0.29,0,0.19,0.1,0,-1.05,-0.36,-0.01,0,-0.24,-1.1], [2.33,2.89,-3.22,-0.51,1.68,44.11,43.2,3.74,0.31,0.68,1.1,0.19,0,0.09,0.11,-0.82,-0.21,0,-0.33,-0.67,-1.68], [0.74,0,-2.51,-0.24,0.79,44.64,44.36,7.58,0.2,0.2,0.82,0,0,0,0,-0.98,-0.34,-0.02,0,-0.09,-1.03], [0.83,1.85,-2.76,-0.78,0.8,43.34,42.84,3.33,0.2,0.2,1.02,0,0,0,0,-0.15,0,0,-0.3,-0.58,-1.63], [1.79,2.89,-1.77,-0.11,1.89,44.71,44.5,6.73,1.79,4.46,0.06,0.17,0,0.48,0.53,-1.48,-0.65,-0.16,0,-0.23,-1.22]],
+    drawbar_organ: [[0.32,1.85,0.22,0.46,3.66,34.59,34.65,0,0.21,0.17,0.02,0.01,0,1.59,0,-0.19,0,-1.13,-5.71,-5.71,-5.71], [0.72,2.89,-2.1,-4,2.66,35.4,35.48,0,0.16,0.18,1.45,0.02,0.97,0.19,0,-0.24,0,-0.59,-3.17,-5.71,-5.71], [0.13,1.85,0.7,-3.08,1.86,32.67,33.16,0,1.39,1.51,0.16,0.3,0,1.56,0,0,-0.53,-2.58,-5.71,-5.71,-5.71], [0.06,1.85,0.39,-0.71,4.37,36.79,36.75,0,0.15,0.01,0.1,0.01,0,1.34,0,-0.5,0,-0.19,-1.59,-5.71,-5.71], [0.79,2.89,-1.43,-2,2.39,34.22,34.04,0,0.38,0.96,1.13,0.22,0,0.31,0.13,-0.1,0,-1.31,-5.71,-5.71,-5.71], [0.42,1.85,-0.43,-0.19,3.51,38.34,38.35,0.06,0.05,0.01,0.12,0.01,0,1.11,0,-0.58,0,-0.17,-1.37,-5.71,-5.71], [0.35,0,0.09,0.91,3.72,32.99,32.97,0,0.17,0.18,0,0.01,0,1.61,0,0,-0.28,-2.58,-5.71,-5.71,-5.71], [1,3.61,-0.33,-1.48,1.11,35.15,35.38,0,2.79,5.15,0.3,0.46,0,0.98,1.3,-0.35,0,-0.82,-3.61,-5.71,-5.71]],
+    gospel_organ: [[0.29,0,-1.14,-0.01,2.24,40.28,40.07,0.58,0.45,0.26,0.28,2.7,0.9,0,0,-0.22,0,-0.26,-0.68,-2.1,-5.71], [1.59,1.85,-2.95,-0.58,1.52,40.77,40.63,1.07,0.45,0.32,1.32,2.69,0.9,7.5,10,-0.26,-0.05,0,-0.55,-1.53,-3.98], [0.43,0,-0.67,0.1,2.32,39.2,39.67,0.34,1.72,1.97,0.22,1.35,0.31,1.64,2.19,-0.24,0,-0.49,-1.03,-2.67,-5.71], [0.32,0,-1.97,-0.38,2.29,42.64,42.77,2.2,0.44,0.27,0.27,2.71,0.91,1.78,2.38,-0.4,-0.05,0,-0.36,-0.97,-2.82], [1.68,2.89,-2.35,-0.9,1.76,39.25,38.74,0.39,0.51,0.7,1.02,2.36,0.71,7.5,10,-0.08,0,-0.18,-0.86,-2.41,-5.71], [0.15,0,-1.54,0.5,1.91,42.72,42.64,2.35,0.45,0.26,0.3,2.7,0.9,0,0,-0.59,0,-0.04,-0.5,-1,-2.56], [0.28,0,-1.42,0.12,2.06,38.7,38.1,0.13,0.44,0.26,0.17,2.7,0.9,7.5,0,-0.06,0,-0.36,-1.19,-3.24,-5.71], [0.5,0,-0.6,0.14,2.03,40.66,40.98,0.92,2.76,3.48,0.04,0.7,0.13,3.73,4.98,-0.44,0,-0.07,-0.63,-1.57,-3.59]],
+    combo_organ: [[0.14,0,-2.54,0.46,2.63,41.89,41.32,0.64,0,0,1.32,0,0,0,0,-0.18,0,-1.05,-1.4,-2.03,-3.6], [0.47,0,-1.8,0.19,2.05,42.97,43.29,1.6,0,0,0.34,0,0,0,0,-0.92,0,-0.74,-1.2,-1.59,-2.79], [0.74,2.89,-2.39,0.92,3.25,40.76,41.14,0.5,1.37,1.91,0.81,1.22,0,0,0,0,-0.21,-1.15,-1.56,-2.25,-4.16], [0.42,0,-3.03,0.3,1.46,43.48,43.42,1.54,0,0,1.12,0,0,0,0,-4.53,0,-0.23,-1.21,-1.67,-2.82], [0.55,0,-0.97,0.38,2.33,41.56,41.81,0.89,0.26,0.29,0.37,0.13,0.25,0,0,0,-0.15,-0.93,-1.24,-1.81,-3.37], [0.36,0,-4.27,0.58,1.69,43.45,43.8,1.32,0,0,1.25,0,0,0,0,-5.71,0,0,-1.17,-1.59,-2.67], [1.48,0,-1.59,-0.2,3.1,39.87,40.47,0.34,0,0,1.3,0,0,0,0,0,-0.59,-1.22,-1.77,-2.64,-5.36], [0.63,1.85,-0.58,0.31,2.57,42.47,42.75,1.27,2.45,3.32,0.06,0.16,0.04,3.8,5.07,-0.66,0,-0.69,-1.22,-1.62,-2.76]],
+    pipe_organ: [[0,0,0,0,3.7,40.85,40.85,2.37,4.11,4.11,0.12,0.3,0,0.21,0,-0.46,0,-0.67,-0.42,-1.29,-3.47], [0,0,0,0,3.94,41.75,41.75,2.73,3.95,3.95,0.14,0.21,0,0.23,0,-1.21,0,-0.79,-0.31,-1.13,-2.66], [0.38,4.61,0.61,-0.17,4.18,39.84,39.22,0.65,1.39,1.77,0.21,0.13,0,0.08,0,0,-0.28,-0.64,-1.03,-1.9,-5.35], [0,0,0,0,4.51,42.86,42.86,4.52,4.2,4.2,0.1,0.19,0,0.13,0,-5.71,0,-0.49,-0.18,-0.55,-1.93], [0.9,2.89,0.09,-0.02,5.12,39.95,40.77,1.13,0.2,0.43,0.21,0.06,0,0.04,0,-0.04,0,-0.18,-0.83,-1.51,-3.49], [0.86,3.61,0.68,0.1,3.35,43.21,43.76,3.5,3.51,3.18,0.13,0.12,0,0.16,0,-5.71,-0.1,0,-0.1,-0.47,-2.07], [0.95,2.89,-0.38,0.17,3.49,39.85,38.99,0.9,2.8,5.05,0.21,0.04,0,0.24,0,-0.08,0,-0.65,-0.94,-1.93,-4.04], [0.98,2.89,-0.05,0.58,4.82,42.02,42.85,3.31,2.29,4.01,0.06,0.13,0.04,0.13,0,-0.54,0,-0.33,-0.4,-0.72,-1.98]],
+    warm_pad: [[1.58,4.16,-0.43,0.37,0.87,36.01,36.21,0.01,3.17,7.5,0.47,0.89,0,2.39,0,-0.18,0,-1.64,-2.93,-5.2,-5.71], [1.2,3.61,-1.6,0.58,1.05,37.92,37.92,0.07,3.7,6.08,0.32,0.94,0,2.07,0,-0.93,0,-1.02,-2.42,-4.25,-5.71], [1.58,4.99,-0.88,0.75,0.74,34.99,34.59,0,3.8,5.42,0.25,0.48,0,1.92,0,0,-0.64,-2.28,-3.82,-5.71,-5.71], [1.38,2.89,-2.03,0.61,1.46,39.13,39.59,0.13,3.6,6.56,0.61,0.41,0.41,2.04,0,-5.71,0,-0.32,-1.85,-3.31,-5.71], [2.08,4.61,-0.98,0.15,0.86,36.61,36.74,0.01,3.44,7.5,0.3,0.91,0,2.05,0,0,-0.19,-1.74,-3.17,-5.44,-5.71], [0.86,2.89,-2.64,1.07,0.98,39.62,39.69,0.27,3.5,6.85,0.45,0.9,0.3,1.87,0.25,-5.71,0,-0.12,-1.67,-3.11,-5.58], [2.1,5.86,-1.02,0.53,0.76,33.98,34.56,0,4.17,7.5,0.17,0.86,0,2.04,0,0,-0.77,-2.22,-3.99,-5.71,-5.71], [1.08,2.89,-0.14,0.3,1.5,37,37.25,0.02,3.85,7.37,0.4,0.99,0,2.11,0,-0.92,0,-1.11,-2.69,-4.5,-5.71]],
+    bright_pad: [[0.91,4.16,-0.47,-0.05,1.02,42.17,42.28,0.87,2.99,4.44,0.3,0.52,0,2.32,0.95,-0.23,0,-0.62,-1.06,-1.79,-3.47], [1.33,3.61,-1.86,0.53,1.2,42.72,43.07,1.53,3.63,6.03,0.34,0.45,0,2.14,2.85,-0.97,0,-0.52,-1,-1.62,-3.08], [1.42,7,1.21,-0.09,1.16,41.19,41.74,0.54,4.74,7.5,0.21,0.31,0,2.04,1.32,0,-0.26,-0.85,-1.32,-2.27,-4.16], [0.95,2.89,-1.75,0.6,1.68,43.42,43.73,1.96,3.89,6.16,0.34,0.79,0,2.1,2.8,-5.71,0,-0.12,-0.65,-1.23,-2.65], [0.79,3.61,-1.94,0.46,1,41.77,42.34,0.74,3.56,6.58,0.18,0.69,0,2.17,0.89,0,-0.03,-0.59,-1.11,-1.82,-3.78], [0.9,2.89,-0.34,0.6,1.32,43.64,44.09,2.4,3.67,6.27,0.21,0.34,0,2.07,2.77,-5.71,-0.12,0,-0.62,-1.18,-2.56], [1.41,4.99,0.04,0.44,1.1,40.67,40.56,0.5,5.78,6.1,0.18,0.5,0,2.16,0.88,0,-0.42,-0.96,-1.49,-2.38,-4.91], [0.76,3.61,-0.61,0.46,1.6,42.31,42.55,1.05,4.3,6.27,0.07,0.68,0,2.22,2.32,-1.07,0,-0.69,-1.16,-1.85,-3.44]],
+    synth_strings: [[1.56,4.16,-1.24,0.52,1.03,39.96,40.4,0.25,3.23,6.69,0.34,0.69,0,1.79,0,-0.23,0,-0.7,-1.46,-2.79,-5.38], [1.4,3.61,-1.37,0.52,1.24,40.54,41.03,0.43,3.21,5.13,0.39,0.53,0,1.76,0.09,-0.94,0,-0.67,-1.42,-2.67,-5.02], [1.4,6.09,0.05,0.44,1.07,39.32,39.42,0.15,4.6,7.5,0.33,0.5,0,1.82,0,0,-0.42,-1.11,-1.91,-3.24,-5.71], [0.95,2.89,-1.38,0.39,2.12,41.36,41.63,0.52,3.81,5.46,0.39,0.94,0,1.63,0,-5.71,0,-0.18,-1.03,-2.25,-4.6], [1.76,5.32,-0.55,0.29,1.22,39.07,39.65,0.2,4.3,4.84,0.1,0.58,0,1.78,0,0,-0.06,-0.77,-1.55,-2.82,-5.53], [0.97,3.61,-1.01,0.69,1.41,41.42,42.04,0.67,3.18,6.36,0.35,0.78,0,1.66,1.51,-5.71,0,-0.07,-1.02,-2.24,-4.5], [1.64,6.31,1.94,0.45,1.13,38.63,39.11,0.13,4.14,7.5,0.15,0.37,0,1.87,0.5,0,-0.52,-1.04,-1.87,-3.38,-5.71], [0.99,2.89,-0.65,0.12,1.43,40.2,40.44,0.35,3.55,5.13,0.13,0.59,0,1.74,0.09,-0.84,0,-0.69,-1.53,-2.78,-5.22]],
+    strings: [[1.13,3.61,-0.02,0.11,1.96,41.93,42.24,1.62,4.18,7.5,0.18,0.73,0.14,1.84,2.46,-0.18,0,-0.52,-0.63,-1.35,-3.29], [0.92,2.89,-0.65,0.21,2.63,43.19,43.46,2.3,4.42,6.53,0.42,1.54,0,1.61,2.15,-1.14,0,-0.65,-0.81,-1.26,-2.79], [1.34,4.61,0.32,0.11,1.7,39.97,40.38,0.51,4.41,7.44,0.22,1.16,0,1.58,2.1,0,-0.47,-0.94,-1.34,-2.28,-5.71], [0.72,2.89,-0.52,0.5,3.32,43.92,44.22,3.02,3.57,6.52,0.14,0.8,0,1.66,2.22,-5.71,0,-0.42,-0.42,-0.88,-2.33], [1.53,2.89,-0.2,0.07,1.99,42.34,42.54,1.03,4.75,7.5,0.16,0.44,0,1.88,2.5,0,-0.15,-0.63,-0.91,-1.67,-3.71], [0.78,2.89,-0.54,0.24,2.32,44.26,44.5,3.49,3.47,6.3,0.34,0.93,0.23,1.81,2.41,-5.71,-0.32,0,-0.52,-0.91,-2.18], [0.85,2.89,-0.62,0.02,1.7,40.05,40.05,0.71,4.52,7.02,0.26,0.66,0,1.66,2.21,0,-0.3,-0.65,-0.96,-2.04,-5.71], [1.39,6.09,-0.44,0.14,2.79,41.92,42.79,1.3,4.99,7.5,0.08,0.27,0.05,1.54,2.06,-0.86,0,-0.61,-1.03,-1.55,-3.11]],
+    choir: [[0.7,2.89,-0.96,0.29,2.81,41.7,42.05,1.63,1.71,3.13,0.23,0.36,0.15,1.83,2.44,-3.37,-1.77,0,-1.86,-1.58,-5.71], [1.11,2.89,-1.53,0.78,2.51,41.86,42.25,1.93,1.57,3.44,0.52,0.55,0,1.86,2.04,-4.1,-1.77,0,-2.11,-1.48,-5.71], [0.86,2.89,-0.99,0.68,2.41,41.65,42.05,1.29,1.82,3.61,0.03,0.56,0,2,2.67,-3.28,-1.86,0,-1.96,-1.78,-5.71], [1.09,2.89,-1.65,1.34,2.32,41.85,42.34,2.23,1.77,3.44,0.21,0.84,0,0,0,-5.71,-1.85,0,-2.03,-1.49,-5.71], [0.76,2.89,-1.48,0.37,2.32,41.65,42,1.64,1.17,2.3,0.28,0.84,0,2,2.66,-3.27,-1.86,0,-1.79,-1.54,-5.71], [1.24,2.89,-1.65,1.69,1.96,41.69,42.09,1.53,1.28,3.16,0.63,0.89,0.42,0,0,-5.71,-2.1,0,-2.23,-1.78,-5.71], [1.05,2.89,-1.77,0.67,2.66,41.46,41.86,1.07,2.12,3.38,0.38,0.23,0,1.52,2.03,-3.25,-2.06,0,-1.67,-1.86,-5.71], [1.18,2.89,-1.6,1.01,2.37,41.77,42.22,1.6,2.71,4.52,0.48,1.29,0,0,0,-3.78,-2.12,0,-1.68,-1.68,-5.71]],
+    brass: [[7.2,4.16,-10.64,-0.79,0.15,39.59,38.78,0.25,0.43,2.79,1.29,0.62,0.86,0.78,0.64,-0.18,0,-0.52,-1.23,-2.64,-5.47], [0.83,0,-0.6,0.15,1.02,40.45,39.79,0.45,0.9,0.79,0.36,0.05,0.24,1.61,2.15,-0.84,0,-0.6,-1.26,-2.46,-4.68], [4.61,4.16,-7.63,-0.01,0.37,37.76,37.93,0.1,0.69,3.55,1.45,0.81,0,1.27,1.04,0,-0.59,-1.07,-1.87,-3.8,-5.71], [9,4.16,-11.62,0,0.06,42.17,41.77,1.11,0.41,3.96,1.11,0.49,0,0.77,1.03,-5.71,0,0,-0.65,-1.52,-3.55], [0.72,2.89,-1.78,-1.3,0.97,38.13,38.2,0.1,0.56,0.69,0.04,0.1,0,4.47,0,0,-0.24,-0.93,-1.91,-3.49,-5.71], [6.5,4.16,-10.33,-0.4,0.22,42.45,42.22,1.73,0.48,3.01,1.35,0.54,0.9,0,0,-5.71,-0.09,0,-0.69,-1.38,-3.2], [7.12,4.16,-10.56,-1.11,0.14,38.16,37.16,0.06,0.5,4.93,1.06,0.88,0.7,0.83,1.11,0,-0.35,-0.88,-1.9,-3.84,-5.71], [0.48,1.85,-0.68,0.43,1.55,39.4,40.18,0.29,2.76,3.68,0.03,0.47,0.09,4.71,6.29,-0.67,0,-0.64,-1.39,-2.66,-5.19]],
+    synth_brass: [[8.49,3.61,-12,-0.6,0.23,40.33,39.76,0.27,3.9,5.43,0.98,0.03,0.66,0,0,-0.27,0,-0.64,-1.38,-2.54,-4.38], [0.86,2.89,-1.78,0.32,4.67,39.35,39.92,0.27,2.44,7.5,0.32,0.06,0,2.6,3.47,-0.96,0,-0.73,-1.73,-2.96,-4.67], [2.89,4.61,-6.49,0.49,0.82,39.18,39.47,0.17,4.73,5.11,1.1,0.93,0,1.68,2.24,0,-0.33,-0.9,-1.96,-3.17,-4.89], [10,4.16,-12,-0.22,0.06,42.54,42.49,0.9,3,4.46,1.18,0.01,0,2.68,1.11,-5.71,0,-0.13,-0.85,-1.64,-3.28], [1.21,2.89,-0.76,0.07,3.48,38.58,38.5,0.07,2.59,7.5,0.25,0,0,2.19,2.92,0,-0.1,-1.02,-2.21,-3.61,-5.48], [7.66,3.61,-12,-0.45,0.42,42.53,42.19,1.31,3.26,5.06,0.95,0.02,0,0,0,-5.71,-0.06,0,-0.7,-1.54,-3.01], [8.33,3.61,-11.29,-0.76,0.23,38.89,38.08,0.09,4.46,5.03,1.41,0.11,0,0,0,0,-0.46,-1,-2.04,-3.46,-5.17], [0.82,1.85,-0.09,-0.01,4.77,38.8,38.88,0.09,3.22,6.44,0.22,0.13,0.14,1.28,1.71,-1.11,0,-0.73,-2.25,-3.44,-5.46]],
+    bells: [[0.99,1.85,-3.57,-1.81,0.37,40.23,39.33,0.79,0.21,0.21,1.3,0.74,0,0,0,-0.49,-0.05,0,-1.08,-1.71,-3.41], [2.55,2.89,-3.56,-1.2,0.14,44.6,43.72,3.28,1.5,1.49,1.23,0.3,0,0,0,-5.71,-5.71,-0.99,0,-1.49,-1.78], [0.88,1.85,-2.99,-1.38,0.51,39.09,38.35,0.59,1.3,2.17,0.91,0.72,0.61,0,0,-0.45,0,-0.76,-1.49,-2.24,-4.04], [1.37,2.89,-3.61,-1.41,0.18,42.54,41.62,1.7,0.5,0.54,0.18,0.79,0,0,0,-5.71,-0.62,0,-0.44,-1.24,-2.38], [2.53,2.89,-3.39,-1.42,0.14,42.8,41.5,1.7,0.52,0.65,0.88,0.36,0,0.02,0,-5.71,-5.71,0,-0.98,-1.41,-2.54], [0.89,1.85,-2.01,-0.83,0.37,42.38,42.01,2.74,0.71,0.81,1.1,0.42,0.73,0,0,-5.71,-0.62,0,-0.13,-1.25,-2.41], [1.02,1.85,-3.52,-2.49,0.39,38.44,37.55,0.23,0.19,0.3,1.3,0.64,0,0,0,-0.68,0,-0.79,-1.55,-2.68,-4.76], [2.16,3.61,-3.88,0.43,0.09,43.64,44.08,4.94,2.12,3.69,0.31,1.1,0,0.33,0.44,-5.71,-5.71,-0.88,0,-1.09,-2.12]],
+    pluck: [[2.32,2.89,-6.76,-2.54,0.18,39.88,38.3,0.15,0.16,0.94,2.8,1.93,0,0,0,-0.17,0,-0.84,-1.69,-2.8,-4.66], [3.28,5.32,-8.01,-1.38,0.93,41.2,39.69,0.32,0.13,1.1,1.49,3,1.09,0,0,-0.92,0,-0.64,-1.38,-2.42,-4.08], [1.88,2.89,-4.26,-0.4,0.29,39.2,38.81,0.12,1.06,3.57,1.66,0.86,0,0,0,0,-0.62,-1.41,-2.17,-3.39,-5.3], [3.12,2.89,-7.16,-2.12,0.12,41.62,39.89,0.49,0.16,1.19,0.03,0.56,0,0,0,-0.66,0,-0.29,-1.11,-1.98,-3.63], [3.24,2.89,-7.7,-0.89,0.74,39.19,38.06,0.14,0.23,2.75,1.38,1.97,0,0,0,0,-0.09,-0.8,-1.96,-2.84,-4.8], [1.9,2.89,-6.07,-1.88,0.2,41.61,40.31,0.83,0.2,0.79,2.38,1.68,0,0,0,-0.55,0,-0.05,-0.93,-1.77,-3.3], [2.42,2.89,-7.33,-2.33,0.2,38.3,36.85,0.05,0.17,0.91,2.7,2.05,0,0,0,0,-0.54,-1.3,-2.31,-3.62,-5.71], [2.54,4.16,-3.97,-0.07,0.83,40.99,40.95,0.47,1.84,6.6,0.22,0.31,0.14,1.54,2.05,-0.8,0,-0.69,-1.52,-2.27,-3.96]],
+    synth_lead: [[3.64,2.89,-3.58,-1.2,0.11,43.57,43.09,1.72,0,0,2.12,0,0,1.02,0.84,-5.71,0,-0.2,-0.86,-1.3,-2.29], [3.82,2.89,-4.81,-0.89,0.07,43.96,43.65,2.52,0,0,2.6,0,0,0.99,0.81,-5.71,-1.02,0,-1.07,-1.3,-2.29], [1.52,2.89,-1.83,-0.3,0.22,43.01,43.43,1.5,0.88,2.52,1.01,1.14,0,1.03,1.37,-2,0,-1.25,-1.33,-1.75,-2.69], [5.12,2.89,-3.04,-0.42,0.09,44.63,43.95,3.17,0,0,2.45,0,0,1.1,0.78,-5.71,-5.71,0,-1.09,-1.2,-2.14], [3.38,2.89,-2.32,-0.71,0.11,43.24,43.15,1.61,0.17,0.38,1.78,0.3,0,1.07,1.43,-5.71,0,-0.53,-1.12,-1.49,-2.57], [4.05,1.85,-5.93,-0.89,0.05,44.63,44.24,3.23,0,0,2.93,0,0,0,0,-5.71,-5.71,0,-0.53,-1.07,-1.91], [3.29,2.89,-2.53,-1.25,0.15,42.95,42.1,1.2,0,0,1.54,0,0,0.98,0.8,-2.2,0,-1.16,-1.35,-1.81,-2.81], [0.9,2.89,-1.22,0.36,0.33,44.42,44.83,4.04,2.28,3.87,0.26,0.84,0,1.08,1.44,-5.71,-0.44,0,-0.7,-0.96,-2.12]],
+  }, SIGMA = 0.613;/*END PROTOS*/
+  const RULE_W = 0.8; // how strongly the family rules can lift a fingerprint match
+  function toneScores(v, protos = PROTOS, sigma = SIGMA) {
+    const out = [];
+    for (const [id, vs] of Object.entries(protos)) { let m = Infinity; for (const p of vs) m = Math.min(m, toneDist(v, p)); out.push({ id, dist: m, score: Math.exp(-0.5 * (m / sigma) ** 2) }); }
+    return out.sort((a, b) => b.score - a.score);
+  }
+  // Match a song's keys against tones the user taught BrytLab (fingerprints saved on their device).
+  function matchMine(f, mine) {
+    if (!mine || !mine.length) return [];
+    // A patch recorded in mono (phone microphone) says nothing about stereo width, so width is left out of its match.
+    const v = toneVector(f), protos = {}; mine.forEach((t, i) => { const p = t.vec.slice(); if (t.mono) [8, 9, 11].forEach((k) => { p[k] = v[k]; }); protos[i] = [p]; });
+    return toneScores(v, protos, SIGMA * 1.4).map((r) => ({ ...mine[+r.id], score: r.score, dist: r.dist }));
+  }
+
+  // Broad sound families from physical cues (attack, decay, brightness, width, wobble). These are robust to how a part
+  // is played and mixed, so they steer the fingerprint match: the fingerprint picks the exact tone inside a family.
+  function familyRules(f) {
+    const perc = ramp(f.attackDb, 4, 8), decaying = ramp(f.decayDbS, -4, -12), steady = 1 - ramp(f.decayDbS, -3, -9);
     const slow = 1 - perc, padSteady = slow * (0.4 + 0.6 * (1 - ramp(f.decayDbS, -5, -14)));
     const warm = ramp(f.lateCentroid, 1000, 650), bright = ramp(f.lateCentroid, 850, 1250);
     const wide = ramp(f.widthLate, 0.2, 0.8), narrow = 1 - wide;
-    const wobble = Math.max(ramp(f.panDb, 2, 8), ramp(f.tremDb, 1.8, 4)); // tremolo / autopan / leslie
-    const hiFast = ramp(f.hiDecayDbS, 0, -30);            // upper partials die first
-    const tBright = ramp(f.transCentroid, 700, 1300);
-
-    const P = {
-      'Acoustic grand piano': perc * decaying * (0.5 + 0.5 * hiFast) * (1 - 0.7 * wobble) * ramp(f.transCentroid, 450, 700),
-      'Electric piano (Rhodes-style)': perc * decaying * (0.45 + 0.55 * wobble) * (1 - 0.5 * tBright) * (0.5 + 0.5 * ramp(f.transCentroid, 750, 500)),
-      'FM / digital electric piano': perc * decaying * tBright * (0.4 + 0.6 * ramp(f.hiShare, 0.1, 0.35)) * (1 - 0.4 * hiFast),
-      'Bells / mallets': perc * ramp(f.decayDbS, -3, -8) * ramp(f.hiShare, 0.2, 0.5),
-      'Drawbar organ': steady * narrow * (0.55 + 0.45 * Math.max(wobble, ramp(f.sustain, 0.3, 0.7))) * (1 - 0.3 * ramp(f.lateCentroid, 1300, 2200)),
-      'Warm pad': padSteady * warm * (0.35 + 0.65 * wide),
-      'Bright / synth pad': padSteady * bright * (0.35 + 0.65 * wide) * 0.95,
-      'Strings ensemble': padSteady * ramp(f.lateCentroid, 800, 1200) * (0.35 + 0.65 * wide) * (0.75 + 0.25 * ramp(f.lateCentroid - f.transCentroid, 0, 150)),
+    const wobble = Math.max(ramp(f.panDb, 2, 8), ramp(f.tremDb, 1.8, 4)), hiFast = ramp(f.hiDecayDbS, 0, -30), tBright = ramp(f.transCentroid, 700, 1300);
+    return {
+      grand: perc * decaying * (0.5 + 0.5 * hiFast) * (1 - 0.7 * wobble) * ramp(f.transCentroid, 450, 700),
+      tine: perc * decaying * (0.45 + 0.55 * wobble) * (1 - 0.5 * tBright) * (0.5 + 0.5 * ramp(f.transCentroid, 750, 500)),
+      fm: perc * decaying * tBright * (0.4 + 0.6 * ramp(f.hiShare, 0.1, 0.35)) * (1 - 0.4 * hiFast),
+      bells: perc * ramp(f.decayDbS, -3, -8) * ramp(f.hiShare, 0.2, 0.5),
+      organ: steady * narrow * (0.55 + 0.45 * Math.max(wobble, ramp(f.sustain, 0.3, 0.7))) * (1 - 0.3 * ramp(f.lateCentroid, 1300, 2200)),
+      warmpad: padSteady * warm * (0.35 + 0.65 * wide),
+      brightpad: padSteady * bright * (0.35 + 0.65 * wide) * 0.95,
+      ensemble: padSteady * ramp(f.lateCentroid, 800, 1200) * (0.35 + 0.65 * wide) * (0.75 + 0.25 * ramp(f.lateCentroid - f.transCentroid, 0, 150)),
     };
-    const ranked = Object.entries(P).map(([name, s]) => ({ name, score: clamp(s) })).sort((a, b) => b.score - a.score);
-    const primary = ranked[0];
-    const sustained = ['Warm pad', 'Bright / synth pad', 'Strings ensemble', 'Drawbar organ'];
+  }
+  const RULE_OF = { concert_grand: 'grand', bright_grand: 'grand', upright: 'grand', house_piano: 'grand', electric_grand: 'grand', rhodes: 'tine', wurlitzer: 'tine', fm_ep: 'fm', bells: 'bells',
+    drawbar_organ: 'organ', gospel_organ: 'organ', combo_organ: 'organ', pipe_organ: 'organ', warm_pad: 'warmpad', synth_strings: 'warmpad', bright_pad: 'brightpad', strings: 'ensemble', choir: 'ensemble' };
+
+  function classify(f) {
+    const v = toneVector(f), rules = familyRules(f), fp = toneScores(v), knn = Object.fromEntries(fp.map((r) => [r.id, r.score]));
+    const bestIn = {}; for (const r of fp) { const k = RULE_OF[r.id]; if (k && !(k in bestIn)) bestIn[k] = r.score; }
+    const ranked = fp.map((r) => { const k = RULE_OF[r.id], viaRule = k ? clamp(rules[k]) * (0.55 + 0.45 * r.score / (bestIn[k] || 1)) : 0;
+      return { ...r, knn: r.score, score: Math.max(r.score, RULE_W * viaRule), name: TONE[r.id].name, fam: TONE[r.id].fam }; }).sort((a, b) => b.score - a.score);
+    const primary = ranked[0] || { id: 'concert_grand', name: TONE.concert_grand.name, fam: 'piano', score: 0 };
+    const famBest = {}; for (const r of ranked) if (!(r.fam in famBest)) famBest[r.fam] = r.score;
+    const famRank = Object.entries(famBest).sort((a, b) => b[1] - a[1]);
+    const perc = ramp(f.attackDb, 4, 8);
     // Layer evidence: a struck sound whose sustained part is wider, flatter, or holds up more than a struck sound alone.
     const cues = {
       widthGain: ramp(f.widthLate - f.widthTrans, 0.03, 0.25) * (1 - ramp(f.panDb, 3, 8)),
@@ -526,17 +692,18 @@ footer a{color:var(--ink)}
       flatterDecay: ramp(f.decayDbS, -24, -12),
       held: ramp(f.sustain, 0.02, 0.15),
     };
-    const layerGap = sustained.includes(primary.name) ? 0 : clamp(perc * (0.45 * cues.widthGain + 0.25 * cues.floor + 0.15 * cues.flatterDecay + 0.15 * cues.held) * 1.6);
+    const layerGap = TONE[primary.id].sustained ? 0 : clamp(perc * (0.45 * cues.widthGain + 0.25 * cues.floor + 0.15 * cues.flatterDecay + 0.15 * cues.held) * 1.6);
     let layer = null;
     if (layerGap >= 0.33) {
       const lift = f.lateCentroid - f.transCentroid;
-      const name = lift > 60 ? (f.lateCentroid > 1500 ? 'Bright / synth pad' : 'Strings ensemble') : 'Warm pad';
-      layer = { name, score: layerGap, cues };
+      const id = lift > 60 ? (f.lateCentroid > 1500 ? 'bright_pad' : 'strings') : 'warm_pad';
+      layer = { id, name: TONE[id].name, score: layerGap, cues };
     }
     const evidence = ramp(f.notes, 2, 12) * 0.5 + ramp(f.seconds, 4, 15) * 0.5;
-    const margin = primary.score - ranked[1].score;
-    const confidence = 0.9 * clamp(primary.score * (0.55 + 0.45 * evidence) * (0.7 + 0.6 * margin) * (0.6 + 0.4 * ramp(f.harmonicShare, 0.3, 0.7)));
-    return { ranked, primary, layer, layerGap, cues, confidence };
+    const margin = primary.score - (ranked[1] ? ranked[1].score : 0);
+    const famMargin = famRank[0][1] - (famRank[1] ? famRank[1][1] : 0);
+    const confidence = 0.9 * clamp(primary.score * (0.55 + 0.45 * evidence) * (0.7 + 0.4 * margin + 0.4 * famMargin) * (0.6 + 0.4 * ramp(f.harmonicShare, 0.3, 0.7)));
+    return { ranked, primary, family: { fam: primary.fam, name: FAMS[primary.fam], score: famRank[0][1] }, layer, layerGap, cues, confidence };
   }
 
   // Whole-mix layer detection: drums, bass, lead voice, plus the keyboard result.
@@ -617,9 +784,9 @@ footer a{color:var(--ink)}
     // Keyboard layers from the main classifier
     const g = guess, vox = L.find((l) => l.kind === 'voice'), notBass = (1 - (bShare > 0.05 ? ramp(dominance, 0.75, 0.9) : 0)) * (vox && !g.fromSides ? 1 - 0.6 * vox.conf : 1) * ramp(kf.harmonicShare, 0.3, 0.5);
     if (g.primary.score >= 0.15) add(g.primary.name, g.layer ? 'Main struck sound' : (kf.widthLate > 0.4 ? 'Wide in stereo' : 'Main keyboard sound'), g.primary.score * (0.5 + 0.5 * g.confidence) * notBass, 'keys');
-    if (vox && !L.some((l) => l.kind === 'keys') && g.primary.score >= 0.15) add(`Keyboard or pad, probably ${g.primary.name.toLowerCase()}`, 'Hard to read under the vocal: select a section without singing for a clearer answer', 0.3 * ramp(kf.harmonicShare, 0.3, 0.5), 'keys');
+    if (vox && !L.some((l) => l.kind === 'keys') && g.primary.score >= 0.5) add(`Keyboard or pad, probably ${g.primary.name.toLowerCase()}`, 'Hard to read under the vocal: select a section without singing for a clearer answer', 0.3 * ramp(kf.harmonicShare, 0.3, 0.5), 'keys');
     if (g.layer) add(g.layer.name, 'Layered under the main keyboard sound', g.layer.score * notBass, 'keys');
-    const second = g.ranked.find((r) => r !== g.primary && (!g.layer || r.name !== g.layer.name) && r.score >= 0.5);
+    const second = g.ranked.find((r) => r.fam !== g.primary.fam && (!g.layer || r.name !== g.layer.name) && r.score >= 0.75 && r.score >= 0.92 * g.primary.score);
     if (second) add(second.name, 'Possible extra layer or alternative reading', second.score * 0.6 * notBass, 'keys');
     const has = (re) => L.some((l) => re.test(l.name));
     L.music = musicInfo(mag, Hm, Pm, frames, B, bandE, { kE, sE, hE, bE, hH, sH, kH }, [has(/^Kick/), has(/^Snare/), has(/^Hi-hats/), has(/^Bass/), L.some((l) => l.kind === 'keys')]);
@@ -707,7 +874,7 @@ footer a{color:var(--ink)}
     return { key: keys[0].name, altKey: keys[1].name, keyConf: clamp((keys[0].v - 0.3) / 0.5) * clamp(0.4 + (keys[0].v - keys[1].v) * 8) * ramp(harm, 0.2, 0.5) };
   }
 
-  const SHORTN = { 'Acoustic grand piano': 'Grand piano', 'Electric piano (Rhodes-style)': 'Electric piano', 'FM / digital electric piano': 'FM e-piano', 'Bells / mallets': 'Bells', 'Drawbar organ': 'Organ', 'Warm pad': 'Warm pad', 'Bright / synth pad': 'Synth pad', 'Strings ensemble': 'Strings' };
+  const SHORTN = Object.fromEntries(TONES.map((t) => [t.name, t.short]));
   function summary(r) {
     const keys = r.layers.filter((l) => l.kind === 'keys');
     const patch = keys.length && SHORTN[r.guess.primary.name] ? SHORTN[r.guess.primary.name] + (r.guess.layer ? ` + ${SHORTN[r.guess.layer.name]}` : '') : '';
@@ -762,7 +929,7 @@ footer a{color:var(--ink)}
     return { features: kp.r.features, guess: kp.r.guess, keysFrom: [kp.t0, kp.t1], layers, music, sections: parts.map((p) => ({ t0: p.t0, t1: p.t1, ...summary(p.r) })) };
   }
 
-  const api = { analyze, analyzeLong, classify, SR };
+  const api = { analyze, analyzeLong, classify, toneVector, toneDist, matchMine, TONES, FAMS, SR };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ToneAnalyzer = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
@@ -901,7 +1068,11 @@ $('go').addEventListener('click', async () => {
   } catch (e) { $('go').disabled = false; setStatus('Analysis failed on this section. Try a shorter one.', 0); }
 });
 
-const SHORT = { 'Acoustic grand piano': 'Grand piano', 'Electric piano (Rhodes-style)': 'Electric piano', 'FM / digital electric piano': 'FM e-piano', 'Bells / mallets': 'Bells', 'Drawbar organ': 'Organ', 'Warm pad': 'Warm pad', 'Bright / synth pad': 'Synth pad', 'Strings ensemble': 'Strings' };
+const TONES = ToneAnalyzer.TONES, TONE = Object.fromEntries(TONES.map((t) => [t.name, t])), SHORT = Object.fromEntries(TONES.map((t) => [t.name, t.short]));
+const BRANDS = ['Nord', 'Yamaha', 'Korg'];
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
+const myBrand = () => $('myBrand').value;
+const findIt = (t) => (t ? (myBrand() ? [[myBrand(), t.brands[myBrand()]]] : BRANDS.map((b) => [b, t.brands[b]])) : []);
 const NOTES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 function chordsIn(key) {
   const [root, q] = key.split(' '), r = NOTES.indexOf(root); if (r < 0) return [];
@@ -935,9 +1106,12 @@ function show(out) {
   $('seq').innerHTML = seqHTML(m.grid);
   $('grooveSub').textContent = `${m.feel}. One bar of 16 steps at ${m.bpm} BPM, averaged over ${m.bars} bar${m.bars === 1 ? '' : 's'}${multi && m.grooveFrom ? ` from ${span(m.grooveFrom)}` : ''}${m.swing > 0.25 ? `, swing about ${m.swingPct}%` : ''}.`;
 
-  $('pMode').textContent = quiet ? 'No clear keyboard' : g.layer ? 'Layer / dual' : 'Single sound';
+  const pT = TONE[g.primary.name];
+  $('pMode').textContent = quiet ? 'No clear keyboard' : `${pT ? pT.famName : 'Keys'} · ${g.layer ? 'layer / dual' : 'single sound'}`;
   $('pName').innerHTML = quiet ? 'Unclear' : esc(g.primary.name) + (g.layer ? ` <span class="plus">+</span> ${esc(g.layer.name)}` : '');
-  $('pConf').textContent = quiet ? 'Select a section where the keys are louder, ideally without vocals.' : `Confidence: ${level(g.confidence)} (${pctS(g.confidence)})`;
+  const close = g.ranked.filter((r) => r !== g.ranked[0] && r.fam === g.primary.fam && g.primary.score - r.score < 0.06).slice(0, 2).map((r) => r.name);
+  $('pConf').textContent = quiet ? 'Select a section where the keys are louder, ideally without vocals.' : `Confidence: ${level(g.confidence)} (${pctS(g.confidence)})${close.length ? `. Close: ${close.join(', ')}` : ''}`;
+  out.mine = ToneAnalyzer.matchMine(out.features, loadMine()); showMatch(out, quiet);
   $('rank').innerHTML = g.ranked.slice(0, 5).map((r, i) => `<div class="r${i === 0 ? ' top' : ''}"><span>${esc(r.name)}</span><div class="bar"><i style="width:${pctS(r.score)}"></i></div><span class="num mono">${pctS(r.score)}</span></div>`).join('')
     + `<div class="r top"><span><b>Layered sound</b></span><div class="bar"><i style="width:${pctS(g.layerGap)}"></i></div><span class="num mono">${pctS(g.layerGap)}</span></div>`;
   const attack = f.attackDb >= 8 ? 'Sharp hammer or tine strike' : f.attackDb >= 4 ? 'Moderate strike' : 'Soft swell';
@@ -948,19 +1122,24 @@ function show(out) {
 
   $('recipe').classList.remove('empty');
   $('recipe').innerHTML = quiet ? '<p>Select a clearer keys section first.</p>' : '<ol>' + recipe(g, f).map((s) => `<li>${esc(s)}</li>`).join('') + '</ol>';
+  renderWhere(g, quiet);
 
   $('sheet').classList.remove('empty'); $('sheet').textContent = sheet(out); $('copy').disabled = false; $('dl').disabled = false; $('copied').textContent = '';
 }
 function recipe(g, f) {
-  const base = { 'Acoustic grand piano': 'Main sound: a concert or stage grand piano.', 'Electric piano (Rhodes-style)': 'Main sound: a tine electric piano (Rhodes type).', 'FM / digital electric piano': 'Main sound: an FM or digital electric piano.', 'Bells / mallets': 'Main sound: bells, celesta or vibes.', 'Drawbar organ': 'Main sound: a drawbar or tonewheel organ.', 'Warm pad': 'Main sound: a soft, warm pad.', 'Bright / synth pad': 'Main sound: a bright synth pad.', 'Strings ensemble': 'Main sound: a string ensemble.' }[g.primary.name];
-  const s = [base];
+  const t = TONE[g.primary.name], s = [`Main sound: ${g.primary.name.toLowerCase()}. ${t ? t.desc : ''}`];
   if (g.layer) s.push(`Turn on Layer / Dual and add a ${g.layer.name.toLowerCase()}, about 6 to 10 dB under the main sound, with a slow attack (300 to 800 ms).`);
-  if (f.panDb > 3 || f.tremDb > 1.8) s.push(g.primary.name.includes('organ') ? 'Rotary speaker effect on.' : `Tremolo or auto-pan around ${(f.panDb > 3 ? f.panRate : f.tremRate).toFixed(1)} Hz.`);
+  if ((f.panDb > 3 || f.tremDb > 1.8) && t && t.fam !== 'organ') s.push(`Tremolo or auto-pan around ${(f.panDb > 3 ? f.panRate : f.tremRate).toFixed(1)} Hz.`);
   if (f.lateCentroid < 750) s.push('Roll the brightness down a little.'); else if (f.lateCentroid > 1300) s.push('Push brightness up a little.');
   s.push(f.widthLate > 0.4 ? 'Chorus or stereo widener, medium-large reverb.' : 'Modest reverb; keep it fairly narrow.');
   return s;
 }
-function sheet({ guess: g, layers, music: m, sections, keysFrom }) {
+function renderWhere(g, quiet) {
+  if (quiet) { $('where').innerHTML = ''; return; }
+  const rows = (t, lab) => findIt(t).map(([b, v]) => `<div class="wh"><b>${esc(b)}</b><span>${lab ? `<span class="empty">${esc(lab)}: </span>` : ''}${esc(v)}</span></div>`).join('');
+  $('where').innerHTML = `<h2 style="margin:8px 0 2px">Find it on your keyboard</h2><p class="sub" style="margin:0 0 4px">Where to look, not an exact preset.</p>` + rows(TONE[g.primary.name], g.layer ? 'Main' : '') + (g.layer ? rows(TONE[g.layer.name], 'Layer') : '');
+}
+function sheet({ guess: g, layers, music: m, sections, keysFrom, mine }) {
   const L = [];
   L.push('BRYTLAB BAND SHEET', `Song: ${fileName || 'untitled'} (section ${fmt(resSel[0])}–${fmt(resSel[1])})`, '');
   L.push(`Tempo:   ${m.bpm} BPM (${level(m.tempoConf)}; half ${m.altBpm[0]}, double ${m.altBpm[1]})`);
@@ -972,6 +1151,9 @@ function sheet({ guess: g, layers, music: m, sections, keysFrom }) {
   if (keys.length) {
     const many = sections && sections.length > 1;
     L.push(`Keys 1:  ${g.primary.name}${g.layer ? `, layered (dual) with ${g.layer.name.toLowerCase()}` : ''}${many && keysFrom ? ` (clearest at ${fmt(resSel[0] + keysFrom[0])}-${fmt(resSel[0] + keysFrom[1])})` : ''}`);
+    findIt(TONE[g.primary.name]).forEach(([b, v]) => L.push(`         ${b}: ${v}`));
+    if (g.layer) findIt(TONE[g.layer.name]).forEach(([b, v]) => L.push(`         Layer, ${b}: ${v}`));
+    const mt = (mine || [])[0]; if (mt && mt.score >= 0.5) L.push(`         Closest of my tones: ${mt.name} (${mt.brand}), ${Math.round(mt.score * 100)}% match`);
     keys.filter((l) => l.name !== g.primary.name && (!g.layer || l.name !== g.layer.name) && !l.name.startsWith('Keyboard or pad')).forEach((l, i) => L.push(`Keys ${i + 2}:  ${l.name}. ${l.detail}`));
   }
   const bass = layers.find((l) => l.kind === 'bass'); if (bass) L.push(`Bass:    ${bass.detail}`);
@@ -1012,8 +1194,8 @@ function makeDemo() {
     const c = chords[bar % 4], t = bar * 2;
     // grand piano: quarter-note chord tones plus a left-hand root
     for (let b = 0; b < 4; b++) {
-      const m = c[b], f0 = hz(m), pan = 0.35 + 0.3 * ((m - 55) / 20);
-      note(t + b * 0.5, 2.2, (j, tt) => { let v = 0; for (let h = 1; h <= 8; h++) v += Math.sin(2 * Math.PI * f0 * h * Math.sqrt(1 + 0.0004 * h * h) * tt) * Math.exp(-(1.2 + h * 1.1) * tt) * 0.5 / h ** 1.1; v *= Math.min(1, tt / 0.003); L[j] += v * (1 - pan); R[j] += v * pan; });
+      const m = c[b], f0 = hz(m), pan = 0.3 + 0.4 * ((m - 55) / 20);
+      note(t + b * 0.5, 2.2, (j, tt) => { let v = 0; for (let h = 1; h <= 12; h++) v += Math.sin(2 * Math.PI * f0 * h * Math.sqrt(1 + 0.0003 * h * h) * tt) * Math.exp(-(1 + h * 0.9) * tt) * 0.4 / h; v *= Math.min(1, tt / 0.003); L[j] += v * (1 - pan); R[j] += v * pan; });
       if (b % 2 === 0) { const g = hz(c[0] - 12); note(t + b * 0.5, 2, (j, tt) => { let v = 0; for (let h = 1; h <= 6; h++) v += Math.sin(2 * Math.PI * g * h * tt) * Math.exp(-(1 + h) * tt) * 0.45 / h; v *= Math.min(1, tt / 0.003); L[j] += v * 0.55; R[j] += v * 0.45; }); }
     }
     // warm pad: detuned, slow attack, wide
@@ -1084,6 +1266,105 @@ $('demo').addEventListener('click', () => {
   const ro2 = new ResizeObserver(() => { if (rm || !on) frame(0); }); ro2.observe(box);
   T = 4.1; requestAnimationFrame(frame);
 }
+
+// ---------- My tones: fingerprints of the user's own patches, saved on this device ----------
+const MINE_KEY = 'brytlab.myTones.v1';
+function loadMine() { const a = store.get(MINE_KEY, []); return Array.isArray(a) ? a.filter((t) => t && t.name && Array.isArray(t.vec)) : []; }
+function saveMine(a) { return store.set(MINE_KEY, a); }
+const tStatus = (msg) => { $('tStatus').textContent = msg; };
+function listMine() {
+  const a = loadMine();
+  $('tExport').disabled = !a.length;
+  $('tList').innerHTML = a.length ? a.map((t, i) => `<div class="t"><span><b>${esc(t.name)}</b><small>${esc(t.brand)} · BrytLab hears it as ${esc(t.heard || 'unknown')}${t.mono ? ' · recorded in mono' : ''}</small></span><span class="empty" style="font-size:12px">${esc((t.saved || '').slice(0, 10))}</span><button data-del="${i}" aria-label="Remove ${esc(t.name)}">Remove</button></div>`).join('')
+    : '<p class="empty" style="margin:0">No tones yet. Your saved patches appear here.</p>';
+}
+$('tList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  const a = loadMine(), i = +b.dataset.del, t = a[i]; if (!t) return;
+  a.splice(i, 1); saveMine(a); listMine(); tStatus(`Removed "${t.name}".`);
+  if (res) { res.mine = ToneAnalyzer.matchMine(res.features, a); showMatch(res, !res.layers.some((l) => l.kind === 'keys')); }
+});
+function showMatch(out, quiet) {
+  const m = (out.mine || []).filter((t) => t.score >= 0.35);
+  $('tMatch').innerHTML = !loadMine().length || quiet ? '' : m.length
+    ? `<div class="match">Closest of your tones in this section: <b>${esc(m[0].name)}</b> (${esc(m[0].brand)}), ${pctS(m[0].score)} match${m[1] ? `. Next: ${esc(m[1].name)} ${pctS(m[1].score)}` : ''}.</div>`
+    : '<div class="match">None of your saved tones sound close to the keys in this section.</div>';
+}
+async function toMono22(audioBuf, maxSec = 30) {
+  const len = Math.min(audioBuf.duration, maxSec), off = new OfflineAudioContext(2, Math.ceil(len * SR), SR);
+  const s = off.createBufferSource(); s.buffer = audioBuf; s.connect(off.destination); s.start(0, 0, len);
+  const r = await off.startRendering(), l = r.getChannelData(0), rr = r.getChannelData(1);
+  let diff = 0, tot = 0; for (let i = 0; i < l.length; i += 7) { diff += Math.abs(l[i] - rr[i]); tot += Math.abs(l[i]) + Math.abs(rr[i]); }
+  return { l, r: rr, mono: audioBuf.numberOfChannels < 2 || diff < 0.01 * (tot || 1) };
+}
+async function teach(audioBuf, how) {
+  const name = $('tName').value.trim(), brand = $('tBrand').value;
+  if (!name) { tStatus('Type a patch name first, for example "White Grand".'); $('tName').focus(); return; }
+  if (audioBuf.duration < 3) { tStatus('That recording is too short. Play the patch for about 10 seconds.'); return; }
+  tStatus('Listening to the patch…');
+  const { l, r, mono } = await toMono22(audioBuf);
+  await new Promise((ok) => setTimeout(ok, 30));
+  let out; try { out = ToneAnalyzer.analyze(l, r, () => {}, { noLayers: true }); } catch (e) { tStatus('Could not read that recording. Try a WAV or MP3 of the patch on its own.'); return; }
+  const f = out.features;
+  if (f.notes < 2 && f.sustain < 0.05) { tStatus('BrytLab could not hear clear notes. Play some chords and single notes, a bit louder, and try again.'); return; }
+  const t = { name, brand, vec: ToneAnalyzer.toneVector(f).map((v) => Math.round(v * 100) / 100), heard: out.guess.primary.name.toLowerCase(), mono, how, saved: new Date().toISOString() };
+  const a = loadMine().filter((x) => !(x.name === name && x.brand === brand)); a.push(t);
+  if (!saveMine(a)) { tStatus('This browser would not let BrytLab save tones here. Open brytlab.vercel.app or the installed app to keep a library.'); return; }
+  listMine(); $('tName').value = '';
+  tStatus(`Saved "${name}" (${brand}). BrytLab hears it as ${t.heard}. It will now look for it in every song you analyse.`);
+  if (res) { res.mine = ToneAnalyzer.matchMine(res.features, a); showMatch(res, !res.layers.some((l) => l.kind === 'keys')); }
+}
+$('tFile').addEventListener('change', async (e) => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  tStatus('Decoding the recording…');
+  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); const b = await ctx.decodeAudioData(await file.arrayBuffer()); await teach(b, 'file'); }
+  catch (err) { tStatus('This file could not be decoded. Try an MP3 or WAV.'); }
+});
+let recState = null;
+$('tRec').addEventListener('click', async () => {
+  if (recState) { recState.finish(); return; }
+  if (!$('tName').value.trim()) { tStatus('Type a patch name first, for example "White Grand".'); $('tName').focus(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { tStatus('Recording is not available in this browser. Upload a recording instead.'); return; }
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+  catch (e) { tStatus('BrytLab needs the microphone to record. Allow it in your browser, or upload a recording instead.'); return; }
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
+  const srcN = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 2, 2), mute = ctx.createGain(); mute.gain.value = 0;
+  const chunks = [[], []]; let got = 0; const need = ctx.sampleRate * 10, t0 = Date.now();
+  proc.onaudioprocess = (ev) => { const ib = ev.inputBuffer; chunks[0].push(new Float32Array(ib.getChannelData(0))); chunks[1].push(new Float32Array(ib.getChannelData(ib.numberOfChannels > 1 ? 1 : 0))); got += ib.length; if (got >= need) recState && recState.finish(); };
+  srcN.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+  const timer = setInterval(() => tStatus(`Recording… play your patch now (${Math.max(0, 10 - Math.floor((Date.now() - t0) / 1000))} s left). Press Stop to finish early.`), 250);
+  $('tRec').classList.add('on'); $('tRec').innerHTML = '&#9632; Stop';
+  recState = { finish: async () => {
+    const st = recState; recState = null; if (!st) return;
+    clearInterval(timer); proc.disconnect(); srcN.disconnect(); stream.getTracks().forEach((tr) => tr.stop());
+    $('tRec').classList.remove('on'); $('tRec').innerHTML = '&#9679; Record 10 s';
+    const n = chunks[0].reduce((s2, c) => s2 + c.length, 0), b = ctx.createBuffer(2, Math.max(1, n), ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let o = 0; for (const c of chunks[ch]) { d.set(c, o); o += c.length; } }
+    await teach(b, 'mic');
+  } };
+  tStatus('Recording… play your patch now (10 s left). Press Stop to finish early.');
+});
+$('tExport').addEventListener('click', () => {
+  const a = loadMine(); if (!a.length) return;
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ app: 'BrytLab', kind: 'tones', v: 1, tones: a }, null, 1)], { type: 'application/json' }));
+  const el = document.createElement('a'); el.href = url; el.download = 'brytlab-tones.json'; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+  tStatus(`Saved ${a.length} tone${a.length === 1 ? '' : 's'} to brytlab-tones.json. Send it to your band; they press Import tones.`);
+});
+$('tImport').addEventListener('change', async (e) => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  try {
+    const d = JSON.parse(await file.text()), list = (d && d.tones) || [];
+    const ok = list.filter((t) => t && typeof t.name === 'string' && Array.isArray(t.vec) && t.vec.length >= 15 && t.vec.every((v) => typeof v === 'number' && isFinite(v)))
+      .map((t) => ({ name: t.name.slice(0, 60), brand: String(t.brand || 'Other').slice(0, 20), vec: t.vec.slice(0, 40), heard: String(t.heard || '').slice(0, 60), mono: !!t.mono, how: 'import', saved: String(t.saved || '').slice(0, 30) }));
+    if (!ok.length) { tStatus('No BrytLab tones found in that file.'); return; }
+    const a = loadMine(); for (const t of ok) { const i = a.findIndex((x) => x.name === t.name && x.brand === t.brand); if (i >= 0) a[i] = t; else a.push(t); }
+    if (!saveMine(a)) { tStatus('This browser would not let BrytLab save tones here.'); return; }
+    listMine(); tStatus(`Imported ${ok.length} tone${ok.length === 1 ? '' : 's'}.`);
+  } catch (err) { tStatus('That file is not a BrytLab tones file.'); }
+});
+$('myBrand').value = store.get('brytlab.brand', '');
+$('myBrand').addEventListener('change', () => { store.set('brytlab.brand', myBrand()); if (res) show(res); });
+listMine();
 
 // ---------- offline app: service worker, install button ----------
 {

@@ -80,6 +80,16 @@ h2{font-size:18px;margin:0 0 4px;line-height:1.25}.sub{color:var(--mute);font-si
 pre{background:var(--pan2);border-radius:10px;padding:14px;font:13px/1.55 "JetBrains Mono",monospace;white-space:pre;overflow:auto;margin:0 0 12px;max-height:460px}
 .row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 ol{padding-left:1.2em;margin:0}ol li{margin:5px 0;font-size:15px}
+.where{margin:14px 0 0;display:grid;gap:8px}.where .wh{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;font-size:14px;padding:8px 10px;background:var(--pan2);border-radius:10px}.where .wh b{font-weight:800}.where .wh span{color:#c4cad2}
+.sel{font:600 14px Manrope,sans-serif;min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--pan);color:var(--ink)}
+.teach{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) auto auto;gap:10px;align-items:center;margin:4px 0 12px}
+.teach input{font:500 15px Manrope,sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);color:var(--ink);min-width:0}
+.teach .sel{min-height:44px}
+#tRec.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.mine .t{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.mine .t small{color:var(--mute);display:block;font-size:12px}.mine .t button{min-height:36px;padding:0 12px;font-size:13px}
+.match{background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.3);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:14px}.match b{color:var(--acc2)}
+@media(max-width:700px){.teach{grid-template-columns:1fr 1fr}.teach input{grid-column:1/-1}}
 .tips{list-style:none;padding:0;margin:0}.tips li{padding:8px 0;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}.tips b{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}}
 @media(max-width:900px){.s7,.s5{grid-column:span 12}.read{grid-template-columns:repeat(3,minmax(0,1fr))}.read>div:nth-child(3){border-right:0}.read>div:nth-child(-n+3){border-bottom:1px solid var(--line)}}
@@ -177,7 +187,7 @@ footer a{color:var(--ink)}
   <div class="stage" aria-hidden="true">
     <div class="bar0"><i></i><i></i><i></i><b>demo_song.wav · 0:16</b></div>
     <div class="stems"><canvas id="stemcv"></canvas></div>
-    <div class="chips2"><span><b>120</b> BPM</span><span>Key <b>C major</b></span><span>Grand piano <b>+</b> Warm pad</span><span>Backbeat</span></div>
+    <div class="chips2"><span><b>120</b> BPM</span><span>Key <b>C major</b></span><span>Concert grand <b>+</b> Warm pad</span><span>Backbeat</span></div>
   </div>
 </div></section>
 
@@ -186,7 +196,7 @@ footer a{color:var(--ink)}
   <h2 class="big2">From a song to a rehearsal plan in under a minute</h2>
   <p class="intro">Built for the people who have to turn a recording into a live band or a fresh production, fast.</p>
   <div class="feats">
-    <div class="feat"><div class="ic" style="background:rgba(255,181,71,.14);color:#ffb547"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v8M11 5v8M15 5v8M19 5v8"/></svg></div><div class="who">For keyboardists</div><h3>Name that keys sound</h3><p>Grand piano, electric piano, organ, pads, strings or bells, and whether two sounds are layered as a dual.</p></div>
+    <div class="feat"><div class="ic" style="background:rgba(255,181,71,.14);color:#ffb547"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v8M11 5v8M15 5v8M19 5v8"/></svg></div><div class="who">For keyboardists</div><h3>Name that keys sound</h3><p>24 tones modelled on classic Korg, Yamaha and Nord sounds, from grands, Rhodes and Wurli to B3, pads, choir and brass, plus duals. Teach it your own patches too.</p></div>
     <div class="feat"><div class="ic" style="background:rgba(95,212,196,.14);color:#5fd4c4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="4" height="4" rx="1"/><rect x="10" y="4" width="4" height="4" rx="1"/><rect x="17" y="10" width="4" height="4" rx="1"/><rect x="3" y="16" width="4" height="4" rx="1"/><rect x="10" y="16" width="4" height="4" rx="1"/></svg></div><div class="who">For producers</div><h3>Rebuild the beat</h3><p>BPM, swing and a 16-step grid of kick, snare, hats, bass and chords, ready to copy into your DAW.</p></div>
     <div class="feat"><div class="ic" style="background:rgba(255,93,93,.14);color:#ff5d5d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></div><div class="who">For music directors</div><h3>Band sheet in one tap</h3><p>Tempo, key, the chords in the key and every player's part and sound. Paste it straight into the band chat.</p></div>
     <div class="feat"><div class="ic" style="background:rgba(143,156,255,.14);color:#8f9cff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h5M10 7h11M3 12h9M14 12h7M3 17h3M8 17h13"/></svg></div><div class="who">For arrangers</div><h3>Map the whole song</h3><p>Analyse up to 5 minutes and see what plays in each part: who comes in at the intro, the verse and the drop.</p></div>
@@ -220,7 +230,7 @@ footer a{color:var(--ink)}
   <section class="card s12">
     <h2>Layers in this section</h2>
     <p class="sub">Each part BrytLab can hear, with how sure it is.</p>
-    <div id="layers" class="empty">Vocal, keyboard sounds and their layers, bass, kick, snare or clap and hi-hats appear here after analysis. Guitars and brass aren't identified yet.</div>
+    <div id="layers" class="empty">Vocal, keyboard and synth sounds and their layers, bass, kick, snare or clap and hi-hats appear here after analysis. Guitars aren't identified yet.</div>
   </section>
 
   <section class="card s12" id="secCard" hidden>
@@ -237,7 +247,7 @@ footer a{color:var(--ink)}
 
   <section class="card s5">
     <h2>Keys patch</h2>
-    <p class="sub">The keyboard sound, including duals.</p>
+    <p class="sub">The keyboard sound, including duals, from 24 tone types.</p>
     <div class="patch"><div class="p1" id="pMode">Waiting for analysis</div><div class="p2" id="pName">&mdash;</div><div class="p1" id="pConf"></div></div>
     <div class="rows" id="rank"></div>
     <ul class="why" id="why"></ul>
@@ -253,13 +263,30 @@ footer a{color:var(--ink)}
   <section class="card s5">
     <h2>Recreate the keys</h2>
     <p class="sub">A starting setup for your own keyboard.</p>
+    <div class="row2" style="margin:0 0 12px"><label for="myBrand" style="font-size:14px;color:var(--mute)">My keyboard</label><select id="myBrand" class="sel"><option value="">Nord, Yamaha and Korg</option><option>Nord</option><option>Yamaha</option><option>Korg</option></select></div>
     <div id="recipe" class="empty">Appears after analysis.</div>
+    <div id="where" class="where"></div>
     <h2 style="margin-top:20px">Getting a good read</h2>
     <ul class="tips">
       <li><b>Select up to 5 minutes.</b> Long selections are split into parts; BrytLab picks the clearest part for the keys patch and builds a song map.</li>
-      <li><b>Check by ear.</b> These are informed guesses. Busy mixes, heavy reverb and guitars blur them, and BrytLab can't name an exact preset.</li>
+      <li><b>Check by ear.</b> These are informed guesses. Busy mixes, heavy reverb and guitars blur them, and BrytLab can't tell which brand made a sound. Teach it your own patches under My tones.</li>
       <li><b>Half or double time.</b> If the tempo feels off, try the half or double value shown under it.</li>
     </ul>
+  </section>
+
+  <section class="card s12 mine" id="mine">
+    <h2>My tones</h2>
+    <p class="sub">Teach BrytLab the patches on your own keyboard. Play one patch on its own for about 10 seconds (some chords and single notes), or upload a recording of it. Its fingerprint is saved on this device, works offline, and BrytLab looks for it in every song you analyse.</p>
+    <div class="teach">
+      <input id="tName" placeholder="Patch name, e.g. White Grand" maxlength="60" aria-label="Patch name">
+      <select id="tBrand" class="sel" aria-label="Keyboard brand"><option>Nord</option><option>Yamaha</option><option>Korg</option><option>Roland</option><option>Casio</option><option>Kurzweil</option><option>Other</option></select>
+      <button id="tRec">&#9679; Record 10 s</button>
+      <label class="btn" for="tFile">Upload recording</label><input id="tFile" type="file" accept="audio/*" hidden>
+    </div>
+    <p id="tStatus" class="sub" style="margin:0 0 10px" role="status"></p>
+    <div id="tMatch"></div>
+    <div id="tList"><p class="empty" style="margin:0">No tones yet. Your saved patches appear here.</p></div>
+    <div class="row2" style="margin-top:12px"><button id="tExport" disabled>Share my tones (file)</button><label class="btn" for="tImport">Import tones</label><input id="tImport" type="file" accept=".json,application/json" hidden><span class="empty" style="font-size:13px">Send the file to your band so everyone has the same library.</span></div>
   </section>
 </div>
 </div></section>
@@ -286,8 +313,8 @@ footer a{color:var(--ink)}
   <h2 class="big2">Good to know</h2>
   <div class="faq">
     <details><summary>How accurate is it?</summary><p>Tempo, key and the drum pattern are usually reliable on clear sections. Naming the keyboard sound is an informed guess from how the notes strike, fade and spread in stereo, so always confirm by ear. Busy mixes, heavy reverb, vocals and guitars can blur the result.</p></details>
-    <details><summary>Can it name the exact keyboard or preset?</summary><p>No. It tells you the family of sound (for example a tine electric piano with tremolo, or a grand piano layered with a warm pad) and gives you a starting setup to dial in on your own keyboard.</p></details>
-    <details><summary>Which instruments does it detect?</summary><p>Lead vocal, keyboard sounds and their layers, bass (plucked, 808 or sub), kick, snare or clap and hi-hats. Guitars and brass are not identified yet.</p></details>
+    <details><summary>Can it name the exact keyboard or preset?</summary><p>It names one of 24 tone types modelled on classic Korg, Yamaha and Nord sounds (for example a Wurlitzer, a DX7-style FM piano or a B3 organ on fast rotary) and shows where to find that kind of sound on Nord, Yamaha and Korg keyboards. It can't tell which brand made a recording. For exact patch names, teach BrytLab your own patches under <b>My tones</b>: it then looks for them in every song.</p></details>
+    <details><summary>Which instruments does it detect?</summary><p>Lead vocal; 24 keyboard and synth tones (grand, upright, house and electric grand pianos, Rhodes, Wurlitzer, FM piano, clav, harpsichord, four organs, pads, synth strings, strings, choir, brass, synth brass, bells, plucks and leads) and their layers; bass (plucked, 808 or sub); kick, snare or clap and hi-hats. Guitars are not identified yet.</p></details>
     <details><summary>Does it work offline?</summary><p>Yes. Open BrytLab once with internet and it saves itself on your device; after that it loads and analyses with no connection at all. Press <b>Install app</b> at the top to add it to your home screen or desktop (on iPhone: Share, then Add to Home Screen). You can also download the offline copy below.</p></details>
   </div>
 </div></section>
@@ -434,7 +461,11 @@ $('go').addEventListener('click', async () => {
   } catch (e) { $('go').disabled = false; setStatus('Analysis failed on this section. Try a shorter one.', 0); }
 });
 
-const SHORT = { 'Acoustic grand piano': 'Grand piano', 'Electric piano (Rhodes-style)': 'Electric piano', 'FM / digital electric piano': 'FM e-piano', 'Bells / mallets': 'Bells', 'Drawbar organ': 'Organ', 'Warm pad': 'Warm pad', 'Bright / synth pad': 'Synth pad', 'Strings ensemble': 'Strings' };
+const TONES = ToneAnalyzer.TONES, TONE = Object.fromEntries(TONES.map((t) => [t.name, t])), SHORT = Object.fromEntries(TONES.map((t) => [t.name, t.short]));
+const BRANDS = ['Nord', 'Yamaha', 'Korg'];
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
+const myBrand = () => $('myBrand').value;
+const findIt = (t) => (t ? (myBrand() ? [[myBrand(), t.brands[myBrand()]]] : BRANDS.map((b) => [b, t.brands[b]])) : []);
 const NOTES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 function chordsIn(key) {
   const [root, q] = key.split(' '), r = NOTES.indexOf(root); if (r < 0) return [];
@@ -468,9 +499,12 @@ function show(out) {
   $('seq').innerHTML = seqHTML(m.grid);
   $('grooveSub').textContent = `${m.feel}. One bar of 16 steps at ${m.bpm} BPM, averaged over ${m.bars} bar${m.bars === 1 ? '' : 's'}${multi && m.grooveFrom ? ` from ${span(m.grooveFrom)}` : ''}${m.swing > 0.25 ? `, swing about ${m.swingPct}%` : ''}.`;
 
-  $('pMode').textContent = quiet ? 'No clear keyboard' : g.layer ? 'Layer / dual' : 'Single sound';
+  const pT = TONE[g.primary.name];
+  $('pMode').textContent = quiet ? 'No clear keyboard' : `${pT ? pT.famName : 'Keys'} · ${g.layer ? 'layer / dual' : 'single sound'}`;
   $('pName').innerHTML = quiet ? 'Unclear' : esc(g.primary.name) + (g.layer ? ` <span class="plus">+</span> ${esc(g.layer.name)}` : '');
-  $('pConf').textContent = quiet ? 'Select a section where the keys are louder, ideally without vocals.' : `Confidence: ${level(g.confidence)} (${pctS(g.confidence)})`;
+  const close = g.ranked.filter((r) => r !== g.ranked[0] && r.fam === g.primary.fam && g.primary.score - r.score < 0.06).slice(0, 2).map((r) => r.name);
+  $('pConf').textContent = quiet ? 'Select a section where the keys are louder, ideally without vocals.' : `Confidence: ${level(g.confidence)} (${pctS(g.confidence)})${close.length ? `. Close: ${close.join(', ')}` : ''}`;
+  out.mine = ToneAnalyzer.matchMine(out.features, loadMine()); showMatch(out, quiet);
   $('rank').innerHTML = g.ranked.slice(0, 5).map((r, i) => `<div class="r${i === 0 ? ' top' : ''}"><span>${esc(r.name)}</span><div class="bar"><i style="width:${pctS(r.score)}"></i></div><span class="num mono">${pctS(r.score)}</span></div>`).join('')
     + `<div class="r top"><span><b>Layered sound</b></span><div class="bar"><i style="width:${pctS(g.layerGap)}"></i></div><span class="num mono">${pctS(g.layerGap)}</span></div>`;
   const attack = f.attackDb >= 8 ? 'Sharp hammer or tine strike' : f.attackDb >= 4 ? 'Moderate strike' : 'Soft swell';
@@ -481,19 +515,24 @@ function show(out) {
 
   $('recipe').classList.remove('empty');
   $('recipe').innerHTML = quiet ? '<p>Select a clearer keys section first.</p>' : '<ol>' + recipe(g, f).map((s) => `<li>${esc(s)}</li>`).join('') + '</ol>';
+  renderWhere(g, quiet);
 
   $('sheet').classList.remove('empty'); $('sheet').textContent = sheet(out); $('copy').disabled = false; $('dl').disabled = false; $('copied').textContent = '';
 }
 function recipe(g, f) {
-  const base = { 'Acoustic grand piano': 'Main sound: a concert or stage grand piano.', 'Electric piano (Rhodes-style)': 'Main sound: a tine electric piano (Rhodes type).', 'FM / digital electric piano': 'Main sound: an FM or digital electric piano.', 'Bells / mallets': 'Main sound: bells, celesta or vibes.', 'Drawbar organ': 'Main sound: a drawbar or tonewheel organ.', 'Warm pad': 'Main sound: a soft, warm pad.', 'Bright / synth pad': 'Main sound: a bright synth pad.', 'Strings ensemble': 'Main sound: a string ensemble.' }[g.primary.name];
-  const s = [base];
+  const t = TONE[g.primary.name], s = [`Main sound: ${g.primary.name.toLowerCase()}. ${t ? t.desc : ''}`];
   if (g.layer) s.push(`Turn on Layer / Dual and add a ${g.layer.name.toLowerCase()}, about 6 to 10 dB under the main sound, with a slow attack (300 to 800 ms).`);
-  if (f.panDb > 3 || f.tremDb > 1.8) s.push(g.primary.name.includes('organ') ? 'Rotary speaker effect on.' : `Tremolo or auto-pan around ${(f.panDb > 3 ? f.panRate : f.tremRate).toFixed(1)} Hz.`);
+  if ((f.panDb > 3 || f.tremDb > 1.8) && t && t.fam !== 'organ') s.push(`Tremolo or auto-pan around ${(f.panDb > 3 ? f.panRate : f.tremRate).toFixed(1)} Hz.`);
   if (f.lateCentroid < 750) s.push('Roll the brightness down a little.'); else if (f.lateCentroid > 1300) s.push('Push brightness up a little.');
   s.push(f.widthLate > 0.4 ? 'Chorus or stereo widener, medium-large reverb.' : 'Modest reverb; keep it fairly narrow.');
   return s;
 }
-function sheet({ guess: g, layers, music: m, sections, keysFrom }) {
+function renderWhere(g, quiet) {
+  if (quiet) { $('where').innerHTML = ''; return; }
+  const rows = (t, lab) => findIt(t).map(([b, v]) => `<div class="wh"><b>${esc(b)}</b><span>${lab ? `<span class="empty">${esc(lab)}: </span>` : ''}${esc(v)}</span></div>`).join('');
+  $('where').innerHTML = `<h2 style="margin:8px 0 2px">Find it on your keyboard</h2><p class="sub" style="margin:0 0 4px">Where to look, not an exact preset.</p>` + rows(TONE[g.primary.name], g.layer ? 'Main' : '') + (g.layer ? rows(TONE[g.layer.name], 'Layer') : '');
+}
+function sheet({ guess: g, layers, music: m, sections, keysFrom, mine }) {
   const L = [];
   L.push('BRYTLAB BAND SHEET', `Song: ${fileName || 'untitled'} (section ${fmt(resSel[0])}–${fmt(resSel[1])})`, '');
   L.push(`Tempo:   ${m.bpm} BPM (${level(m.tempoConf)}; half ${m.altBpm[0]}, double ${m.altBpm[1]})`);
@@ -505,6 +544,9 @@ function sheet({ guess: g, layers, music: m, sections, keysFrom }) {
   if (keys.length) {
     const many = sections && sections.length > 1;
     L.push(`Keys 1:  ${g.primary.name}${g.layer ? `, layered (dual) with ${g.layer.name.toLowerCase()}` : ''}${many && keysFrom ? ` (clearest at ${fmt(resSel[0] + keysFrom[0])}-${fmt(resSel[0] + keysFrom[1])})` : ''}`);
+    findIt(TONE[g.primary.name]).forEach(([b, v]) => L.push(`         ${b}: ${v}`));
+    if (g.layer) findIt(TONE[g.layer.name]).forEach(([b, v]) => L.push(`         Layer, ${b}: ${v}`));
+    const mt = (mine || [])[0]; if (mt && mt.score >= 0.5) L.push(`         Closest of my tones: ${mt.name} (${mt.brand}), ${Math.round(mt.score * 100)}% match`);
     keys.filter((l) => l.name !== g.primary.name && (!g.layer || l.name !== g.layer.name) && !l.name.startsWith('Keyboard or pad')).forEach((l, i) => L.push(`Keys ${i + 2}:  ${l.name}. ${l.detail}`));
   }
   const bass = layers.find((l) => l.kind === 'bass'); if (bass) L.push(`Bass:    ${bass.detail}`);
@@ -545,8 +587,8 @@ function makeDemo() {
     const c = chords[bar % 4], t = bar * 2;
     // grand piano: quarter-note chord tones plus a left-hand root
     for (let b = 0; b < 4; b++) {
-      const m = c[b], f0 = hz(m), pan = 0.35 + 0.3 * ((m - 55) / 20);
-      note(t + b * 0.5, 2.2, (j, tt) => { let v = 0; for (let h = 1; h <= 8; h++) v += Math.sin(2 * Math.PI * f0 * h * Math.sqrt(1 + 0.0004 * h * h) * tt) * Math.exp(-(1.2 + h * 1.1) * tt) * 0.5 / h ** 1.1; v *= Math.min(1, tt / 0.003); L[j] += v * (1 - pan); R[j] += v * pan; });
+      const m = c[b], f0 = hz(m), pan = 0.3 + 0.4 * ((m - 55) / 20);
+      note(t + b * 0.5, 2.2, (j, tt) => { let v = 0; for (let h = 1; h <= 12; h++) v += Math.sin(2 * Math.PI * f0 * h * Math.sqrt(1 + 0.0003 * h * h) * tt) * Math.exp(-(1 + h * 0.9) * tt) * 0.4 / h; v *= Math.min(1, tt / 0.003); L[j] += v * (1 - pan); R[j] += v * pan; });
       if (b % 2 === 0) { const g = hz(c[0] - 12); note(t + b * 0.5, 2, (j, tt) => { let v = 0; for (let h = 1; h <= 6; h++) v += Math.sin(2 * Math.PI * g * h * tt) * Math.exp(-(1 + h) * tt) * 0.45 / h; v *= Math.min(1, tt / 0.003); L[j] += v * 0.55; R[j] += v * 0.45; }); }
     }
     // warm pad: detuned, slow attack, wide
@@ -617,6 +659,105 @@ $('demo').addEventListener('click', () => {
   const ro2 = new ResizeObserver(() => { if (rm || !on) frame(0); }); ro2.observe(box);
   T = 4.1; requestAnimationFrame(frame);
 }
+
+// ---------- My tones: fingerprints of the user's own patches, saved on this device ----------
+const MINE_KEY = 'brytlab.myTones.v1';
+function loadMine() { const a = store.get(MINE_KEY, []); return Array.isArray(a) ? a.filter((t) => t && t.name && Array.isArray(t.vec)) : []; }
+function saveMine(a) { return store.set(MINE_KEY, a); }
+const tStatus = (msg) => { $('tStatus').textContent = msg; };
+function listMine() {
+  const a = loadMine();
+  $('tExport').disabled = !a.length;
+  $('tList').innerHTML = a.length ? a.map((t, i) => `<div class="t"><span><b>${esc(t.name)}</b><small>${esc(t.brand)} · BrytLab hears it as ${esc(t.heard || 'unknown')}${t.mono ? ' · recorded in mono' : ''}</small></span><span class="empty" style="font-size:12px">${esc((t.saved || '').slice(0, 10))}</span><button data-del="${i}" aria-label="Remove ${esc(t.name)}">Remove</button></div>`).join('')
+    : '<p class="empty" style="margin:0">No tones yet. Your saved patches appear here.</p>';
+}
+$('tList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  const a = loadMine(), i = +b.dataset.del, t = a[i]; if (!t) return;
+  a.splice(i, 1); saveMine(a); listMine(); tStatus(`Removed "${t.name}".`);
+  if (res) { res.mine = ToneAnalyzer.matchMine(res.features, a); showMatch(res, !res.layers.some((l) => l.kind === 'keys')); }
+});
+function showMatch(out, quiet) {
+  const m = (out.mine || []).filter((t) => t.score >= 0.35);
+  $('tMatch').innerHTML = !loadMine().length || quiet ? '' : m.length
+    ? `<div class="match">Closest of your tones in this section: <b>${esc(m[0].name)}</b> (${esc(m[0].brand)}), ${pctS(m[0].score)} match${m[1] ? `. Next: ${esc(m[1].name)} ${pctS(m[1].score)}` : ''}.</div>`
+    : '<div class="match">None of your saved tones sound close to the keys in this section.</div>';
+}
+async function toMono22(audioBuf, maxSec = 30) {
+  const len = Math.min(audioBuf.duration, maxSec), off = new OfflineAudioContext(2, Math.ceil(len * SR), SR);
+  const s = off.createBufferSource(); s.buffer = audioBuf; s.connect(off.destination); s.start(0, 0, len);
+  const r = await off.startRendering(), l = r.getChannelData(0), rr = r.getChannelData(1);
+  let diff = 0, tot = 0; for (let i = 0; i < l.length; i += 7) { diff += Math.abs(l[i] - rr[i]); tot += Math.abs(l[i]) + Math.abs(rr[i]); }
+  return { l, r: rr, mono: audioBuf.numberOfChannels < 2 || diff < 0.01 * (tot || 1) };
+}
+async function teach(audioBuf, how) {
+  const name = $('tName').value.trim(), brand = $('tBrand').value;
+  if (!name) { tStatus('Type a patch name first, for example "White Grand".'); $('tName').focus(); return; }
+  if (audioBuf.duration < 3) { tStatus('That recording is too short. Play the patch for about 10 seconds.'); return; }
+  tStatus('Listening to the patch…');
+  const { l, r, mono } = await toMono22(audioBuf);
+  await new Promise((ok) => setTimeout(ok, 30));
+  let out; try { out = ToneAnalyzer.analyze(l, r, () => {}, { noLayers: true }); } catch (e) { tStatus('Could not read that recording. Try a WAV or MP3 of the patch on its own.'); return; }
+  const f = out.features;
+  if (f.notes < 2 && f.sustain < 0.05) { tStatus('BrytLab could not hear clear notes. Play some chords and single notes, a bit louder, and try again.'); return; }
+  const t = { name, brand, vec: ToneAnalyzer.toneVector(f).map((v) => Math.round(v * 100) / 100), heard: out.guess.primary.name.toLowerCase(), mono, how, saved: new Date().toISOString() };
+  const a = loadMine().filter((x) => !(x.name === name && x.brand === brand)); a.push(t);
+  if (!saveMine(a)) { tStatus('This browser would not let BrytLab save tones here. Open brytlab.vercel.app or the installed app to keep a library.'); return; }
+  listMine(); $('tName').value = '';
+  tStatus(`Saved "${name}" (${brand}). BrytLab hears it as ${t.heard}. It will now look for it in every song you analyse.`);
+  if (res) { res.mine = ToneAnalyzer.matchMine(res.features, a); showMatch(res, !res.layers.some((l) => l.kind === 'keys')); }
+}
+$('tFile').addEventListener('change', async (e) => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  tStatus('Decoding the recording…');
+  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); const b = await ctx.decodeAudioData(await file.arrayBuffer()); await teach(b, 'file'); }
+  catch (err) { tStatus('This file could not be decoded. Try an MP3 or WAV.'); }
+});
+let recState = null;
+$('tRec').addEventListener('click', async () => {
+  if (recState) { recState.finish(); return; }
+  if (!$('tName').value.trim()) { tStatus('Type a patch name first, for example "White Grand".'); $('tName').focus(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { tStatus('Recording is not available in this browser. Upload a recording instead.'); return; }
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+  catch (e) { tStatus('BrytLab needs the microphone to record. Allow it in your browser, or upload a recording instead.'); return; }
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
+  const srcN = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 2, 2), mute = ctx.createGain(); mute.gain.value = 0;
+  const chunks = [[], []]; let got = 0; const need = ctx.sampleRate * 10, t0 = Date.now();
+  proc.onaudioprocess = (ev) => { const ib = ev.inputBuffer; chunks[0].push(new Float32Array(ib.getChannelData(0))); chunks[1].push(new Float32Array(ib.getChannelData(ib.numberOfChannels > 1 ? 1 : 0))); got += ib.length; if (got >= need) recState && recState.finish(); };
+  srcN.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+  const timer = setInterval(() => tStatus(`Recording… play your patch now (${Math.max(0, 10 - Math.floor((Date.now() - t0) / 1000))} s left). Press Stop to finish early.`), 250);
+  $('tRec').classList.add('on'); $('tRec').innerHTML = '&#9632; Stop';
+  recState = { finish: async () => {
+    const st = recState; recState = null; if (!st) return;
+    clearInterval(timer); proc.disconnect(); srcN.disconnect(); stream.getTracks().forEach((tr) => tr.stop());
+    $('tRec').classList.remove('on'); $('tRec').innerHTML = '&#9679; Record 10 s';
+    const n = chunks[0].reduce((s2, c) => s2 + c.length, 0), b = ctx.createBuffer(2, Math.max(1, n), ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let o = 0; for (const c of chunks[ch]) { d.set(c, o); o += c.length; } }
+    await teach(b, 'mic');
+  } };
+  tStatus('Recording… play your patch now (10 s left). Press Stop to finish early.');
+});
+$('tExport').addEventListener('click', () => {
+  const a = loadMine(); if (!a.length) return;
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ app: 'BrytLab', kind: 'tones', v: 1, tones: a }, null, 1)], { type: 'application/json' }));
+  const el = document.createElement('a'); el.href = url; el.download = 'brytlab-tones.json'; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+  tStatus(`Saved ${a.length} tone${a.length === 1 ? '' : 's'} to brytlab-tones.json. Send it to your band; they press Import tones.`);
+});
+$('tImport').addEventListener('change', async (e) => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  try {
+    const d = JSON.parse(await file.text()), list = (d && d.tones) || [];
+    const ok = list.filter((t) => t && typeof t.name === 'string' && Array.isArray(t.vec) && t.vec.length >= 15 && t.vec.every((v) => typeof v === 'number' && isFinite(v)))
+      .map((t) => ({ name: t.name.slice(0, 60), brand: String(t.brand || 'Other').slice(0, 20), vec: t.vec.slice(0, 40), heard: String(t.heard || '').slice(0, 60), mono: !!t.mono, how: 'import', saved: String(t.saved || '').slice(0, 30) }));
+    if (!ok.length) { tStatus('No BrytLab tones found in that file.'); return; }
+    const a = loadMine(); for (const t of ok) { const i = a.findIndex((x) => x.name === t.name && x.brand === t.brand); if (i >= 0) a[i] = t; else a.push(t); }
+    if (!saveMine(a)) { tStatus('This browser would not let BrytLab save tones here.'); return; }
+    listMine(); tStatus(`Imported ${ok.length} tone${ok.length === 1 ? '' : 's'}.`);
+  } catch (err) { tStatus('That file is not a BrytLab tones file.'); }
+});
+$('myBrand').value = store.get('brytlab.brand', '');
+$('myBrand').addEventListener('change', () => { store.set('brytlab.brand', myBrand()); if (res) show(res); });
+listMine();
 
 // ---------- offline app: service worker, install button ----------
 {
