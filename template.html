@@ -627,9 +627,7 @@ $('demo').addEventListener('click', () => {
     const toast = (msg) => { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 5000); };
     const firstTime = !navigator.serviceWorker.controller;
     navigator.serviceWorker.register('sw.js').then((reg) => {
-      navigator.serviceWorker.ready.then((r) => {
-        const warm = performance.getEntriesByType('resource').map((x) => x.name).filter((n) => /fonts\.(googleapis|gstatic)\.com/.test(n));
-        if (r.active && warm.length) r.active.postMessage({ warm });
+      navigator.serviceWorker.ready.then(() => {
         $('offok').hidden = false;
         if (firstTime) toast('BrytLab is saved on this device. Next time it opens even with no internet.');
       });

@@ -1,28 +1,29 @@
 /* BrytLab offline cache: the app opens from this cache when there is no connection,
    and refreshes it in the background when there is. Bump VERSION on each release. */
-const VERSION = 'brytlab-v5';
+const VERSION = 'brytlab-v6';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const PAGE = './index.html';
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@500&family=Unbounded:wght@600;800&display=swap';
+// Save the fonts too (Latin sets only), so the offline app looks the same. If this fails the app still works with system fonts.
+async function cacheFonts(c) {
+  try {
+    const res = await fetch(FONT_CSS, { mode: 'cors' });
+    if (!res.ok) return;
+    const css = await res.clone().text();
+    await c.put(FONT_CSS, res);
+    const urls = new Set();
+    for (const part of css.split('/*')) if (/^ latin(-ext)? \*\//.test(part)) (part.match(/https:\/\/fonts\.gstatic\.com\/[^)'"\s]+/g) || []).forEach((u) => urls.add(u));
+    await Promise.all([...urls].map(async (u) => { try { const r = await fetch(u, { mode: 'cors' }); if (r.ok) await c.put(u, r); } catch (err) {} }));
+  } catch (err) {}
+}
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE).then(() => cacheFonts(c))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 const fonts = (u) => u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
 const isHtml = (res) => res.ok && (res.headers.get('content-type') || '').includes('text/html');
-// The page sends the font files it loaded on the first visit (before this worker was running), so they work offline too.
-self.addEventListener('message', (e) => {
-  const urls = (e.data && e.data.warm) || [];
-  e.waitUntil(caches.open(VERSION).then((c) => Promise.all(urls.map(async (url) => {
-    try {
-      const u = new URL(url);
-      if (!fonts(u) || (await c.match(url))) return;
-      const res = await fetch(url, { mode: u.hostname === 'fonts.gstatic.com' ? 'cors' : 'no-cors' });
-      if (res.ok || res.type === 'opaque') await c.put(url, res);
-    } catch (err) {}
-  }))));
-});
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
