@@ -94,6 +94,10 @@ html{scroll-behavior:smooth;scroll-padding-top:76px}
 .nav .logo{margin-right:auto;font-family:Unbounded,Manrope,sans-serif;font-size:19px}
 .nav a{color:var(--mute);text-decoration:none;font-weight:600;font-size:15px}.nav a:hover{color:var(--ink)}
 .nav .cta{color:#fff;background:var(--acc);padding:10px 16px;border-radius:999px}
+.nav .inst{min-height:40px;border-radius:999px;padding:0 14px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);font-size:14px}
+.off-ok{font-size:13px;font-weight:700;color:var(--wave);white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:#1d2127;border:1px solid var(--line);color:var(--ink);padding:12px 18px;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.5);font-size:15px;max-width:calc(100vw - 32px)}
+@media(max-width:600px){.off-ok{display:none}}
 .hero{position:relative;overflow:hidden;background:radial-gradient(900px 520px at 85% 15%,rgba(255,93,93,.22),transparent 60%),radial-gradient(700px 480px at 10% 90%,rgba(255,181,71,.13),transparent 60%),radial-gradient(600px 400px at 60% 100%,rgba(95,212,196,.12),transparent 60%),#0d0f12}
 .hero .in{max-width:1240px;margin:0 auto;padding:clamp(40px,7vw,96px) max(4vw,16px) clamp(40px,6vw,80px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
 .pill{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:600;color:#ffd7b0;background:rgba(255,181,71,.1);border:1px solid rgba(255,181,71,.3);padding:6px 12px;border-radius:999px}
@@ -154,6 +158,8 @@ footer a{color:var(--ink)}
 <nav class="nav"><div class="in">
   <a class="logo" href="#top" style="color:var(--ink)"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#ff5d5d"/><path d="M6 17h3l2-7 3 13 3-16 3 12 2-5h4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>BrytLab</a>
   <a class="hide" href="#features">Features</a><a class="hide" href="#how">How it works</a><a class="hide" href="#faq">FAQ</a>
+  <span class="off-ok" id="offok" hidden title="Saved on this device: opens without internet">&#9679; Offline ready</span>
+  <button class="inst" id="install" hidden>Install app</button>
   <a class="cta" href="#lab">Open the lab</a>
 </div></nav>
 
@@ -271,7 +277,7 @@ footer a{color:var(--ink)}
 <section><div class="wrapx" style="padding-top:0">
   <div class="privacy">
     <div><p class="kick">Private by design</p><h2 class="big2">Your music never leaves your device</h2><p class="intro" style="margin:0">BrytLab listens inside your browser. There's no upload, no account and no server, so unreleased songs and client work stay yours.</p></div>
-    <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Runs fully in your browser</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Works offline once the page is open, or download the offline copy below</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Free to use, no sign-up</li></ul>
+    <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Runs fully in your browser</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Loads with no internet after your first visit, and installs like an app</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Free to use, no sign-up</li></ul>
   </div>
 </div></section>
 
@@ -282,7 +288,7 @@ footer a{color:var(--ink)}
     <details><summary>How accurate is it?</summary><p>Tempo, key and the drum pattern are usually reliable on clear sections. Naming the keyboard sound is an informed guess from how the notes strike, fade and spread in stereo, so always confirm by ear. Busy mixes, heavy reverb, vocals and guitars can blur the result.</p></details>
     <details><summary>Can it name the exact keyboard or preset?</summary><p>No. It tells you the family of sound (for example a tine electric piano with tremolo, or a grand piano layered with a warm pad) and gives you a starting setup to dial in on your own keyboard.</p></details>
     <details><summary>Which instruments does it detect?</summary><p>Lead vocal, keyboard sounds and their layers, bass (plucked, 808 or sub), kick, snare or clap and hi-hats. Guitars and brass are not identified yet.</p></details>
-    <details><summary>Does it work offline?</summary><p>Yes. Everything runs on your device. Download the offline copy and open it any time, even without internet.</p></details>
+    <details><summary>Does it work offline?</summary><p>Yes. Open BrytLab once with internet and it saves itself on your device; after that it loads and analyses with no connection at all. Press <b>Install app</b> at the top to add it to your home screen or desktop (on iPhone: Share, then Add to Home Screen). You can also download the offline copy below.</p></details>
   </div>
 </div></section>
 
@@ -610,6 +616,29 @@ $('demo').addEventListener('click', () => {
   io.observe(box);
   const ro2 = new ResizeObserver(() => { if (rm || !on) frame(0); }); ro2.observe(box);
   T = 4.1; requestAnimationFrame(frame);
+}
+
+// ---------- offline app: service worker, install button ----------
+{
+  let inFrame = true; try { inFrame = window.self !== window.top; } catch (e) {}
+  if ((location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && !inFrame && 'serviceWorker' in navigator) {
+    const add = (rel, href) => { const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.appendChild(l); };
+    add('manifest', 'manifest.webmanifest'); add('apple-touch-icon', 'icon-192.png');
+    const toast = (msg) => { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 5000); };
+    const firstTime = !navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      navigator.serviceWorker.ready.then((r) => {
+        const warm = performance.getEntriesByType('resource').map((x) => x.name).filter((n) => /fonts\.(googleapis|gstatic)\.com/.test(n));
+        if (r.active && warm.length) r.active.postMessage({ warm });
+        $('offok').hidden = false;
+        if (firstTime) toast('BrytLab is saved on this device. Next time it opens even with no internet.');
+      });
+    }).catch(() => {});
+    let deferred = null;
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; $('install').hidden = false; });
+    $('install').addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; $('install').hidden = true; });
+    window.addEventListener('appinstalled', () => { $('install').hidden = true; toast('BrytLab is installed. Open it from your home screen or apps.'); });
+  }
 }
 }
 </script>
