@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrytLab</title>
+<meta name="claude:search" content="BrytLab is a song analysis workstation for producers and music directors. Open a song, select a section on the waveform, and it detects the tempo, key, groove pattern, swing and every layer in the mix, including the keyboard patch and dual layers such as a grand piano with a warm pad. It produces a band sheet and step patterns you can copy and share. Dark, modern audio-editor look; works offline in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a precise studio workstation; direct, useful, honest that results are guesses to check by ear.
+   IDEA: a modern multitrack editor where the song becomes labelled lanes, a step grid and a band sheet.
+   PICTURE: the track view: ruler, stereo waveform with a coral selection, beat grid lines and a playhead.
+   COLOUR and TYPE: graphite UI, teal waveform, coral selection and actions, one hue per layer kind; Manrope UI, JetBrains Mono for readouts.
+   LAYOUT: app bar, readout strip, track view, then panels: layers, groove grid, keys patch, band sheet. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f2,#101215);--bar:light-dark(#ffffff,#171a1e);--pan:light-dark(#ffffff,#181b20);--pan2:light-dark(#f4f6f8,#1f2329);
+--ink:light-dark(#14171b,#e9ecef);--mute:light-dark(#5d6670,#99a2ad);--line:light-dark(#dde1e6,#2a2f36);--acc:#ff5d5d;--wave:light-dark(#0f9c8c,#5fd4c4);--lane:light-dark(#f7f9fa,#13161a);
+--voice:#ff8fb1;--keys:#ffb547;--bass:#8f9cff;--drums:#4fd1c5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.app{max-width:1360px;margin:0 auto;padding:0 max(2vw,10px) 40px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.02em;margin-right:auto}
+.logo svg{width:30px;height:30px}
+.fname{color:var(--mute);font-size:14px;max-width:32ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button,.btn{font:600 15px Manrope,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;position:relative}
+button:hover,.btn:hover{border-color:var(--mute)}
+button:focus-visible,.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.read{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bar);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.read>div{padding:12px 16px;border-right:1px solid var(--line)}.read>div:last-child{border-right:0}
+.read small{display:block;color:var(--mute);font-size:13px}
+.read b{display:block;font:500 clamp(17px,1.8vw,24px)/1.2 "JetBrains Mono",monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read em{font-style:normal;color:var(--mute);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tracks{margin-top:12px;background:var(--bar);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:150px minmax(0,1fr)}
+.heads{border-right:1px solid var(--line);display:grid;grid-template-rows:26px 1fr 40px}
+.heads div{padding:6px 12px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line)}
+.heads div:last-child{border-bottom:0;padding-top:10px}
+.heads .t{color:var(--ink);font-weight:600;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.heads .t i{display:block;width:28px;height:4px;border-radius:2px;background:var(--wave)}
+.fig{position:relative;height:250px;touch-action:none;cursor:crosshair;background:var(--lane)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.status{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;color:var(--mute);font-size:14px}
+.prog{flex:0 0 200px;height:4px;background:var(--line);border-radius:2px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2vw,22px)}
+.s12{grid-column:span 12}.s7{grid-column:span 7}.s5{grid-column:span 5}
+h2{font-size:18px;margin:0 0 4px;line-height:1.25}.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.empty{color:var(--mute);font-size:15px}
+.lay{display:grid;grid-template-columns:6px minmax(0,15em) minmax(0,1fr) 120px 3em;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.lay .sw{height:34px;border-radius:3px}.lay .k{font-size:12px;color:var(--mute);display:block}.lay .d{color:var(--mute);font-size:14px}
+.bar{height:8px;background:var(--pan2);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;border-radius:4px;background:var(--ink)}
+.num{text-align:right;font-size:14px;white-space:nowrap}
+.sec{display:grid;grid-template-columns:8.5em minmax(0,11em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.sec .tm{font-family:"JetBrains Mono",monospace;white-space:nowrap}.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.sec .pt{font-weight:600}.sec .bp{text-align:right;color:var(--mute);white-space:nowrap}
+.seq{display:grid;grid-template-columns:7.5em repeat(16,minmax(0,1fr));gap:4px;align-items:center}
+.seq .n{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seq .c{aspect-ratio:1/1.15;border-radius:5px;background:var(--pan2);border:1px solid var(--line)}
+.seq .c.q{border-color:light-dark(#c3c9d0,#3a414a)}
+.seq .h{font-size:11px;color:var(--mute);text-align:center}
+.seq .off{opacity:.35}
+.patch{background:var(--pan2);border-radius:12px;padding:16px;margin-bottom:14px}
+.patch .p1{font-size:13px;color:var(--mute)}.patch .p2{font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.15;margin:4px 0}
+.patch .plus{color:var(--keys)}
+.rows .r{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 3em;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.rows .r.top .bar i{background:var(--keys)}
+.why{list-style:none;margin:12px 0 0;padding:0}.why li{display:grid;grid-template-columns:8em minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.why b{font-weight:600}
+pre{background:var(--pan2);border-radius:10px;padding:14px;font:13px/1.55 "JetBrains Mono",monospace;white-space:pre;overflow:auto;margin:0 0 12px;max-height:460px}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+ol{padding-left:1.2em;margin:0}ol li{margin:5px 0;font-size:15px}
+.tips{list-style:none;padding:0;margin:0}.tips li{padding:8px 0;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}.tips b{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+@media(max-width:900px){.s7,.s5{grid-column:span 12}.read{grid-template-columns:repeat(3,minmax(0,1fr))}.read>div:nth-child(3){border-right:0}.read>div:nth-child(-n+3){border-bottom:1px solid var(--line)}}
+@media(max-width:600px){.tracks{grid-template-columns:1fr}.heads{display:none}.fig{height:190px}.read{grid-template-columns:repeat(2,minmax(0,1fr))}.read>div{border-right:1px solid var(--line)!important;border-bottom:1px solid var(--line)}.read>div:nth-child(2n){border-right:0!important}
+.sec{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.sec .chips{grid-column:1/-1}.sec .pt{grid-column:1/-1;grid-row:2}.lay{grid-template-columns:6px minmax(0,1fr) 3em;row-gap:6px}.lay .sw{grid-row:1/span 3;height:100%}.lay .num{grid-row:1;grid-column:3}.lay .d,.lay .bar{grid-column:2/-1}.seq{grid-template-columns:4.5em repeat(16,minmax(0,1fr));gap:2px}.seq .c{border-radius:3px}.why li{grid-template-columns:1fr;gap:0}.fname{display:none}.prog{flex-basis:100%}.read b{white-space:normal;font-size:17px}.read em{white-space:normal}pre{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#ff5d5d"/><path d="M6 17h3l2-7 3 13 3-16 3 12 2-5h4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>BrytLab</div>
+  <span class="fname" id="fname">No song open</span>
+  <label class="btn">Open song<input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac"></label>
+  <button id="play" disabled>&#9654; Play</button>
+  <button id="go" class="primary" disabled>Analyse section</button>
+</header>
+
+<div class="read" aria-live="polite">
+  <div><small>Tempo</small><b id="rBpm">--- BPM</b><em id="rBpm2">open a song to start</em></div>
+  <div><small>Key</small><b id="rKey">---</b><em id="rKey2">&nbsp;</em></div>
+  <div><small>Groove</small><b id="rGroove">---</b><em id="rGroove2">&nbsp;</em></div>
+  <div><small>Keys patch</small><b id="rPatch">---</b><em id="rPatch2">&nbsp;</em></div>
+  <div><small>Section</small><b id="rSel">0:00–0:00</b><em id="rSel2">drag on the waveform</em></div>
+</div>
+
+<div class="tracks" id="drop">
+  <div class="heads"><div>Time</div><div class="t"><i></i>Song<span class="empty" style="font-size:12px;font-weight:400">Stereo mix</span></div><div>Bars</div></div>
+  <div class="fig" id="fig" aria-label="Song waveform. Drag to select the section to analyse."><canvas id="wave"></canvas></div>
+</div>
+<div class="status"><span id="status">Open or drop a song (MP3, WAV, M4A, OGG). Everything stays on your device and works offline.</span><div class="prog"><i id="pbar"></i></div></div>
+
+<div class="grid">
+  <section class="card s12">
+    <h2>Layers in this section</h2>
+    <p class="sub">Each part BrytLab can hear, with how sure it is.</p>
+    <div id="layers" class="empty">Vocal, keyboard sounds and their layers, bass, kick, snare or clap and hi-hats appear here after analysis. Guitars and brass aren't identified yet.</div>
+  </section>
+
+  <section class="card s12" id="secCard" hidden>
+    <h2>Song map</h2>
+    <p class="sub">What plays in each part of the selection. Use it to plan intros, drops and who comes in when.</p>
+    <div id="secs"></div>
+  </section>
+
+  <section class="card s7">
+    <h2>Groove</h2>
+    <p class="sub" id="grooveSub">One bar in 16 steps, averaged over the section. Brighter means the part hits there more often.</p>
+    <div class="seq" id="seq"></div>
+  </section>
+
+  <section class="card s5">
+    <h2>Keys patch</h2>
+    <p class="sub">The keyboard sound, including duals.</p>
+    <div class="patch"><div class="p1" id="pMode">Waiting for analysis</div><div class="p2" id="pName">&mdash;</div><div class="p1" id="pConf"></div></div>
+    <div class="rows" id="rank"></div>
+    <ul class="why" id="why"></ul>
+  </section>
+
+  <section class="card s7">
+    <h2>Band sheet</h2>
+    <p class="sub">Hand this to your players: tempo, key, chords in the key, every part and its sound, and the beat.</p>
+    <pre id="sheet" class="empty">Analyse a section to build the band sheet.</pre>
+    <div class="row2"><button id="copy" disabled>Copy band sheet</button><button id="dl" disabled>Save as .txt</button><span id="copied" class="empty" style="font-size:14px"></span></div>
+  </section>
+
+  <section class="card s5">
+    <h2>Recreate the keys</h2>
+    <p class="sub">A starting setup for your own keyboard.</p>
+    <div id="recipe" class="empty">Appears after analysis.</div>
+    <h2 style="margin-top:20px">Getting a good read</h2>
+    <ul class="tips">
+      <li><b>Select up to 5 minutes.</b> Long selections are split into parts; BrytLab picks the clearest part for the keys patch and builds a song map.</li>
+      <li><b>Check by ear.</b> These are informed guesses. Busy mixes, heavy reverb and guitars blur them, and BrytLab can't name an exact preset.</li>
+      <li><b>Half or double time.</b> If the tempo feels off, try the half or double value shown under it.</li>
+    </ul>
+  </section>
+</div>
+</div>
+
+<script id="an">/* Keyboard tone analyzer: pure JS DSP, runs in browser and Node.
+   Input: mid and side Float32Arrays at SR (22050). Output: features + ranked patch guesses. */
+(function (root) {
+  const SR = 22050, N = 2048, HOP = 512, FPS = SR / HOP;
+  const LO = Math.round(150 * N / SR), HI = Math.round(6000 * N / SR);
+  const SPLIT = Math.round(2000 * N / SR);
+
+  function fft(re, im) {
+    const n = re.length;
+    for (let i = 1, j = 0; i < n; i++) {
+      let bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+    }
+    for (let len = 2; len <= n; len <<= 1) {
+      const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+      for (let i = 0; i < n; i += len) {
+        let cr = 1, ci = 0;
+        for (let k = 0; k < len / 2; k++) {
+          const a = i + k, b = a + len / 2;
+          const xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+          re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+          const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+        }
+      }
+    }
+  }
+
+  const win = new Float32Array(N).map((_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
+  function stft(x) {
+    const frames = Math.max(1, Math.floor((x.length - N) / HOP) + 1), B = N / 2;
+    const R = new Float32Array(frames * B), I = new Float32Array(frames * B), re = new Float64Array(N), im = new Float64Array(N);
+    for (let f = 0; f < frames; f++) {
+      const o = f * HOP;
+      for (let i = 0; i < N; i++) { re[i] = (x[o + i] || 0) * win[i]; im[i] = 0; }
+      fft(re, im);
+      for (let k = 0; k < B; k++) { R[f * B + k] = re[k]; I[f * B + k] = im[k]; }
+    }
+    return { R, I, frames, B };
+  }
+
+  function median(buf, n) { // small-n median via insertion sort
+    for (let i = 1; i < n; i++) { const v = buf[i]; let j = i - 1; while (j >= 0 && buf[j] > v) { buf[j + 1] = buf[j]; j--; } buf[j + 1] = v; }
+    return buf[n >> 1];
+  }
+
+  // Harmonic/percussive separation (median filtering). Returns harmonic magnitude in band LO..HI.
+  // Harmonic/percussive separation (median filtering) on magnitude in band LO..HI.
+  function hpss(mag, frames, B, K = 17) {
+    const W = HI - LO, h = K >> 1, buf = new Float32Array(K);
+    const out = new Float32Array(frames * W);
+    for (let f = 0; f < frames; f++) for (let k = 0; k < W; k++) {
+      let n = 0;
+      for (let d = -h; d <= h; d++) { const ff = f + d; if (ff >= 0 && ff < frames) buf[n++] = mag[ff * B + LO + k]; }
+      const Hm = median(buf, n);
+      n = 0;
+      for (let d = -h; d <= h; d++) { const kk = LO + k + d; if (kk >= 0 && kk < B) buf[n++] = mag[f * B + kk]; }
+      const Pm = median(buf, n), a = Hm * Hm, b = Pm * Pm;
+      out[f * W + k] = a + b > 0 ? mag[f * B + LO + k] * a / (a + b) : 0;
+    }
+    return { H: out, W };
+  }
+
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const ramp = (x, a, b) => clamp((x - a) / (b - a)); // 0 at a, 1 at b (a>b allowed)
+  const db = (x) => 10 * Math.log10(x + 1e-12);
+  const mean = (a) => a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0;
+  const pct = (a, p) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
+
+  // Strength of periodic modulation (3.5–8 Hz) in a dB envelope, returns {depth (dB), rate}
+  function modulation(env) {
+    const L = env.length; if (L < FPS * 3) return { depth: 0, rate: 0 };
+    const hp = env.map((_, i) => { let s = 0, n = 0; for (let d = -12; d <= 12; d++) if (env[i + d] !== undefined) { s += env[i + d]; n++; } return env[i] - s / n; });
+    let best = 0, rate = 0; const spec = [];
+    for (let fr = 1.5; fr <= 12; fr += 0.25) {
+      let re = 0, im = 0; for (let i = 0; i < L; i++) { const a = 2 * Math.PI * fr * i / FPS; re += hp[i] * Math.cos(a); im += hp[i] * Math.sin(a); }
+      const p = 2 * Math.hypot(re, im) / L; spec.push(p);
+      if (fr >= 3.5 && fr <= 8 && p > best) { best = p; rate = fr; }
+    }
+    const floor = pct(spec, 0.5) || 1e-6;
+    return { depth: best * clamp((best / floor - 1.5) / 2), rate }; // only count it if it is a clear peak
+  }
+
+  function analyze(left, right, onProgress = () => {}, opts = {}) {
+    right = right || left;
+    const SL = stft(left); onProgress(0.2);
+    const SRt = stft(right); onProgress(0.4);
+    const { frames, B } = SL;
+    const mag = new Float32Array(frames * B), sideP = new Float32Array(frames * B);
+    const Lp = new Float32Array(frames), Rp = new Float32Array(frames);
+    for (let f = 0; f < frames; f++) for (let k = 0; k < B; k++) {
+      const i = f * B + k, mr = (SL.R[i] + SRt.R[i]) / 2, mi = (SL.I[i] + SRt.I[i]) / 2, sr = (SL.R[i] - SRt.R[i]) / 2, si = (SL.I[i] - SRt.I[i]) / 2;
+      mag[i] = Math.hypot(mr, mi); sideP[i] = sr * sr + si * si;
+      if (k >= LO && k < HI) { Lp[f] += SL.R[i] ** 2 + SL.I[i] ** 2; Rp[f] += SRt.R[i] ** 2 + SRt.I[i] ** 2; }
+    }
+    const { H, W } = hpss(mag, frames, B); onProgress(0.7);
+    const hz = (k) => (LO + k) * SR / N;
+
+    const E = new Float32Array(frames), Elo = new Float32Array(frames), Ehi = new Float32Array(frames), C = new Float32Array(frames);
+    const Me = new Float32Array(frames), Se = new Float32Array(frames);
+    for (let f = 0; f < frames; f++) {
+      let e = 0, lo = 0, hi = 0, c = 0, a = 0, me = 0, se = 0;
+      for (let k = 0; k < W; k++) {
+        const m = H[f * W + k], v = m * m; e += v; a += m; c += m * hz(k);
+        if (LO + k < SPLIT) lo += v; else hi += v;
+        me += mag[f * B + LO + k] ** 2; se += sideP[f * B + LO + k];
+      }
+      E[f] = e; Elo[f] = lo; Ehi[f] = hi; C[f] = a > 0 ? c / a : 0; Me[f] = me; Se[f] = se;
+    }
+    let Emax = 0; for (const v of E) if (v > Emax) Emax = v; Emax = Emax || 1;
+    const act = (f) => E[f] > Emax * 3e-3;
+    const active = []; for (let f = 0; f < frames; f++) if (act(f)) active.push(f);
+
+    // Quarter-octave band energies of the harmonic layer, lightly smoothed (averages out chorus beating)
+    const edges = []; for (let fr = 150; fr < 6000; fr *= 2 ** 0.25) edges.push(Math.round(fr * N / SR) - LO);
+    const NB = edges.length - 1, Bd = new Float32Array(frames * NB);
+    for (let f = 0; f < frames; f++) for (let b = 0; b < NB; b++) { let s = 0; for (let k = edges[b]; k < edges[b + 1]; k++) s += H[f * W + k] ** 2; Bd[f * NB + b] = s; }
+    const Bs = new Float32Array(frames * NB);
+    for (let f = 0; f < frames; f++) for (let b = 0; b < NB; b++) { let s = 0, n = 0; for (let d = -5; d <= 5; d++) if (f + d >= 0 && f + d < frames) { s += Bd[(f + d) * NB + b]; n++; } Bs[f * NB + b] = s / n; }
+
+    // Sustain ratio: per band, min vs max energy in a sliding ~1s window. Decaying notes -> low, held tones -> high.
+    const SW = Math.round(1.0 * FPS), sus = [];
+    for (let f = 0; f + SW < frames; f += 2) {
+      if (!act(f + (SW >> 1))) continue;
+      let mn = 0, mx = 0;
+      for (let b = 0; b < NB; b++) { let lo = Infinity, hi = 0; for (let d = 0; d < SW; d++) { const v = Bs[(f + d) * NB + b]; if (v < lo) lo = v; if (v > hi) hi = v; } mn += lo; mx += hi; }
+      sus.push(mn / (mx + 1e-12));
+    }
+
+    // Onsets: relative rise in band magnitudes
+    const flux = new Float32Array(frames);
+    for (let f = 1; f < frames; f++) {
+      let up = 0, ref = 0;
+      for (let b = 0; b < NB; b++) { const a = Math.sqrt(Bd[f * NB + b]), p = Math.sqrt(Bd[(f - 1) * NB + b]); if (a > p) up += a - p; ref += Math.sqrt(Bs[f * NB + b]); }
+      flux[f] = act(f) ? up / (ref + 1e-9) : 0;
+    }
+    const onsets = [], minGap = Math.round(0.1 * FPS);
+    for (let f = 2; f < frames - 2; f++) {
+      let lm = 0; for (let d = -10; d <= 10; d++) if (f + d >= 0 && f + d < frames) lm += flux[f + d]; lm /= 21;
+      if (flux[f] >= flux[f - 1] && flux[f] > flux[f + 1] && flux[f] > Math.max(1.5 * lm, 0.15)) {
+        if (onsets.length && f - onsets[onsets.length - 1] < minGap) { if (flux[f] > flux[onsets[onsets.length - 1]]) onsets[onsets.length - 1] = f; }
+        else onsets.push(f);
+      }
+    }
+
+    const floors = [], rises = [], decays = [], hiDecays = [], transC = [], lateC = [], transW = [], lateW = [];
+    for (let i = 0; i < onsets.length; i++) {
+      const o = onsets[i], end = Math.min(frames - 1, (onsets[i + 1] ?? frames) - 1);
+      let pk = o; for (let f = o; f <= Math.min(end, o + 3); f++) if (E[f] > E[pk]) pk = f;
+      rises.push(db(E[pk]) - db(E[Math.max(0, o - 3)]));
+      transC.push(C[pk]); transW.push(Se[pk] / (Me[pk] + 1e-12));
+      const len = end - pk;
+      if (len >= Math.round(0.2 * FPS)) {
+        const L = Math.min(len, Math.round(0.5 * FPS));
+        const slope = (arr) => { let sx = 0, sy = 0, sxx = 0, sxy = 0; for (let j = 0; j <= L; j++) { const y = db(arr[pk + j]); sx += j; sy += y; sxx += j * j; sxy += j * y; } const n = L + 1; return (n * sxy - sx * sy) / (n * sxx - sx * sx) * FPS; };
+        decays.push(slope(E)); hiDecays.push(slope(Ehi) - slope(Elo));
+        if (len >= Math.round(0.35 * FPS)) { let m = Infinity; for (let f = end - 2; f <= end; f++) m = Math.min(m, E[f]); floors.push(db(m) - db(E[pk]) - slope(E) * 0 ); }
+        for (let f = Math.max(pk + 3, end - 3); f <= end; f++) { lateC.push(C[f]); lateW.push(Se[f] / (Me[f] + 1e-12)); }
+      }
+    }
+    const mE = modulation(active.map((f) => db(E[f])));
+    const mPan = modulation(active.map((f) => db(Lp[f]) - db(Rp[f])));
+    const allW = active.map((f) => Se[f] / (Me[f] + 1e-12));
+    const allC = active.map((f) => C[f]);
+    const features = {
+      sustain: sus.length ? pct(sus, 0.5) : 0,
+      onsetRate: onsets.length / (frames / FPS),
+      attackDb: rises.length ? pct(rises, 0.6) : 0,
+      decayDbS: decays.length ? pct(decays, 0.5) : 0,
+      floorDb: floors.length ? pct(floors, 0.5) : 0,
+      hiDecayDbS: hiDecays.length ? pct(hiDecays, 0.5) : 0,
+      centroid: pct(allC, 0.5),
+      transCentroid: transC.length ? pct(transC, 0.5) : pct(allC, 0.5),
+      lateCentroid: lateC.length ? pct(lateC, 0.5) : pct(allC, 0.5),
+      hiShare: mean(active.map((f) => Ehi[f] / (E[f] + 1e-12))),
+      width: pct(allW, 0.5), widthTrans: transW.length ? pct(transW, 0.5) : pct(allW, 0.5), widthLate: lateW.length ? pct(lateW, 0.5) : pct(allW, 0.5),
+      tremDb: mE.depth, tremRate: mE.rate, panDb: mPan.depth, panRate: mPan.rate,
+      harmonicShare: mean(active.map((f) => E[f] / (Me[f] + 1e-12))),
+      notes: decays.length, seconds: frames / FPS,
+    };
+    onProgress(0.95);
+    let guess = classify(features);
+    if (opts.noLayers) return { features, guess };
+    let layers = mixLayers(mag, sideP, frames, B, guess, features);
+    const vocal = layers.find((l) => l.kind === 'voice');
+    if (vocal && vocal.conf > 0.3) {
+      // Vocals usually sit in the centre: read the keys again from the stereo sides only and keep the clearer reading.
+      const sd = left.map((v, i) => (v - right[i]) / 2);
+      const alt = analyze(sd, sd, () => {}, { noLayers: true });
+      if (alt.guess.confidence > guess.confidence) { const m = layers.music; guess = alt.guess; guess.fromSides = true; layers = mixLayers(mag, sideP, frames, B, guess, alt.features); layers.music = layers.music || m; }
+    }
+    const music = layers.music;
+    return { features, guess, layers: Array.from(layers), music, env: Array.from(E, (v) => v / Emax), onsets, fps: FPS };
+  }
+
+  // Fuzzy scoring of patch families from features (calibrated on synthesized references).
+  function classify(f) {
+    const perc = ramp(f.attackDb, 4, 8);                  // hammer / tine / mallet attack
+    const decaying = ramp(f.decayDbS, -4, -12);           // notes fade after the strike
+    const steady = 1 - ramp(f.decayDbS, -3, -9);
+    const slow = 1 - perc, padSteady = slow * (0.4 + 0.6 * (1 - ramp(f.decayDbS, -5, -14)));
+    const warm = ramp(f.lateCentroid, 1000, 650), bright = ramp(f.lateCentroid, 850, 1250);
+    const wide = ramp(f.widthLate, 0.2, 0.8), narrow = 1 - wide;
+    const wobble = Math.max(ramp(f.panDb, 2, 8), ramp(f.tremDb, 1.8, 4)); // tremolo / autopan / leslie
+    const hiFast = ramp(f.hiDecayDbS, 0, -30);            // upper partials die first
+    const tBright = ramp(f.transCentroid, 700, 1300);
+
+    const P = {
+      'Acoustic grand piano': perc * decaying * (0.5 + 0.5 * hiFast) * (1 - 0.7 * wobble) * ramp(f.transCentroid, 450, 700),
+      'Electric piano (Rhodes-style)': perc * decaying * (0.45 + 0.55 * wobble) * (1 - 0.5 * tBright) * (0.5 + 0.5 * ramp(f.transCentroid, 750, 500)),
+      'FM / digital electric piano': perc * decaying * tBright * (0.4 + 0.6 * ramp(f.hiShare, 0.1, 0.35)) * (1 - 0.4 * hiFast),
+      'Bells / mallets': perc * ramp(f.decayDbS, -3, -8) * ramp(f.hiShare, 0.2, 0.5),
+      'Drawbar organ': steady * narrow * (0.55 + 0.45 * Math.max(wobble, ramp(f.sustain, 0.3, 0.7))) * (1 - 0.3 * ramp(f.lateCentroid, 1300, 2200)),
+      'Warm pad': padSteady * warm * (0.35 + 0.65 * wide),
+      'Bright / synth pad': padSteady * bright * (0.35 + 0.65 * wide) * 0.95,
+      'Strings ensemble': padSteady * ramp(f.lateCentroid, 800, 1200) * (0.35 + 0.65 * wide) * (0.75 + 0.25 * ramp(f.lateCentroid - f.transCentroid, 0, 150)),
+    };
+    const ranked = Object.entries(P).map(([name, s]) => ({ name, score: clamp(s) })).sort((a, b) => b.score - a.score);
+    const primary = ranked[0];
+    const sustained = ['Warm pad', 'Bright / synth pad', 'Strings ensemble', 'Drawbar organ'];
+    // Layer evidence: a struck sound whose sustained part is wider, flatter, or holds up more than a struck sound alone.
+    const cues = {
+      widthGain: ramp(f.widthLate - f.widthTrans, 0.03, 0.25) * (1 - ramp(f.panDb, 3, 8)),
+      floor: ramp(f.floorDb, -12, -6),
+      flatterDecay: ramp(f.decayDbS, -24, -12),
+      held: ramp(f.sustain, 0.02, 0.15),
+    };
+    const layerGap = sustained.includes(primary.name) ? 0 : clamp(perc * (0.45 * cues.widthGain + 0.25 * cues.floor + 0.15 * cues.flatterDecay + 0.15 * cues.held) * 1.6);
+    let layer = null;
+    if (layerGap >= 0.33) {
+      const lift = f.lateCentroid - f.transCentroid;
+      const name = lift > 60 ? (f.lateCentroid > 1500 ? 'Bright / synth pad' : 'Strings ensemble') : 'Warm pad';
+      layer = { name, score: layerGap, cues };
+    }
+    const evidence = ramp(f.notes, 2, 12) * 0.5 + ramp(f.seconds, 4, 15) * 0.5;
+    const margin = primary.score - ranked[1].score;
+    const confidence = 0.9 * clamp(primary.score * (0.55 + 0.45 * evidence) * (0.7 + 0.6 * margin) * (0.6 + 0.4 * ramp(f.harmonicShare, 0.3, 0.7)));
+    return { ranked, primary, layer, layerGap, cues, confidence };
+  }
+
+  // Whole-mix layer detection: drums, bass, lead voice, plus the keyboard result.
+  function mixLayers(mag, sideP, frames, B, guess, kf) {
+    const bin = (hz) => Math.max(1, Math.min(B - 1, Math.round(hz * N / SR)));
+    const K = 17, h = K >> 1, buf = new Float32Array(K);
+    const Hm = new Float32Array(frames * B), Pm = new Float32Array(frames * B);
+    for (let f = 0; f < frames; f++) for (let k = 1; k < B; k++) {
+      let n = 0; for (let d = -h; d <= h; d++) { const ff = f + d; if (ff >= 0 && ff < frames) buf[n++] = mag[ff * B + k]; }
+      const a = median(buf, n) ** 2; n = 0;
+      for (let d = -h; d <= h; d++) { const kk = k + d; if (kk >= 1 && kk < B) buf[n++] = mag[f * B + kk]; }
+      const b = median(buf, n) ** 2, m = mag[f * B + k], t = a + b || 1e-20;
+      Hm[f * B + k] = m * a / t; Pm[f * B + k] = m * b / t;
+    }
+    const bandE = (M, lo, hi) => { const a = bin(lo), b = bin(hi), out = new Float32Array(frames); for (let f = 0; f < frames; f++) { let s = 0; for (let k = a; k < b; k++) s += M[f * B + k] ** 2; out[f] = s; } return out; };
+    const flat = (f, lo, hi) => { const a = bin(lo), b = bin(hi); let g = 0, m = 0; for (let k = a; k < b; k++) { const v = Pm[f * B + k] ** 2 + 1e-12; g += Math.log(v); m += v; } const n = b - a; return Math.exp(g / n) / (m / n); };
+    let tot = 0; const totF = new Float32Array(frames);
+    for (let f = 0; f < frames; f++) { let s = 0; for (let k = 1; k < B; k++) s += mag[f * B + k] ** 2; totF[f] = s; tot += s; }
+    const secs = frames / FPS;
+    // Hits: local peaks in a percussive band envelope that stand well above their surroundings.
+    function hits(env, minRatio) {
+      const out = []; const mx = Math.max(...env) || 1;
+      for (let f = 2; f < frames - 2; f++) {
+        if (!(env[f] > env[f - 1] && env[f] >= env[f + 1] && env[f] > mx * 0.05)) continue;
+        let loc = []; for (let d = -12; d <= 12; d++) if (env[f + d] !== undefined) loc.push(env[f + d]);
+        if (env[f] > minRatio * pct(loc, 0.5) && (!out.length || f - out[out.length - 1] > 3)) out.push(f);
+      }
+      return out;
+    }
+    const regular = (hs) => { if (hs.length < 4) return 0; const d = []; for (let i = 1; i < hs.length; i++) d.push(hs[i] - hs[i - 1]); const base = pct(d, 0.3) || 1; return mean(d.map((x) => { const r = x / base; return 1 - Math.min(1, Math.abs(r - Math.round(r)) * 2); })); };
+    const share = (env) => env.reduce((a, b) => a + b, 0) / (tot || 1);
+    const L = [];
+    const add = (name, detail, conf, kind) => { if (conf >= 0.25) L.push({ name, detail, conf: clamp(conf), kind }); };
+
+    // Kick: low-band percussive hits
+    const kE = bandE(Pm, 35, 130), kHarm = bandE(Hm, 35, 130), kH = hits(kE, 4).filter((f) => kE[f] > 0.8 * kHarm[f]);
+    add('Kick drum', kH.length ? `About ${Math.round(kH.length / secs * 60)} hits a minute` : '', ramp(kH.length / secs, 0.3, 1.2) * ramp(share(kE), 0.002, 0.02) * (0.6 + 0.4 * regular(kH)), 'drums');
+    // Snare / clap: noisy hits in 1.5–5 kHz with body
+    const sE = bandE(Pm, 1500, 5000), sH = hits(sE, 4).filter((f) => flat(f, 1500, 8000) > 0.25);
+    const snareFlat = sH.length ? mean(sH.map((f) => flat(f, 1500, 8000))) : 0;
+    add('Snare or clap', sH.length ? (snareFlat > 0.5 ? 'Bright and noisy, clap-like' : 'Snare-like crack') + `, ${Math.round(sH.length / secs * 60)} hits a minute` : '', ramp(sH.length / secs, 0.25, 1) * ramp(share(sE), 0.0005, 0.006), 'drums');
+    // Hats / shakers: noisy hits above 6 kHz, usually fast and regular
+    const hE = bandE(Pm, 6000, 10800), hH = hits(hE, 2.5).filter((f) => flat(f, 6000, 10800) > 0.3);
+    const hr = hH.length / secs;
+    add(hr > 6 ? 'Hi-hats (fast 16th notes or rolls)' : 'Hi-hats or shaker', hH.length ? `About ${Math.round(hr * 60)} hits a minute` : '', ramp(hr, 0.8, 3) * ramp(share(hE), 0.0002, 0.003), 'drums');
+
+    // Bass: harmonic energy below ~150 Hz
+    const bE = bandE(Hm, 35, 160), bSub = bandE(Hm, 35, 75), bUp = bandE(Hm, 160, 500);
+    const bShare = share(bE), subRatio = bSub.reduce((a, b) => a + b, 0) / (bE.reduce((a, b) => a + b, 0) || 1);
+    const bMid = bandE(Hm, 160, 1000), bMax = Math.max(...bE) || 1;
+    const dominance = bE.reduce((a, b) => a + b, 0) / (bE.reduce((a, b) => a + b, 0) + bMid.reduce((a, b) => a + b, 0) + 1e-12);
+    const duty = Array.from(bE).filter((v) => v > bMax * 0.1).length / frames;
+    if (bShare > 0.05 && duty > 0.35 && dominance > 0.55) {
+      const bh = hits(bE.map((v, i) => v), 2.2), dec = [];
+      for (const o of bh) { let pk = o; for (let f = o; f < Math.min(frames, o + 3); f++) if (bE[f] > bE[pk]) pk = f; if (pk + 10 < frames) dec.push((db(bE[pk + 10]) - db(bE[pk])) / (10 / FPS)); }
+      const d = dec.length ? pct(dec, 0.5) : 0;
+      const type = d < -10 ? (subRatio > 0.6 ? 'Deep plucked bass or 808 with a decaying boom' : 'Plucked bass (bass guitar or plucky synth bass)') : (subRatio > 0.6 ? 'Deep sustained sub bass' : 'Sustained synth bass or held bass guitar notes');
+      add('Bass', type, ramp(bShare, 0.05, 0.2) * ramp(duty, 0.35, 0.6) * ramp(dominance, 0.55, 0.75), 'bass');
+    }
+
+    // Lead voice: a centred, dominant pitch in 150–1100 Hz that glides and wobbles instead of sitting on fixed notes.
+    const a = bin(150), b = bin(1100), pitch = new Float32Array(frames), side = new Float32Array(frames), dom = new Float32Array(frames);
+    for (let f = 0; f < frames; f++) {
+      let pk = a, e = 0, se = 0; for (let k = a; k < b; k++) { const v = mag[f * B + k]; e += v * v; se += sideP[f * B + k]; if (v > mag[f * B + pk]) pk = k; }
+      const y0 = mag[f * B + pk - 1], y1 = mag[f * B + pk], y2 = mag[f * B + pk + 1], den = y0 - 2 * y1 + y2;
+      pitch[f] = (pk + (den ? 0.5 * (y0 - y2) / den : 0)) * SR / N; side[f] = se / (e + 1e-12);
+      let near = 0; for (let k = Math.max(a, pk - 2); k <= Math.min(b - 1, pk + 2); k++) near += mag[f * B + k] ** 2; dom[f] = near / (e + 1e-12);
+    }
+    let glide = 0, steadyN = 0, voiced = 0;
+    for (let f = 1; f < frames; f++) {
+      if (dom[f] < 0.25 || dom[f - 1] < 0.25 || totF[f] < 1e-6) continue;
+      const c = Math.abs(1200 * Math.log2(pitch[f] / pitch[f - 1]));
+      if (c < 100) { voiced++; if (c > 6 && c < 80) glide++; else if (c <= 6) steadyN++; }
+    }
+    const gl = voiced ? glide / voiced : 0, centred = 1 - ramp(pct(Array.from(side), 0.5), 0.15, 0.5);
+    add('Lead vocal (or a gliding lead line)', gl > 0.5 ? 'Pitch slides and vibrato, sitting in the centre' : 'Some sliding pitch in the centre', ramp(gl, 0.3, 0.6) * ramp(voiced / frames, 0.1, 0.4) * (0.4 + 0.6 * centred), 'voice');
+
+    // Keyboard layers from the main classifier
+    const g = guess, vox = L.find((l) => l.kind === 'voice'), notBass = (1 - (bShare > 0.05 ? ramp(dominance, 0.75, 0.9) : 0)) * (vox && !g.fromSides ? 1 - 0.6 * vox.conf : 1) * ramp(kf.harmonicShare, 0.3, 0.5);
+    if (g.primary.score >= 0.15) add(g.primary.name, g.layer ? 'Main struck sound' : (kf.widthLate > 0.4 ? 'Wide in stereo' : 'Main keyboard sound'), g.primary.score * (0.5 + 0.5 * g.confidence) * notBass, 'keys');
+    if (vox && !L.some((l) => l.kind === 'keys') && g.primary.score >= 0.15) add(`Keyboard or pad, probably ${g.primary.name.toLowerCase()}`, 'Hard to read under the vocal: select a section without singing for a clearer answer', 0.3 * ramp(kf.harmonicShare, 0.3, 0.5), 'keys');
+    if (g.layer) add(g.layer.name, 'Layered under the main keyboard sound', g.layer.score * notBass, 'keys');
+    const second = g.ranked.find((r) => r !== g.primary && (!g.layer || r.name !== g.layer.name) && r.score >= 0.5);
+    if (second) add(second.name, 'Possible extra layer or alternative reading', second.score * 0.6 * notBass, 'keys');
+    const has = (re) => L.some((l) => re.test(l.name));
+    L.music = musicInfo(mag, Hm, Pm, frames, B, bandE, { kE, sE, hE, bE, hH, sH, kH }, [has(/^Kick/), has(/^Snare/), has(/^Hi-hats/), has(/^Bass/), L.some((l) => l.kind === 'keys')]);
+    return L.sort((x, y) => ['voice', 'keys', 'bass', 'drums'].indexOf(x.kind) - ['voice', 'keys', 'bass', 'drums'].indexOf(y.kind) || y.conf - x.conf);
+  }
+
+  // Tempo, key and a 16-step groove grid.
+  const MAJ = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
+  const MIN = [6.33, 2.68, 3.52, 5.38, 2.6, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
+  const NOTES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+  function corr(a, b) { const ma = mean(a), mb = mean(b); let n = 0, x = 0, y = 0; for (let i = 0; i < a.length; i++) { n += (a[i] - ma) * (b[i] - mb); x += (a[i] - ma) ** 2; y += (b[i] - mb) ** 2; } return n / Math.sqrt(x * y + 1e-12); }
+  function musicInfo(mag, Hm, Pm, frames, B, bandE, bands, present) {
+    const secs = frames / FPS;
+    // onset strength: log spectral flux over the whole spectrum
+    const os = new Float32Array(frames);
+    for (let f = 1; f < frames; f++) { let s = 0; for (let k = 2; k < B; k++) { const d = Math.log1p(100 * mag[f * B + k]) - Math.log1p(100 * mag[(f - 1) * B + k]); if (d > 0) s += d; } os[f] = s; }
+    const om = mean(Array.from(os)); for (let f = 0; f < frames; f++) os[f] = Math.max(0, os[f] - om);
+    // tempo: comb autocorrelation (beat and its multiples), then fine search of period and phase
+    const ac = (lag) => { const l0 = Math.floor(lag), fr = lag - l0; let s0 = 0, s1 = 0; for (let f = 0; f + l0 + 1 < frames; f++) { s0 += os[f] * os[f + l0]; s1 += os[f] * os[f + l0 + 1]; } return ((1 - fr) * s0 + fr * s1) / (frames - lag); };
+    const cands = [];
+    for (let bpm = 60; bpm <= 190; bpm += 0.5) {
+      const lag = 60 * FPS / bpm; let v = 0;
+      for (let m = 1; m <= 4; m++) if (m * lag < frames * 0.6) v += ac(m * lag) / Math.sqrt(m);
+      v += 0.5 * ac(lag / 2);
+      cands.push({ bpm, v: v * Math.exp(-0.5 * (Math.log2(bpm / 115) / 1.0) ** 2) });
+    }
+    cands.sort((x, y) => y.v - x.v);
+    const vals = cands.map((c) => c.v), meanV = mean(vals) || 1e-9;
+    const lin = (t) => { const i = Math.floor(t), fr = t - i; return i >= 0 && i + 1 < frames ? os[i] * (1 - fr) + os[i + 1] * fr : 0; };
+    const gridScore = (bpm) => { const P = 60 * FPS / bpm; let bestS = -1, bestO = 0; for (let o = 0; o < P; o += 0.25) { let s = 0, n = 0; for (let t = o; t < frames - 1; t += P / 2) { s += lin(t) * (n % 2 ? 0.6 : 1); n++; } s /= n || 1; if (s > bestS) { bestS = s; bestO = o; } } return { s: bestS, o: bestO }; };
+    let bpm = cands[0].bpm, gs = gridScore(bpm);
+    for (let d = -2; d <= 2; d += 0.1) { const b2 = cands[0].bpm + d, g2 = gridScore(b2); if (g2.s > gs.s) { gs = g2; bpm = b2; } }
+    const rival = cands.find((c) => Math.abs(c.bpm - cands[0].bpm) > 4 && Math.abs(c.bpm / cands[0].bpm - 2) > 0.05 && Math.abs(c.bpm / cands[0].bpm - 0.5) > 0.03);
+    const tempoConf = clamp(((cands[0].v - (rival ? rival.v : 0)) / (cands[0].v + 1e-12)) * 2.2) * clamp((cands[0].v / meanV - 1) / 1.5) * ramp(secs, 4, 12);
+    const beat = 60 * FPS / bpm, at = (arr, t) => { const i = Math.round(t); return i >= 0 && i < frames ? arr[i] : 0; };
+    const ph = gs.o;
+    const kick = bands.kE; let db0 = 0, dv = -1;
+    for (let j = 0; j < 4; j++) { let s = 0; for (let t = ph + j * beat; t < frames; t += 4 * beat) s += Math.max(at(kick, t), at(kick, t + 1)); if (s > dv) { dv = s; db0 = j; } }
+    let start = ph + db0 * beat; while (start - 4 * beat >= -beat / 8) start -= 4 * beat;
+    // groove grid: average novelty per 16th step across bars, per instrument band
+    const nov = (env) => { const out = new Float32Array(frames); for (let f = 1; f < frames; f++) out[f] = Math.max(0, Math.sqrt(env[f]) - Math.sqrt(env[f - 1])); return out; };
+    const kAll = bandE(Hm, 150, 4000);
+    const rows = [['Kick', nov(bands.kE)], ['Snare / clap', nov(bands.sE)], ['Hi-hats', nov(bands.hE)], ['Bass', nov(bands.bE)], ['Keys / chords', nov(kAll)]];
+    const step = beat / 4, bars = Math.max(1, Math.floor((frames - start) / (16 * step)));
+    const grid = rows.map(([name, env], ri) => {
+      const cells = new Array(16).fill(0); let n = 0;
+      for (let bar = 0; bar < bars; bar++) { n++; for (let i = 0; i < 16; i++) { const t = start + (bar * 16 + i) * step; let m = 0; for (let d = -1; d <= 1; d++) m = Math.max(m, at(env, t + d)); cells[i] += m; } }
+      const mx = Math.max(...cells) || 1, tot = mean(Array.from(env)) * 16 * 3 * n;
+      return { name, cells: cells.map((c) => c / mx), active: present[ri] && mx > 1e-6 };
+    });
+    // swing: where do off-beat 16ths land? Look at hats (or the busiest row) between grid points.
+    let swing = 0;
+    { // swing from alternating long/short gaps between the busiest hits (phase-free)
+      const hs = grid[2].active && bands.hH.length > 8 ? bands.hH : bands.sH.concat(bands.kH).sort((a, b) => a - b);
+      const gaps = []; for (let i = 1; i < hs.length; i++) gaps.push(hs[i] - hs[i - 1]);
+      const r = []; for (let i = 0; i + 1 < gaps.length; i++) { const a = gaps[i], b = gaps[i + 1]; if (a + b > step * 1.4 && a + b < step * 2.6) r.push(Math.abs(a - b) / (a + b)); }
+      swing = r.length >= 6 ? clamp((pct(r, 0.5) - 0.08) / 0.3) : 0; }
+    if (!(grid[0].active || grid[1].active || grid[2].active) || tempoConf < 0.2) swing = Math.min(swing, 0.1);
+    // feel label
+    const g = Object.fromEntries(grid.map((r) => [r.name, r]));
+    const on = (r, i) => r.active && r.cells[i] > 0.5;
+    let feel = grid.slice(0, 3).some((r) => r.active) ? 'Straight groove' : 'No drums: pulse taken from the other instruments';
+    if ([0, 4, 8, 12].every((i) => on(g.Kick, i))) feel = 'Four-on-the-floor (dance / house)';
+    else if (on(g['Snare / clap'], 8) && !on(g['Snare / clap'], 4) && !on(g['Snare / clap'], 12)) feel = 'Half-time feel (snare on 3)';
+    else if (on(g['Snare / clap'], 4) && on(g['Snare / clap'], 12)) feel = 'Backbeat (snare on 2 and 4)';
+    if (g['Hi-hats'].active && g['Hi-hats'].cells.filter((c) => c > 0.5).length >= 12) feel += ', busy 16th hats';
+    if (swing > 0.18) feel += ', swung';
+    // key from a chromagram of the harmonic layer
+    const chroma = new Array(12).fill(0);
+    for (let k = Math.round(55 * N / SR); k < Math.round(2000 * N / SR); k++) {
+      const hz = k * SR / N, pc = ((Math.round(12 * Math.log2(hz / 261.63)) % 12) + 12) % 12; let s = 0;
+      for (let f = 0; f < frames; f++) s += Hm[f * B + k];
+      chroma[pc] += s;
+    }
+    let hTot = 0, aTot = 0; for (let i = 0; i < Hm.length; i += 7) { hTot += Hm[i] ** 2; aTot += mag[i] ** 2; }
+    const harm = hTot / (aTot + 1e-12), kk = keyFromChroma(chroma, harm);
+    const cmax = Math.max(...chroma) || 1;
+    return { swingPct: Math.round(50 + swing * 25), bpm: Math.round(bpm * 2) / 2, tempoConf, altBpm: [Math.round(bpm / 2), Math.round(bpm * 2)], key: kk.key, keyConf: kk.keyConf, altKey: kk.altKey, harm, chroma: chroma.map((c) => c / cmax), notes: NOTES, grid, swing, feel, bars, start: start / FPS };
+  }
+
+  function keyFromChroma(chroma, harm) {
+    const keys = [];
+    for (let r = 0; r < 12; r++) { const rot = (p) => p.map((_, i) => p[(i - r + 12) % 12]); keys.push({ name: `${NOTES[r]} major`, v: corr(chroma, rot(MAJ)) }, { name: `${NOTES[r]} minor`, v: corr(chroma, rot(MIN)) }); }
+    keys.sort((a, b) => b.v - a.v);
+    return { key: keys[0].name, altKey: keys[1].name, keyConf: clamp((keys[0].v - 0.3) / 0.5) * clamp(0.4 + (keys[0].v - keys[1].v) * 8) * ramp(harm, 0.2, 0.5) };
+  }
+
+  const SHORTN = { 'Acoustic grand piano': 'Grand piano', 'Electric piano (Rhodes-style)': 'Electric piano', 'FM / digital electric piano': 'FM e-piano', 'Bells / mallets': 'Bells', 'Drawbar organ': 'Organ', 'Warm pad': 'Warm pad', 'Bright / synth pad': 'Synth pad', 'Strings ensemble': 'Strings' };
+  function summary(r) {
+    const keys = r.layers.filter((l) => l.kind === 'keys');
+    const patch = keys.length && SHORTN[r.guess.primary.name] ? SHORTN[r.guess.primary.name] + (r.guess.layer ? ` + ${SHORTN[r.guess.layer.name]}` : '') : '';
+    return { bpm: r.music.bpm, patch, parts: r.layers.filter((l) => l.conf >= 0.4).map((l) => ({ kind: l.kind, name: l.kind === 'keys' ? (SHORTN[l.name] || 'Keys') : l.name.replace(/ \(.*\)$/, '').replace('Lead vocal', 'Vocal') })) };
+  }
+
+  // Long selections: analyse in ~30 s parts, then combine. Keeps memory flat and gives a section timeline.
+  function analyzeLong(left, right, onProgress = () => {}) {
+    right = right || left;
+    const len = left.length;
+    if (len <= 40 * SR) {
+      const r = analyze(left, right, onProgress), t1 = len / SR;
+      r.sections = [{ t0: 0, t1, ...summary(r) }]; r.music.segments = [{ t0: 0, t1, bpm: r.music.bpm, start: r.music.start }];
+      delete r.env; delete r.onsets; return r;
+    }
+    const n = Math.round(len / (30 * SR)), seg = Math.ceil(len / n), parts = [];
+    for (let i = 0; i < n; i++) {
+      const a = i * seg, b = Math.min(len, a + seg);
+      const r = analyze(left.subarray(a, b), right.subarray(a, b), (p) => onProgress((i + p) / n, i + 1, n));
+      parts.push({ t0: a / SR, t1: b / SR, r });
+    }
+    return merge(parts);
+  }
+  function merge(parts) {
+    const n = parts.length, keyed = (p) => p.r.layers.some((l) => l.kind === 'keys');
+    // tempo: fold half/double readings onto the most confident one, then weighted median
+    const ref = parts.reduce((a, b) => (b.r.music.tempoConf > a.r.music.tempoConf ? b : a)).r.music.bpm;
+    const bp = parts.map((p) => { let v = p.r.music.bpm; while (v / ref > 1.5) v /= 2; while (ref / v > 1.5) v *= 2; return { v, w: p.r.music.tempoConf + 0.05 }; }).sort((a, b) => a.v - b.v);
+    const half = bp.reduce((s, x) => s + x.w, 0) / 2; let acc = 0, bpm = bp[0].v; for (const x of bp) { acc += x.w; if (acc >= half) { bpm = x.v; break; } }
+    const agree = bp.filter((x) => Math.abs(x.v - bpm) <= 2).length / n;
+    const tempoConf = clamp(mean(parts.map((p) => p.r.music.tempoConf)) * (0.4 + 0.6 * agree) * 1.1);
+    // key: pool chroma from every part
+    const chroma = new Array(12).fill(0); let hw = 0;
+    for (const p of parts) { const w = p.r.music.harm; hw += w; p.r.music.chroma.forEach((c, i) => { chroma[i] += c * w; }); }
+    const kk = keyFromChroma(chroma, hw / n);
+    // clearest keys reading and clearest groove
+    const kp = parts.filter(keyed).sort((a, b) => b.r.guess.confidence - a.r.guess.confidence)[0] || parts.reduce((a, b) => (b.r.guess.confidence > a.r.guess.confidence ? b : a));
+    const drums = (p) => p.r.layers.filter((l) => l.kind === 'drums').length;
+    const gp = parts.reduce((a, b) => ((drums(b) + 0.5) * (b.r.music.tempoConf + 0.1) > (drums(a) + 0.5) * (a.r.music.tempoConf + 0.1) ? b : a));
+    const gm = gp.r.music;
+    const music = { ...gm, bpm: Math.round(bpm * 2) / 2, tempoConf, altBpm: [Math.round(bpm / 2), Math.round(bpm * 2)], key: kk.key, keyConf: kk.keyConf, altKey: kk.altKey, chroma,
+      segments: parts.map((p) => ({ t0: p.t0, t1: p.t1, bpm: p.r.music.bpm, start: p.r.music.start })), grooveFrom: [gp.t0, gp.t1] };
+    // layers: strongest reading of each, with how much of the song it covers
+    const by = new Map();
+    for (const p of parts) for (const l of p.r.layers) { const k = l.name, e = by.get(k); if (!e) by.set(k, { ...l, count: 1 }); else { e.count++; if (l.conf > e.conf) { e.conf = l.conf; e.detail = l.detail; } } }
+    const order = ['voice', 'keys', 'bass', 'drums'];
+    let layers = [...by.values()].map((l) => ({ ...l, conf: l.conf * (0.75 + 0.25 * l.count / n), detail: l.count < n ? `${l.detail}${l.detail ? '. ' : ''}Heard in ${l.count} of ${n} parts` : l.detail }));
+    let keysL = layers.filter((l) => l.kind === 'keys').sort((a, b) => b.conf - a.conf);
+    if (keysL.some((l) => !l.name.startsWith('Keyboard or pad'))) keysL = keysL.filter((l) => !l.name.startsWith('Keyboard or pad'));
+    keysL = keysL.slice(0, 4);
+    layers = layers.filter((l) => l.kind !== 'keys').concat(keysL).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || b.conf - a.conf);
+    return { features: kp.r.features, guess: kp.r.guess, keysFrom: [kp.t0, kp.t1], layers, music, sections: parts.map((p) => ({ t0: p.t0, t1: p.t1, ...summary(p.r) })) };
+  }
+
+  const api = { analyze, analyzeLong, classify, SR };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ToneAnalyzer = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const MAXSEL = 300, SR = ToneAnalyzer.SR;
+const KC = { voice: '--voice', keys: '--keys', bass: '--bass', drums: '--drums' };
+const KN = { voice: 'Vocal', keys: 'Keys', bass: 'Bass', drums: 'Drums' };
+const ROWC = ['--drums', '--drums', '--drums', '--bass', '--keys'];
+let buf = null, sel = [0, 0], peaks = null, ctx = null, src = null, worker = null, res = null, resSel = null, playT0 = 0, raf = 0, fileName = '';
+const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
+const css = (v) => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+const pctS = (v) => `${Math.round(v * 100)}%`;
+function setStatus(t, p) { $('status').textContent = t; if (p !== undefined) $('pbar').style.width = `${Math.round(p * 100)}%`; }
+
+function seqHTML(grid) {
+  const head = '<span></span>' + Array.from({ length: 16 }, (_, i) => `<span class="h">${i % 4 === 0 ? i / 4 + 1 : ''}</span>`).join('');
+  const names = ['Kick', 'Snare / clap', 'Hi-hats', 'Bass', 'Keys / chords'];
+  return head + names.map((n, r) => {
+    const g = grid && grid[r], on = g && g.active, col = `var(${ROWC[r]})`;
+    return `<span class="n${on || !grid ? '' : ' off'}">${esc(n)}</span>` + Array.from({ length: 16 }, (_, i) => {
+      const v = on ? g.cells[i] : 0, a = v > 0.3 ? 0.3 + 0.7 * v : 0;
+      return `<span class="c${i % 4 === 0 ? ' q' : ''}" style="${a ? `background:${col};opacity:${a.toFixed(2)};border-color:${col}` : ''}"></span>`;
+    }).join('');
+  }).join('');
+}
+$('seq').innerHTML = seqHTML(null);
+try { if (window.self !== window.top) $('dl').hidden = true; } catch (e) { $('dl').hidden = true; }
+
+const fig = $('fig'), cv = $('wave');
+function draw() {
+  const W = fig.clientWidth, H = fig.clientHeight, dpr = devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const RU = 26, BT = 40, mid = RU + (H - RU - BT) / 2, amp = (H - RU - BT) / 2 - 8;
+  g.fillStyle = css('--lane'); g.fillRect(0, 0, W, H);
+  g.fillStyle = css('--bar'); g.fillRect(0, 0, W, RU); g.fillRect(0, H - BT, W, BT);
+  g.fillStyle = css('--line'); g.fillRect(0, RU - 1, W, 1); g.fillRect(0, H - BT, W, 1);
+  if (!buf) { g.fillStyle = css('--mute'); g.font = '15px Manrope, sans-serif'; g.fillText('Open or drop a song to see its waveform', 16, mid + 5); return; }
+  const d = buf.duration, X = (t) => t / d * W;
+  const stepT = [1, 2, 5, 10, 15, 30, 60].find((s) => W / (d / s) > 60) || 120;
+  g.font = '11px "JetBrains Mono", monospace'; g.fillStyle = css('--mute');
+  for (let t = 0; t < d; t += stepT) { const x = X(t); g.fillRect(x, RU - 7, 1, 6); g.fillText(fmt(t), x + 3, 15); }
+  const x0 = X(sel[0]), x1 = X(sel[1]);
+  g.fillStyle = 'rgba(255,93,93,.14)'; g.fillRect(x0, RU, x1 - x0, H - RU - BT);
+  const wave = css('--wave'), n = Math.floor(W);
+  for (let i = 0; i < n; i++) {
+    const p = peaks[Math.floor(i / n * peaks.length)] || 0, h = Math.max(1, p * amp);
+    g.fillStyle = i >= x0 && i <= x1 ? '#ff7a7a' : wave; g.fillRect(i, mid - h, 1, h * 2);
+  }
+  g.fillStyle = css('--line'); g.fillRect(0, mid, W, 1);
+  if (res && resSel && res.music && res.music.segments) {
+    let bars = 0; const barPx = (240 / res.music.bpm) / d * W, bstep = [1, 2, 4, 8, 16, 32].find((s) => s * barPx > 26) || 64;
+    for (const sg of res.music.segments) {
+      const beat = 60 / sg.bpm, a = resSel[0] + sg.t0, z = resSel[0] + sg.t1; let b = 0;
+      if (res.sections.length > 1) { g.fillStyle = css('--mute'); g.fillRect(X(a), H - BT, 1, BT); }
+      for (let t = a + sg.start; t < z - beat / 4; t += beat, b++) {
+        const x = X(t), bar = b % 4 === 0;
+        if ((beat / d) * W > 4) { g.fillStyle = 'rgba(255,181,71,.4)'; g.fillRect(x, H - BT + 16, 1, BT - 32); }
+        if (bar) { bars++; if ((bars - 1) % bstep === 0) { g.fillStyle = 'rgba(255,181,71,.95)'; g.fillRect(x, H - BT + 4, 2, BT - 8); g.fillStyle = css('--mute'); g.fillText(String(bars), x + 4, H - BT + 15); g.fillStyle = 'rgba(255,181,71,.22)'; g.fillRect(x, RU, 1, H - RU - BT); } }
+      }
+    }
+  }
+  g.fillStyle = '#ff5d5d'; g.fillRect(x0 - 1, RU, 2, H - RU - BT); g.fillRect(x1 - 1, RU, 2, H - RU - BT);
+  for (const x of [x0, x1]) { g.beginPath(); g.moveTo(x - 6, RU); g.lineTo(x + 6, RU); g.lineTo(x, RU + 8); g.fill(); }
+  if (src) { const t = sel[0] + (ctx.currentTime - playT0); g.fillStyle = css('--ink'); g.fillRect(X(t), RU, 2, H - RU); }
+}
+const ro = new ResizeObserver(draw); ro.observe(fig);
+function updSel() { $('rSel').textContent = buf ? `${fmt(sel[0])}–${fmt(sel[1])}` : '0:00–0:00'; $('rSel2').textContent = buf ? `${Math.round(sel[1] - sel[0])} s selected` : 'drag on the waveform'; draw(); }
+
+let dragging = null;
+const tAt = (e) => { const r = fig.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * buf.duration; };
+fig.addEventListener('pointerdown', (e) => { if (!buf) return; fig.setPointerCapture(e.pointerId); const t = tAt(e); dragging = t; sel = [t, Math.min(buf.duration, t + 0.1)]; updSel(); });
+fig.addEventListener('pointermove', (e) => { if (dragging === null) return; const t = tAt(e); let a = Math.min(dragging, t), b = Math.max(dragging, t); if (b - a > MAXSEL) { if (t > dragging) b = a + MAXSEL; else a = b - MAXSEL; } sel = [a, b]; updSel(); });
+fig.addEventListener('pointerup', () => { if (dragging === null) return; dragging = null; if (sel[1] - sel[0] < 3) { const c = sel[0]; sel = [Math.max(0, c - 10), Math.min(buf.duration, c + 10)]; } updSel(); });
+
+const drop = $('drop');
+['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.style.outline = '2px dashed #ff5d5d'; }));
+['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.style.outline = ''; }));
+drop.addEventListener('drop', (e) => { const f = e.dataTransfer.files[0]; if (f) load(f); });
+$('file').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) load(f); });
+
+async function load(file) {
+  stop(); fileName = file.name; $('fname').textContent = file.name; setStatus('Decoding audio…', 0.05);
+  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); buf = await ctx.decodeAudioData(await file.arrayBuffer()); }
+  catch (err) { buf = null; setStatus('This file could not be decoded. Try an MP3 or WAV.', 0); updSel(); return; }
+  const ch = buf.getChannelData(0), ch2 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : ch, bins = 3000, step = Math.max(1, Math.floor(ch.length / bins));
+  peaks = new Float32Array(bins); let mx = 0;
+  for (let i = 0; i < bins; i++) { let m = 0; for (let j = i * step; j < (i + 1) * step && j < ch.length; j += 8) m = Math.max(m, Math.abs(ch[j]), Math.abs(ch2[j])); peaks[i] = m; mx = Math.max(mx, m); }
+  peaks = peaks.map((v) => v / (mx || 1));
+  const d = buf.duration; sel = [0, Math.min(d, MAXSEL)];
+  res = null; $('play').disabled = false; $('go').disabled = false; updSel();
+  $('rBpm2').textContent = `${fmt(d)} song loaded`;
+  setStatus(d > MAXSEL ? 'The first 5 minutes are selected. Drag to choose another part, then press Analyse section.' : 'The whole song is selected. Press Analyse section, or drag to pick a part.', 0);
+}
+
+function stop() { try { src && src.stop(); } catch (e) {} src = null; cancelAnimationFrame(raf); $('play').innerHTML = '&#9654; Play'; draw(); }
+function tick() { if (!src) return; draw(); raf = requestAnimationFrame(tick); }
+$('play').addEventListener('click', async () => {
+  if (!buf) return; if (src) { stop(); return; }
+  try { await ctx.resume(); src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.onended = () => stop(); src.start(0, sel[0], sel[1] - sel[0]); playT0 = ctx.currentTime; $('play').innerHTML = '&#9632; Stop'; tick(); }
+  catch (e) { setStatus('Playback was blocked by the browser.'); }
+});
+
+async function renderSel() {
+  const len = sel[1] - sel[0], off = new OfflineAudioContext(2, Math.ceil(len * SR), SR);
+  const s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start(0, sel[0], len);
+  const r = await off.startRendering();
+  return [r.getChannelData(0), r.numberOfChannels > 1 ? r.getChannelData(1) : r.getChannelData(0)];
+}
+function getWorker() {
+  if (worker) return worker;
+  const code = $('an').textContent + '\nonmessage=(e)=>{const r=ToneAnalyzer.analyzeLong(e.data.l,e.data.r,(p,i,n)=>postMessage({p,i,n}));postMessage({r});};';
+  worker = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+  return worker;
+}
+$('go').addEventListener('click', async () => {
+  if (!buf) return; $('go').disabled = true;
+  setStatus('Preparing the section…', 0.06);
+  try {
+    const [l, r] = await renderSel(), mySel = sel.slice();
+    const done = (out) => { $('go').disabled = false; res = out; resSel = mySel; show(out); draw(); setStatus('Done. Select another part of the song to compare, for example the intro and the chorus.', 1); };
+    let w = null; try { w = getWorker(); } catch (e) { w = null; }
+    if (w) {
+      w.onmessage = (e) => { if (e.data.p !== undefined) setStatus(e.data.n ? `Analysing part ${e.data.i} of ${e.data.n}: layers, tempo, key and groove…` : 'Listening for layers, tempo, key and groove…', 0.08 + e.data.p * 0.88); else done(e.data.r); };
+      w.onerror = () => { worker = null; setTimeout(() => done(ToneAnalyzer.analyzeLong(l, r)), 30); };
+      w.postMessage({ l, r });
+    } else setTimeout(() => done(ToneAnalyzer.analyzeLong(l, r)), 30);
+  } catch (e) { $('go').disabled = false; setStatus('Analysis failed on this section. Try a shorter one.', 0); }
+});
+
+const SHORT = { 'Acoustic grand piano': 'Grand piano', 'Electric piano (Rhodes-style)': 'Electric piano', 'FM / digital electric piano': 'FM e-piano', 'Bells / mallets': 'Bells', 'Drawbar organ': 'Organ', 'Warm pad': 'Warm pad', 'Bright / synth pad': 'Synth pad', 'Strings ensemble': 'Strings' };
+const NOTES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+function chordsIn(key) {
+  const [root, q] = key.split(' '), r = NOTES.indexOf(root); if (r < 0) return [];
+  const maj = [[0, ''], [2, 'm'], [4, 'm'], [5, ''], [7, ''], [9, 'm'], [11, 'dim']], min = [[0, 'm'], [2, 'dim'], [3, ''], [5, 'm'], [7, 'm'], [8, ''], [10, '']];
+  return (q === 'major' ? maj : min).map(([s, t]) => NOTES[(r + s) % 12] + t);
+}
+const relKey = (key) => { const [root, q] = key.split(' '), r = NOTES.indexOf(root); return q === 'major' ? `${NOTES[(r + 9) % 12]} minor` : `${NOTES[(r + 3) % 12]} major`; };
+const COUNT = ['', 'e', '&', 'a'];
+const hitsAt = (row) => row.cells.map((c, i) => (c > 0.5 ? `${Math.floor(i / 4) + 1}${COUNT[i % 4]}` : null)).filter(Boolean);
+const patt = (row) => row.cells.map((c, i) => (c > 0.5 ? 'X' : c > 0.3 ? 'x' : '.') + (i % 4 === 3 && i < 15 ? ' |' : '')).join(' ');
+const level = (v) => (v >= 0.7 ? 'clear' : v >= 0.4 ? 'likely' : 'rough guess');
+
+function show(out) {
+  const { features: f, guess: g, layers, music: m } = out;
+  $('rBpm').textContent = `${m.bpm} BPM`; $('rBpm2').textContent = `${level(m.tempoConf)} · half ${m.altBpm[0]}, double ${m.altBpm[1]}`;
+  $('rKey').textContent = m.key; $('rKey2').textContent = `${level(m.keyConf)} · or ${relKey(m.key) === m.altKey ? relKey(m.key) + ' (relative)' : m.altKey}`;
+  $('rGroove').textContent = m.swing > 0.25 ? `Swing ${m.swingPct}%` : 'Straight';
+  $('rGroove2').textContent = m.feel;
+  const keysL = layers.filter((l) => l.kind === 'keys'), quiet = !keysL.length;
+  $('rPatch').textContent = quiet ? 'Unclear' : SHORT[g.primary.name] + (g.layer ? ` + ${SHORT[g.layer.name]}` : '');
+  $('rPatch2').textContent = quiet ? 'select a part with clearer keys' : (g.layer ? 'layered (dual)' : 'single sound') + (g.fromSides ? ' · read beside the vocal' : '');
+
+  $('layers').classList.remove('empty');
+  $('layers').innerHTML = layers.length ? layers.map((l) => `<div class="lay"><span class="sw" style="background:var(${KC[l.kind]})"></span><span><span class="k">${KN[l.kind]}</span><b>${esc(l.name)}</b></span><span class="d">${esc(l.detail)}</span><div class="bar"><i style="width:${pctS(l.conf)};background:var(${KC[l.kind]})"></i></div><span class="num mono">${pctS(l.conf)}</span></div>`).join('')
+    : '<p>No clear layers found here. Try a longer or louder section.</p>';
+
+  const multi = out.sections && out.sections.length > 1, span = (a) => `${fmt(resSel[0] + a[0])}–${fmt(resSel[0] + a[1])}`;
+  $('secCard').hidden = !multi;
+  if (multi) $('secs').innerHTML = out.sections.map((s) => `<div class="sec"><span class="tm">${fmt(resSel[0] + s.t0)}–${fmt(resSel[0] + s.t1)}</span><span class="pt">${esc(s.patch || 'No clear keys')}</span><span class="chips">${s.parts.map((p) => `<span class="chip" style="color:var(${KC[p.kind]})">${esc(p.name)}</span>`).join('') || '<span class="empty">quiet</span>'}</span><span class="bp mono">${s.bpm} BPM</span></div>`).join('');
+  if (multi && !quiet && out.keysFrom) $('rPatch2').textContent += ` · clearest at ${span(out.keysFrom)}`;
+  $('seq').innerHTML = seqHTML(m.grid);
+  $('grooveSub').textContent = `${m.feel}. One bar of 16 steps at ${m.bpm} BPM, averaged over ${m.bars} bar${m.bars === 1 ? '' : 's'}${multi && m.grooveFrom ? ` from ${span(m.grooveFrom)}` : ''}${m.swing > 0.25 ? `, swing about ${m.swingPct}%` : ''}.`;
+
+  $('pMode').textContent = quiet ? 'No clear keyboard' : g.layer ? 'Layer / dual' : 'Single sound';
+  $('pName').innerHTML = quiet ? 'Unclear' : esc(g.primary.name) + (g.layer ? ` <span class="plus">+</span> ${esc(g.layer.name)}` : '');
+  $('pConf').textContent = quiet ? 'Select a section where the keys are louder, ideally without vocals.' : `Confidence: ${level(g.confidence)} (${pctS(g.confidence)})`;
+  $('rank').innerHTML = g.ranked.slice(0, 5).map((r, i) => `<div class="r${i === 0 ? ' top' : ''}"><span>${esc(r.name)}</span><div class="bar"><i style="width:${pctS(r.score)}"></i></div><span class="num mono">${pctS(r.score)}</span></div>`).join('')
+    + `<div class="r top"><span><b>Layered sound</b></span><div class="bar"><i style="width:${pctS(g.layerGap)}"></i></div><span class="num mono">${pctS(g.layerGap)}</span></div>`;
+  const attack = f.attackDb >= 8 ? 'Sharp hammer or tine strike' : f.attackDb >= 4 ? 'Moderate strike' : 'Soft swell';
+  const decay = f.decayDbS <= -12 ? 'Fades quickly after each note' : f.decayDbS <= -4 ? 'Fades gently' : 'Holds steady';
+  const move = f.panDb > 3 ? `Auto-pan or tremolo near ${f.panRate.toFixed(1)} Hz` : f.tremDb > 1.8 ? `Volume wobble near ${f.tremRate.toFixed(1)} Hz` : 'No tremolo or rotary';
+  const held = g.layerGap >= 0.33 ? 'Energy holds between strikes: a sustained sound sits underneath' : 'Little energy holds between strikes';
+  $('why').innerHTML = [['Attack', attack], ['Decay', decay], ['Underneath', held], ['Stereo', f.widthLate - f.widthTrans > 0.05 ? 'Held part wider than the strike' : f.widthLate > 0.4 ? 'Wide' : 'Fairly narrow'], ['Movement', move], ['Tone', f.lateCentroid < 750 ? 'Warm and dark' : f.lateCentroid < 1200 ? 'Balanced' : 'Bright']].map(([k, v]) => `<li><b>${k}</b><span>${esc(v)}</span></li>`).join('');
+
+  $('recipe').classList.remove('empty');
+  $('recipe').innerHTML = quiet ? '<p>Select a clearer keys section first.</p>' : '<ol>' + recipe(g, f).map((s) => `<li>${esc(s)}</li>`).join('') + '</ol>';
+
+  $('sheet').classList.remove('empty'); $('sheet').textContent = sheet(out); $('copy').disabled = false; $('dl').disabled = false; $('copied').textContent = '';
+}
+function recipe(g, f) {
+  const base = { 'Acoustic grand piano': 'Main sound: a concert or stage grand piano.', 'Electric piano (Rhodes-style)': 'Main sound: a tine electric piano (Rhodes type).', 'FM / digital electric piano': 'Main sound: an FM or digital electric piano.', 'Bells / mallets': 'Main sound: bells, celesta or vibes.', 'Drawbar organ': 'Main sound: a drawbar or tonewheel organ.', 'Warm pad': 'Main sound: a soft, warm pad.', 'Bright / synth pad': 'Main sound: a bright synth pad.', 'Strings ensemble': 'Main sound: a string ensemble.' }[g.primary.name];
+  const s = [base];
+  if (g.layer) s.push(`Turn on Layer / Dual and add a ${g.layer.name.toLowerCase()}, about 6 to 10 dB under the main sound, with a slow attack (300 to 800 ms).`);
+  if (f.panDb > 3 || f.tremDb > 1.8) s.push(g.primary.name.includes('organ') ? 'Rotary speaker effect on.' : `Tremolo or auto-pan around ${(f.panDb > 3 ? f.panRate : f.tremRate).toFixed(1)} Hz.`);
+  if (f.lateCentroid < 750) s.push('Roll the brightness down a little.'); else if (f.lateCentroid > 1300) s.push('Push brightness up a little.');
+  s.push(f.widthLate > 0.4 ? 'Chorus or stereo widener, medium-large reverb.' : 'Modest reverb; keep it fairly narrow.');
+  return s;
+}
+function sheet({ guess: g, layers, music: m, sections, keysFrom }) {
+  const L = [];
+  L.push('BRYTLAB BAND SHEET', `Song: ${fileName || 'untitled'} (section ${fmt(resSel[0])}–${fmt(resSel[1])})`, '');
+  L.push(`Tempo:   ${m.bpm} BPM (${level(m.tempoConf)}; half ${m.altBpm[0]}, double ${m.altBpm[1]})`);
+  L.push(`Key:     ${m.key} (${level(m.keyConf)}; relative ${relKey(m.key)})`);
+  L.push(`Chords:  ${chordsIn(m.key).join('  ')}`);
+  L.push(`Feel:    ${m.feel}${m.swing > 0.25 ? `, swing about ${m.swingPct}%` : ''}`, '');
+  L.push('PARTS');
+  const keys = layers.filter((l) => l.kind === 'keys');
+  if (keys.length) {
+    const many = sections && sections.length > 1;
+    L.push(`Keys 1:  ${g.primary.name}${g.layer ? `, layered (dual) with ${g.layer.name.toLowerCase()}` : ''}${many && keysFrom ? ` (clearest at ${fmt(resSel[0] + keysFrom[0])}-${fmt(resSel[0] + keysFrom[1])})` : ''}`);
+    keys.filter((l) => l.name !== g.primary.name && (!g.layer || l.name !== g.layer.name) && !l.name.startsWith('Keyboard or pad')).forEach((l, i) => L.push(`Keys ${i + 2}:  ${l.name}. ${l.detail}`));
+  }
+  const bass = layers.find((l) => l.kind === 'bass'); if (bass) L.push(`Bass:    ${bass.detail}`);
+  const vox = layers.find((l) => l.kind === 'voice'); if (vox) L.push(`Vocal:   ${vox.name}`);
+  const gr = Object.fromEntries(m.grid.map((r) => [r.name, r])), dr = [];
+  if (gr.Kick.active) dr.push(`kick on ${hitsAt(gr.Kick).join(' ') || 'varied'}`);
+  if (gr['Snare / clap'].active) dr.push(`snare/clap on ${hitsAt(gr['Snare / clap']).join(' ') || 'varied'}`);
+  if (gr['Hi-hats'].active) { const h = hitsAt(gr['Hi-hats']), soft = gr['Hi-hats'].cells.filter((c) => c > 0.3).length; dr.push(soft >= 12 ? 'hats on 16ths' : soft >= 7 && h.length < 6 ? 'hats on 8ths' : h.length >= 12 ? 'hats on 16ths' : h.length >= 6 ? 'hats on 8ths' : `hats on ${h.join(' ')}`); }
+  if (dr.length) L.push(`Drums:   ${dr.join('; ')}`);
+  if (!keys.length && !bass && !vox && !dr.length) L.push('No clear parts detected in this section.');
+  if (sections && sections.length > 1) { L.push('', 'SONG MAP'); sections.forEach((s) => L.push(`${(fmt(resSel[0] + s.t0) + '-' + fmt(resSel[0] + s.t1)).padEnd(12)} ${(s.patch || 'no clear keys').padEnd(24)} ${s.parts.filter((p) => p.kind !== 'keys').map((p) => p.name).join(', ')}`)); }
+  L.push('', 'BEAT (one bar, 16 steps: X = hit, x = sometimes)', '         1 e & a | 2 e & a | 3 e & a | 4 e & a');
+  m.grid.forEach((r) => { if (r.active) L.push(`${r.name.split(' ')[0].padEnd(8)} ${patt(r)}`); });
+  L.push('', 'Made with BrytLab. Informed guesses: confirm by ear before rehearsal.');
+  return L.join('\n');
+}
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('sheet').textContent); $('copied').textContent = 'Copied. Paste it into your band chat.'; }
+  catch (e) { const r = document.createRange(); r.selectNodeContents($('sheet')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('copied').textContent = 'Copy was blocked: the sheet is selected, press Ctrl+C or Cmd+C.'; }
+});
+$('dl').addEventListener('click', () => {
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([$('sheet').textContent], { type: 'text/plain' })); a.download = `BrytLab sheet - ${(fileName || 'song').replace(/\.[^.]+$/, '')}.txt`; document.body.appendChild(a); a.click(); a.remove(); $('copied').textContent = 'Saved to your downloads.'; }
+  catch (e) { $('copied').textContent = 'Saving is blocked here. Use Copy instead.'; }
+});
+}
+</script>
+</body>
+</html>
