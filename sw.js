@@ -1,6 +1,6 @@
-/* BrytLab offline cache: the app opens from this cache when there is no connection,
-   and refreshes it in the background when there is. Bump VERSION on each release. */
-const VERSION = 'brytlab-v7';
+/* BrytLab offline cache: the app opens from this cache when there is no connection (or a very slow one),
+   and refreshes it whenever the network answers. Bump VERSION on each release. */
+const VERSION = 'brytlab-v8';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const PAGE = './index.html';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@500&family=Unbounded:wght@600;800&display=swap';
@@ -29,10 +29,16 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const u = new URL(req.url);
   if (req.mode === 'navigate') {
-    // Cached page first (instant, works offline); refresh it from the network in the background for next time.
+    // Fresh page from the network when it answers within 2.5 s (so updates show at once); otherwise, or offline, the saved copy.
     const net = fetch(req).then(async (res) => { if (isHtml(res)) await (await caches.open(VERSION)).put(PAGE, res.clone()); return res; });
     e.waitUntil(net.catch(() => {}));
-    e.respondWith(caches.match(PAGE).then((hit) => hit || net));
+    e.respondWith(new Promise((resolve) => {
+      let done = false;
+      const finish = (r) => { if (!done && r) { done = true; resolve(r); } };
+      const timer = setTimeout(() => caches.match(PAGE).then(finish), 2500);
+      net.then((res) => { clearTimeout(timer); finish(res); })
+        .catch(() => { clearTimeout(timer); caches.match(PAGE).then((hit) => finish(hit || Response.error())); });
+    }));
     return;
   }
   if (u.origin === self.location.origin || fonts(u)) {
