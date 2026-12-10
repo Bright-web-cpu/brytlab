@@ -1239,13 +1239,21 @@ const BRANDS = ['Nord', 'Yamaha', 'Korg'];
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
 const myBrand = () => $('myBrand').value;
 const findIt = (t) => (t ? (myBrand() ? [[myBrand(), t.brands[myBrand()]]] : BRANDS.map((b) => [b, t.brands[b]])) : []);
-const NOTES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+const NOTES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']; // the analyser's own names
+// Key names the way musicians say them: flat keys (F, B♭, E♭, A♭, D♭ major and their relative minors) are spelled with flats,
+// every other key with sharps, so the notes and chords of a key never mix sharps and flats.
+const SHARPS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'], FLATS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+const FLAT_MAJOR = new Set([5, 10, 3, 8, 1]);
+const keyOf = (key) => { const [root, q] = String(key || '').split(' '); return { r: NOTES.indexOf(root), minor: q === 'minor' }; };
+const spell = (r, minor) => (FLAT_MAJOR.has(minor ? (r + 3) % 12 : r) ? FLATS : SHARPS);
+const keyName = (key) => { const { r, minor } = keyOf(key); return r < 0 ? String(key || '') : `${spell(r, minor)[r]} ${minor ? 'minor' : 'major'}`; };
 function chordsIn(key) {
-  const [root, q] = key.split(' '), r = NOTES.indexOf(root); if (r < 0) return [];
-  const maj = [[0, ''], [2, 'm'], [4, 'm'], [5, ''], [7, ''], [9, 'm'], [11, 'dim']], min = [[0, 'm'], [2, 'dim'], [3, ''], [5, 'm'], [7, 'm'], [8, ''], [10, '']];
-  return (q === 'major' ? maj : min).map(([s, t]) => NOTES[(r + s) % 12] + t);
+  const { r, minor } = keyOf(key); if (r < 0) return [];
+  const maj = [[0, ''], [2, 'm'], [4, 'm'], [5, ''], [7, ''], [9, 'm'], [11, 'dim']], min = [[0, 'm'], [2, 'dim'], [3, ''], [5, 'm'], [7, 'm'], [8, ''], [10, '']], n = spell(r, minor);
+  return (minor ? min : maj).map(([st, t]) => n[(r + st) % 12] + t);
 }
-const relKey = (key) => { const [root, q] = key.split(' '), r = NOTES.indexOf(root); return q === 'major' ? `${NOTES[(r + 9) % 12]} minor` : `${NOTES[(r + 3) % 12]} major`; };
+const relOf = (key) => { const { r, minor } = keyOf(key); return r < 0 ? '' : minor ? `${NOTES[(r + 3) % 12]} major` : `${NOTES[(r + 9) % 12]} minor`; };
+const relKey = (key) => keyName(relOf(key));
 const COUNT = ['', 'e', '&', 'a'];
 const hitsAt = (row) => row.cells.map((c, i) => (c > 0.5 ? `${Math.floor(i / 4) + 1}${COUNT[i % 4]}` : null)).filter(Boolean);
 const patt = (row) => row.cells.map((c, i) => (c > 0.5 ? 'X' : c > 0.3 ? 'x' : '.') + (i % 4 === 3 && i < 15 ? ' |' : '')).join(' ');
@@ -1254,7 +1262,7 @@ const level = (v) => (v >= 0.7 ? 'clear' : v >= 0.4 ? 'likely' : 'rough guess');
 function show(out) {
   const { features: f, guess: g, layers, music: m } = out;
   $('rBpm').textContent = `${m.bpm} BPM`; $('rBpm2').textContent = `${level(m.tempoConf)} · half ${m.altBpm[0]}, double ${m.altBpm[1]}`;
-  $('rKey').textContent = m.key; $('rKey2').textContent = `${level(m.keyConf)} · or ${relKey(m.key) === m.altKey ? relKey(m.key) + ' (relative)' : m.altKey}`;
+  $('rKey').textContent = keyName(m.key); $('rKey2').textContent = `${level(m.keyConf)} · or ${relOf(m.key) === m.altKey ? relKey(m.key) + ' (relative)' : keyName(m.altKey)}`;
   $('rGroove').textContent = m.swing > 0.25 ? `Swing ${m.swingPct}%` : 'Straight';
   $('rGroove2').textContent = m.feel;
   const keysL = layers.filter((l) => l.kind === 'keys'), quiet = !keysL.length;
@@ -1310,7 +1318,7 @@ function sheet({ guess: g, layers, music: m, sections, keysFrom, mine }) {
   const L = [];
   L.push('BRYTLAB BAND SHEET', `Song: ${fileName || 'untitled'} (section ${fmt(resSel[0])}–${fmt(resSel[1])})`, '');
   L.push(`Tempo:   ${m.bpm} BPM (${level(m.tempoConf)}; half ${m.altBpm[0]}, double ${m.altBpm[1]})`);
-  L.push(`Key:     ${m.key} (${level(m.keyConf)}; relative ${relKey(m.key)})`);
+  L.push(`Key:     ${keyName(m.key)} (${level(m.keyConf)}; relative ${relKey(m.key)})`);
   L.push(`Chords:  ${chordsIn(m.key).join('  ')}`);
   L.push(`Feel:    ${m.feel}${m.swing > 0.25 ? `, swing about ${m.swingPct}%` : ''}`, '');
   L.push('PARTS');
