@@ -15,6 +15,7 @@ Song analysis in the browser for producers and music directors. Open a song (up 
 - Listen: hears a song playing on a speaker (microphone) or, in Chrome and Edge on a computer, in another browser tab, then analyses it (nothing is uploaded)
 - Remove vocals: plays the chosen part without the lead singer (cancels the centre of a stereo mix, keeps bass and kick) and saves it as a WAV file
 - the song's name and artist, read from the title saved in the file (MP3, M4A, FLAC, OGG, WAV)
+- chords with lyrics: the chord numbers (or letters) written above the words, from timed lyrics found on [LRCLIB](https://lrclib.net) when the file has a title, or from lyrics you paste and time by tapping as each line starts; the line being sung lights up as the song plays
 
 ## Screenshots
 

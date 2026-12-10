@@ -76,6 +76,11 @@ h2{font-size:18px;margin:0 0 4px;line-height:1.25}.sub{color:var(--mute);font-si
 .sec .pt{font-weight:600}.sec .bp{text-align:right;color:var(--mute);white-space:nowrap}
 .cprog{display:flex;flex-wrap:wrap;gap:8px}.cprog .cb{min-width:70px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--pan2)}
 .cprog .cb b{display:block;font:700 24px/1.2 var(--mono,ui-monospace),monospace;color:var(--ink)}.cprog .cb small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+#lyText{width:100%;font:500 15px/1.5 Manrope,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);color:var(--ink);resize:vertical;margin:10px 0}
+.lynow{background:var(--pan2);border:1px solid var(--acc);border-radius:12px;padding:14px 16px;margin:12px 0}.lynow small{color:var(--mute);font-size:13px;display:block}.lynow b{display:block;font-size:clamp(18px,2.4vw,24px);margin:6px 0 4px}.lynow span{color:var(--mute);font-size:14px}
+.lysheet{position:relative;margin-top:12px;max-height:460px;overflow:auto;white-space:pre;font-size:14px;line-height:1.35;background:var(--lane);border:1px solid var(--line);border-radius:10px;padding:8px}
+.lysheet .ln{padding:3px 8px;border-radius:6px}.lysheet .ch{color:var(--acc2);font-weight:600}.lysheet .mu .ch{color:var(--mute)}.lysheet .lb{font:700 13px Manrope,sans-serif;color:var(--mute);margin:10px 8px 2px;text-transform:uppercase;letter-spacing:.04em}.lysheet .on{background:rgba(255,93,93,.18)}
+@media(max-width:600px){.lysheet{font-size:12px}#lyTap{width:100%}}
 .cbars{margin-top:12px;font-size:13px;line-height:1.7;color:var(--mute);white-space:pre-wrap}.cbars b{color:var(--ink);font-weight:600}
 #rChords.long{font-size:clamp(15px,1.6vw,20px)}
 .seq .c.q{border-color:#3a414a}
@@ -249,7 +254,7 @@ footer a{color:var(--ink)}
 
 <div class="quick" id="quick" hidden>
   <div class="qparts"><span class="empty">Heard:</span> <span id="qParts"></span></div>
-  <div class="row2"><button id="qCopy" class="primary">Copy band sheet</button><button id="qShare" hidden>Share</button><button id="qMore">See all details</button><span id="qMsg" class="empty" style="font-size:14px" role="status"></span></div>
+  <div class="row2"><button id="qCopy" class="primary">Copy band sheet</button><button id="qShare" hidden>Share</button><button id="qLy">Chords + lyrics</button><button id="qMore">See all details</button><span id="qMsg" class="empty" style="font-size:14px" role="status"></span></div>
 </div>
 
 <div class="tracks" id="drop">
@@ -259,7 +264,7 @@ footer a{color:var(--ink)}
 <div class="selbar"><button id="go" class="primary" disabled>Analyse this part</button><span class="empty" style="font-size:14px">Drag on the waveform to choose a part, such as the chorus.</span></div>
 <div class="status"><span id="status">Open or drop a song or video file (MP3, M4A, WAV, MP4 and more). Everything stays on your device and works offline.</span><div class="prog"><i id="pbar"></i></div></div>
 
-<details class="more" id="more"><summary>All details: layers, chord progression, keys sound, band sheet, song map and my tones</summary>
+<details class="more" id="more"><summary>All details: layers, chord progression, chords with lyrics, keys sound, band sheet, song map and my tones</summary>
 <div class="grid">
   <section class="card s12">
     <h2>Layers in this section</h2>
@@ -287,6 +292,20 @@ footer a{color:var(--ink)}
     <div class="patch"><div class="p1" id="pMode">Waiting for analysis</div><div class="p2" id="pName">&mdash;</div><div class="p1" id="pConf"></div></div>
     <div class="rows" id="rank"></div>
     <ul class="why" id="why"></ul>
+  </section>
+
+  <section class="card s12" id="lyCard">
+    <h2>Chords with lyrics</h2>
+    <p class="sub">The chords written above the words, for singers and players. When the song file has a title, BrytLab can find timed lyrics online. Or paste the words, press <b>Time the lines</b> and tap as each line starts while the song plays.</p>
+    <div class="row2"><button id="lyFind" class="primary" hidden>Find the lyrics online</button><span id="lyMsg" class="empty" style="font-size:14px" role="status"></span></div>
+    <label class="sr" for="lyText">Lyrics</label>
+    <textarea id="lyText" rows="6" placeholder="Paste the lyrics here, one sung line per line. Lines like [Chorus] or Verse 2: are kept as headings."></textarea>
+    <div class="lynow" id="lyNow" hidden><small id="lyNowHow"></small><b id="lyCur"></b><span id="lyAfter"></span></div>
+    <div class="row2"><button id="lyStart" disabled>Time the lines</button><button id="lyTap" class="primary big" hidden>Next line</button><button id="lyBack" hidden>Back one line</button><button id="lyEnd" hidden>Finish</button>
+      <span class="row2" id="lyShift" hidden><button id="lyEarly">&#9664; 0.5 s earlier</button><button id="lyLate">0.5 s later &#9654;</button></span>
+      <label for="lyAs" style="font-size:14px;color:var(--mute);margin-left:auto">Chords as</label><select id="lyAs" class="sel"><option value="n">Numbers (1 4 5)</option><option value="l">Letters (C F G)</option></select></div>
+    <div class="lysheet mono" id="lyOut" hidden></div>
+    <p class="sub" id="lySrc" style="margin:8px 0 0;font-size:13px"></p>
   </section>
 
   <section class="card s7">
@@ -343,6 +362,7 @@ footer a{color:var(--ink)}
     <details><summary>My song won't open on my phone. What can I do?</summary><p>Open BrytLab in the phone's own browser (Chrome on Android, Safari on iPhone), not the browser inside WhatsApp, Facebook or Instagram. Then pick a song file: MP3, M4A, WAV or a video file such as MP4. On iPhone, MP3 or M4A work best. Songs inside Spotify, Apple Music, Boomplay or Audiomack are locked, so no website can open them; use a downloaded file instead.</p></details>
     <details><summary>Can BrytLab take the vocals out of a song?</summary><p>Yes, mostly. Open a stereo song file, choose the part you want, and press <b>Remove vocals</b>. BrytLab cancels what sits in the middle of the mix, which is usually the lead singer, and keeps the bass and kick. Backing vocals and vocal echo may stay faintly, and anything else in the middle gets a little quieter. Press <b>Save without vocals</b> to keep that part as a WAV file. It can't work on one-channel (mono) recordings, such as songs heard through the microphone.</p></details>
     <details><summary>Can BrytLab listen to a song that is playing?</summary><p>Yes. Press <b>Listen</b> and play the song on a speaker near your phone or computer: BrytLab hears it through the microphone, in real time, for 30 seconds or up to 5 minutes. Pause other music on the same device first. On a computer with Chrome or Edge you can also press <b>Listen to a browser tab</b> and pick the tab the song is playing in, with <b>Also share tab audio</b> switched on: the recording is clean and silent. Nothing is uploaded or saved, and it works offline. A song file still gives the most accurate results.</p></details>
+    <details><summary>Can I see the chords above the lyrics?</summary><p>Yes. Open <b>Chords + lyrics</b> after the song is analysed. If the song file has its title and artist saved inside it, press <b>Find the lyrics online</b>: BrytLab looks for timed lyrics in LRCLIB, a free lyrics database, sending only the title, artist and length. Otherwise paste the words, press <b>Time the lines</b> and tap <b>Next line</b> (or the space bar) as each line starts. BrytLab then writes the chord numbers or letters above the words, adds the intro and music breaks, highlights the line being sung when you press Play, and adds it all to the band sheet. Your lyrics and timing are saved on your device for next time.</p></details>
     <details><summary>Can BrytLab tell me the name of a song?</summary><p>When a song file has its title and artist saved inside it, as most downloaded and bought songs do, BrytLab shows them above the results and on the band sheet. It reads them from the file on your device, so it works offline. It can't name a song heard through <b>Listen</b> or a file with no title saved in it.</p></details>
     <details><summary>Does it work offline?</summary><p>Yes. Open BrytLab once with internet and it saves itself on your device; after that it loads and analyses with no connection at all. Press <b>Install app</b> at the top to add it to your home screen or desktop (on iPhone: Share, then Add to Home Screen). You can also download the offline copy below.</p></details>
   </div>
@@ -1081,7 +1101,7 @@ const MAXSEL = 300, SR = ToneAnalyzer.SR;
 const KC = { voice: '--voice', keys: '--keys', bass: '--bass', drums: '--drums' };
 const KN = { voice: 'Vocal', keys: 'Keys', bass: 'Bass', drums: 'Drums' };
 const ROWC = ['--drums', '--drums', '--drums', '--bass', '--keys'];
-let songTag = null, buf = null, sel = [0, 0], peaks = null, ctx = null, src = null, worker = null, res = null, resSel = null, playT0 = 0, raf = 0, fileName = '';
+let songTag = null, buf = null, sel = [0, 0], peaks = null, ctx = null, src = null, worker = null, res = null, resSel = null, playT0 = 0, playFrom = 0, raf = 0, fileName = '';
 let voxOn = false, voxBuf = null, voxKey = '', voxFor = null, voxJob = null;
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = (v) => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
@@ -1126,7 +1146,7 @@ function draw() {
   }
   g.fillStyle = '#ff5d5d'; g.fillRect(x0 - 1, RU, 2, H - RU - BT); g.fillRect(x1 - 1, RU, 2, H - RU - BT);
   for (const x of [x0, x1]) { g.beginPath(); g.moveTo(x - 6, RU); g.lineTo(x + 6, RU); g.lineTo(x, RU + 8); g.fill(); }
-  if (src) { const t = sel[0] + (ctx.currentTime - playT0); g.fillStyle = css('--ink'); g.fillRect(X(t), RU, 2, H - RU); }
+  if (src) { const t = playFrom + (ctx.currentTime - playT0); g.fillStyle = css('--ink'); g.fillRect(X(t), RU, 2, H - RU); }
 }
 const ro = new ResizeObserver(draw); ro.observe(fig);
 function updSel() { try { voxUI(); } catch (e) {} $('rSel').textContent = buf ? `${fmt(sel[0])}–${fmt(sel[1])}` : '0:00–0:00'; $('rSel2').textContent = buf ? `${Math.round(sel[1] - sel[0])} s selected` : 'drag on the waveform'; draw(); }
@@ -1284,18 +1304,18 @@ function setBuf(b, name, tags = null) {
   for (let i = 0; i < bins; i++) { let m = 0; for (let j = i * step; j < (i + 1) * step && j < ch.length; j += 8) m = Math.max(m, Math.abs(ch[j]), Math.abs(ch2[j])); peaks[i] = m; mx = Math.max(mx, m); }
   peaks = peaks.map((v) => v / (mx || 1));
   const d = buf.duration; sel = [0, Math.min(d, MAXSEL)];
-  res = null; $('play').disabled = false; $('go').disabled = false; voxOn = false; voxBuf = null; $('vox').disabled = false; voxUI(); updSel();
+  res = null; $('play').disabled = false; $('go').disabled = false; voxOn = false; voxBuf = null; $('vox').disabled = false; voxUI(); updSel(); lyLoad();
   $('rBpm2').textContent = `${fmt(d)} song loaded`;
   setStatus(d > MAXSEL ? 'The first 5 minutes are selected. Drag to choose another part, then press Analyse this part.' : 'The whole song is selected. Press Analyse this part, or drag to pick a part.', 0);
 }
 
 function stop() { try { src && src.stop(); } catch (e) {} src = null; cancelAnimationFrame(raf); $('play').innerHTML = '&#9654; Play'; draw(); }
-function tick() { if (!src) return; draw(); raf = requestAnimationFrame(tick); }
+function tick() { if (!src) return; draw(); try { lyTick(nowT()); } catch (e) {} raf = requestAnimationFrame(tick); }
 $('play').addEventListener('click', async () => {
-  if (!buf) return; if (src) { stop(); return; }
+  if (!buf) return; if (src) { stop(); if (ly.timing) lyStop(); return; }
   let b = buf, at = sel[0], len = sel[1] - sel[0];
   if (voxOn) { b = await voxGet(); if (!b) return; at = 0; len = b.duration; }
-  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume(); src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.onended = () => stop(); src.start(0, at, len); playT0 = ctx.currentTime; $('play').innerHTML = '&#9632; Stop'; tick(); }
+  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume(); src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.onended = () => stop(); src.start(0, at, len); playT0 = ctx.currentTime; playFrom = sel[0]; $('play').innerHTML = '&#9632; Stop'; tick(); }
   catch (e) { setStatus('Playback was blocked by the browser.'); }
 });
 
@@ -1489,6 +1509,197 @@ function renderChords(ch, m) {
   for (let i = 0; i < Math.min(all.length, 48); i += 4) rows.push(`${fmt(resSel[0] + ch.times[i]).padStart(5)}  <b>${esc(barLine(all.slice(i, i + 4)))}</b>`);
   $('chBars').innerHTML = rows.length ? 'Bar by bar\n' + rows.join('\n') + (all.length > 48 ? '\n…' : '') : '';
 }
+// ---------- Chords with lyrics: find timed lyrics online (LRCLIB) or paste and tap, then write the chords above the words ----------
+const LY_KEY = 'brytlab.lyrics.v1';
+let ly = { text: '', t: [], gaps: [], off: 0, src: '', timing: false, i: 0 };
+const lySong = () => buf ? `${fileName}|${Math.round(buf.duration)}` : '';
+const isLabel = (s) => /^\s*(\[[^\]]*\]|\((x\s*\d+|\d+\s*x|repeat[^)]*)\)|[A-Za-z][A-Za-z0-9 \-]{0,22}:)\s*$/i.test(s);
+const lyItems = () => ly.text.split(/\r?\n/).map((s) => s.replace(/\s+$/, '')).filter((s) => s.trim()).map((s) => ({ text: s, label: isLabel(s) }));
+const lySung = () => lyItems().filter((x) => !x.label);
+function lySave() { const k = lySong(); if (!k) return; const all = store.get(LY_KEY, {}); all[k] = { text: ly.text, t: ly.t, gaps: ly.gaps, off: ly.off, src: ly.src, at: Date.now() }; const ks = Object.keys(all).sort((a, b) => (all[b].at || 0) - (all[a].at || 0)); ks.slice(20).forEach((x) => delete all[x]); store.set(LY_KEY, all); }
+function lyLoad() {
+  lyStop(true); const s = (store.get(LY_KEY, {}) || {})[lySong()];
+  ly = { text: '', t: [], gaps: [], off: 0, src: '', timing: false, i: 0 };
+  if (s && typeof s.text === 'string') ly = { ...ly, text: s.text.slice(0, 20000), t: (s.t || []).filter((x) => typeof x === 'number'), gaps: s.gaps || [], off: +s.off || 0, src: s.src || '' };
+  $('lyText').value = ly.text; $('lyMsg').textContent = ''; lyUI(); lyRender();
+}
+function lyUI() {
+  const sung = lySung().length, tag = songTag && songTag.title && songTag.artist;
+  $('lyFind').hidden = !buf || !tag || ly.timing;
+  $('lyStart').disabled = !buf || !sung; $('lyStart').hidden = ly.timing;
+  $('lyStart').textContent = ly.t.length ? 'Time the lines again' : 'Time the lines';
+  ['lyTap', 'lyBack', 'lyEnd'].forEach((id) => { $(id).hidden = !ly.timing; }); $('lyNow').hidden = !ly.timing; $('lyText').hidden = ly.timing;
+  $('lyShift').hidden = ly.timing || !ly.t.length;
+  $('lySrc').innerHTML = /^lrclib/.test(ly.src) ? 'Lyrics and timing from <a href="https://lrclib.net" target="_blank" rel="noopener noreferrer">LRCLIB</a>, a free lyrics database. Lyrics belong to their writers.' : '';
+}
+// Chord changes in song time, from the analysed part, with repeats merged.
+function lyEvents() {
+  if (!res || !resSel || !res.music || !res.music.chords) return [];
+  const ch = res.music.chords, m = res.music, beat = 60 / (m.bpm || 120), ev = [];
+  ch.bars.forEach((b, i) => {
+    const t0 = ch.times[i], t1 = i + 1 < ch.times.length ? ch.times[i + 1] : t0 + 4 * beat;
+    b.forEach((tok, j) => ev.push({ t: resSel[0] + t0 + (t1 - t0) * j / b.length, tok }));
+  });
+  const out = []; for (const e of ev) if (!out.length || out[out.length - 1].tok !== e.tok) out.push(e);
+  return out.filter((e) => e.tok !== 'N');
+}
+const lyName = (tok) => ($('lyAs').value === 'l' ? chordLetter(tok, res.music.key) : chordNum(tok, res.music.key));
+// Lines with start and end in song time.
+function lyTimed() {
+  const items = lyItems(), times = ly.t.map((x) => x + ly.off), gaps = ly.gaps.map((x) => x + ly.off);
+  const durs = []; for (let i = 1; i < times.length; i++) durs.push(times[i] - times[i - 1]);
+  const med = durs.length ? durs.slice().sort((a, b) => a - b)[durs.length >> 1] : 4, cap = Math.max(4, med * 2);
+  let k = 0;
+  return items.map((x) => {
+    if (x.label) return { ...x };
+    const s = times[k], nx = times[k + 1]; k++;
+    if (typeof s !== 'number') return { ...x };
+    const g = gaps.find((v) => v > s + 0.2); let e = Math.min(typeof nx === 'number' ? nx : s + Math.max(2, med), typeof g === 'number' ? g : Infinity, s + cap);
+    if (!(e > s)) e = s + 0.5;
+    return { ...x, s, e };
+  });
+}
+function lyChordRow(text, s, e, ev, tol) {
+  const at = ev.filter((x) => x.t <= s + tol).pop(), inside = ev.filter((x) => x.t > s + tol && x.t < e - tol);
+  if (!at && !inside.length) return '';
+  const starts = [0]; for (let i = 1; i < text.length; i++) if (text[i] !== ' ' && text[i - 1] === ' ') starts.push(i);
+  const cells = []; if (at) cells.push({ pos: 0, name: lyName(at.tok) });
+  for (const x of inside) { const raw = (x.t - s) / (e - s) * text.length; const pos = starts.reduce((b, p) => Math.abs(p - raw) < Math.abs(b - raw) ? p : b, 0); cells.push({ pos, name: lyName(x.tok) }); }
+  let row = '';
+  for (const c of cells) { const p = Math.max(c.pos, row.length ? row.length + 1 : 0); row = row.padEnd(p) + c.name; }
+  return row;
+}
+// Returns rows: {kind:'label'|'music'|'line', chords, text, s, e}
+function lyRows() {
+  const ev = res && res.music && res.music.chords && res.music.chords.conf >= 0.12 ? lyEvents() : [];
+  const beat = res && res.music ? 60 / (res.music.bpm || 120) : 0.5, tol = Math.min(0.35, beat / 2), rows = [];
+  let prevEnd = resSel ? resSel[0] : 0; const music = (a, b, name) => { const xs = ev.filter((x) => x.t >= a - tol && x.t < b - tol); if (b - a >= 4 * beat && xs.length) { const ns = xs.map((x) => lyName(x.tok)); rows.push({ kind: 'music', chords: (ns.length > 16 ? ns.slice(0, 16).concat('…') : ns).join('  '), text: name, s: a, e: b }); } };
+  let first = true;
+  for (const x of lyTimed()) {
+    if (x.label) { rows.push({ kind: 'label', text: x.text }); continue; }
+    if (typeof x.s !== 'number') { rows.push({ kind: 'line', chords: '', text: x.text }); continue; }
+    music(prevEnd, x.s, first ? 'Intro' : 'Music'); first = false;
+    rows.push({ kind: 'line', chords: ev.length ? lyChordRow(x.text, x.s, x.e, ev, tol) : '', text: x.text, s: x.s, e: x.e }); prevEnd = x.e;
+  }
+  if (rows.some((r) => typeof r.s === 'number') && resSel) music(prevEnd, resSel[1], 'Ending');
+  return rows;
+}
+function lyRender() {
+  const rows = ly.t.length ? lyRows() : [];
+  $('lyOut').hidden = !rows.length;
+  $('lyOut').innerHTML = rows.map((r) => r.kind === 'label' ? `<div class="lb">${esc(r.text)}</div>`
+    : r.kind === 'music' ? `<div class="ln mu" data-s="${r.s}" data-e="${r.e}"><span class="ch">${esc(r.text)}: ${esc(r.chords)}</span></div>`
+    : `<div class="ln"${typeof r.s === 'number' ? ` data-s="${r.s}" data-e="${r.e}"` : ''}>${r.chords ? `<span class="ch">${esc(r.chords)}</span>\n` : ''}<span class="tx">${esc(r.text)}</span></div>`).join('');
+  const hasCh = rows.some((r) => r.chords);
+  if (rows.length && !hasCh) $('lyMsg').textContent = res ? 'Lines are timed, but BrytLab heard no clear chords in the analysed part. Analyse a part with clear chords.' : 'Lines are timed. Analyse the song to see the chords above them.';
+  lyUI(); if (res && $('sheet') && !$('sheet').classList.contains('empty')) $('sheet').textContent = sheet(res);
+}
+function lySheetLines() {
+  if (!ly.t.length || !res) return [];
+  const rows = lyRows(); if (!rows.some((r) => r.chords)) return [];
+  const L = ['', `CHORDS WITH LYRICS (${$('lyAs').value === 'l' ? 'letters' : 'numbers, 1 = ' + homeName(res.music.key)})`];
+  for (const r of rows) { if (r.kind === 'label') L.push('', r.text); else if (r.kind === 'music') L.push(`(${r.text}: ${r.chords})`); else { if (r.chords) L.push(r.chords); L.push(r.text); } }
+  if (/^lrclib/.test(ly.src)) L.push('', 'Lyrics from LRCLIB (lrclib.net).');
+  return L;
+}
+let lyOn = -1;
+function lyTick(t) {
+  const els = $('lyOut').querySelectorAll('[data-s]'); let on = -1;
+  els.forEach((el, i) => { if (t >= +el.dataset.s && t < +el.dataset.e) on = i; });
+  if (on === lyOn) return; lyOn = on;
+  els.forEach((el, i) => el.classList.toggle('on', i === on));
+  if (on >= 0) { const box = $('lyOut'), el = els[on]; if (el.offsetTop < box.scrollTop || el.offsetTop + el.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = el.offsetTop - box.clientHeight / 3; }
+}
+// Timing by tapping
+const nowT = () => src && ctx ? playFrom + (ctx.currentTime - playT0) : null;
+function lyPlay(from) {
+  stop(); if (voxOn) { voxOn = false; voxUI(); }
+  const end = Math.min(buf.duration, Math.max(sel[1], from + 1));
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  return ctx.resume().then(() => { const me = ctx.createBufferSource(); src = me; me.buffer = buf; me.connect(ctx.destination); me.onended = () => { if (src !== me) return; stop(); if (ly.timing) lyStop(); }; me.start(0, from, end - from); playT0 = ctx.currentTime; playFrom = from; $('play').innerHTML = '&#9632; Stop'; tick(); });
+}
+function lyShow() {
+  const s = lySung(); $('lyCur').textContent = s[ly.i] ? s[ly.i].text : 'All lines timed';
+  $('lyAfter').textContent = s[ly.i + 1] ? `Then: ${s[ly.i + 1].text}` : '';
+  $('lyNowHow').textContent = `Line ${Math.min(ly.i + 1, s.length)} of ${s.length}. Tap Next line (or press the space bar) when this line starts:`;
+}
+async function lyStartTiming() {
+  ly.text = $('lyText').value; if (!buf || !lySung().length) return;
+  if (res && resSel) sel = resSel.slice(); updSel();
+  ly.timing = true; ly.i = 0; ly.t = []; ly.gaps = []; ly.off = 0; ly.src = ly.src === 'lrclib' ? 'lrclib-text' : ly.src; lyOn = -1;
+  $('lyText').blur(); lyUI(); lyShow(); $('lyMsg').textContent = 'Playing. Tap as each line starts.';
+  try { await lyPlay(sel[0]); } catch (e) { $('lyMsg').textContent = 'Playback was blocked by the browser.'; lyStop(true); }
+  $('lyTap').focus();
+}
+function lyTapNow() {
+  if (!ly.timing) return; const t = nowT(); if (t === null) return;
+  const n = lySung().length; ly.t[ly.i] = Math.max(playFrom, t - 0.15); ly.i++; lyShow(); // 0.15 s: people tap a moment after they hear the line start
+  if (ly.i >= n) lyStop();
+}
+function lyStop(quiet) {
+  if (!ly.timing) return; ly.timing = false; ly.t = ly.t.slice(0, ly.i);
+  if (!quiet) { lySave(); $('lyMsg').textContent = ly.t.length ? `Timed ${ly.t.length} of ${lySung().length} lines. Press Play to follow along.` : 'No lines were timed.'; }
+  lyUI(); lyRender();
+}
+$('lyText').addEventListener('input', () => { const before = lySung().length; ly.text = $('lyText').value; if (lySung().length !== before && !ly.timing) { ly.t = []; ly.gaps = []; } if (ly.src === 'lrclib' && lySung().length !== before) ly.src = ''; lySave(); lyUI(); lyRender(); });
+$('lyStart').addEventListener('click', lyStartTiming);
+$('lyTap').addEventListener('click', lyTapNow);
+$('lyEnd').addEventListener('click', () => { stop(); lyStop(); });
+$('lyBack').addEventListener('click', () => {
+  if (!ly.timing || !ly.i) return; ly.i--; const back = ly.t[ly.i]; ly.t.length = ly.i; lyShow();
+  lyPlay(Math.max(sel[0], back - 3)).catch(() => {});
+});
+$('lyAs').addEventListener('change', () => { store.set('brytlab.lyAs', $('lyAs').value); lyRender(); });
+$('lyAs').value = store.get('brytlab.lyAs', 'n') === 'l' ? 'l' : 'n';
+$('lyEarly').addEventListener('click', () => { ly.off = Math.round((ly.off - 0.5) * 10) / 10; lySave(); lyRender(); $('lyMsg').textContent = `Lines moved ${Math.abs(ly.off)} s ${ly.off < 0 ? 'earlier' : 'later'}.`; });
+$('lyLate').addEventListener('click', () => { ly.off = Math.round((ly.off + 0.5) * 10) / 10; lySave(); lyRender(); $('lyMsg').textContent = ly.off ? `Lines moved ${Math.abs(ly.off)} s ${ly.off < 0 ? 'earlier' : 'later'}.` : 'Lines back at their first timing.'; });
+document.addEventListener('keydown', (e) => {
+  if (!ly.timing || e.target === $('lyText')) return;
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); lyTapNow(); }
+  else if (e.key === 'Backspace') { e.preventDefault(); $('lyBack').click(); }
+});
+// Online: LRCLIB, free, no key. Only the title, artist and length are sent.
+function parseLrc(s) {
+  const lines = [], times = [], gaps = [];
+  for (const raw of String(s).split(/\r?\n/)) {
+    const tags = [...raw.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)]; if (!tags.length) continue;
+    const text = raw.replace(/\[\d+:\d+(?:\.\d+)?\]/g, '').trim();
+    for (const m of tags) { const t = +m[1] * 60 + +m[2]; if (text) { lines.push({ t, text }); } else gaps.push(t); }
+  }
+  lines.sort((a, b) => a.t - b.t);
+  return { text: lines.map((x) => x.text).join('\n'), t: lines.map((x) => x.t), gaps: gaps.sort((a, b) => a - b) };
+}
+$('lyFind').addEventListener('click', async () => {
+  const t = songTag; if (!t || !buf) return;
+  const msg = (s) => { $('lyMsg').textContent = s; };
+  if (!navigator.onLine) { msg('Finding lyrics needs the internet. You can paste them instead.'); return; }
+  const btn = $('lyFind'); btn.disabled = true; msg('Looking for the lyrics…');
+  const H = { headers: { 'Lrclib-Client': 'BrytLab (https://brytlab.vercel.app)' } }, d = Math.round(buf.duration);
+  const q = (o) => Object.entries(o).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+  try {
+    let hit = null;
+    const r = await fetch(`https://lrclib.net/api/get?${q({ track_name: t.title, artist_name: t.artist, duration: d })}`, H);
+    if (r.ok) hit = await r.json();
+    if (!hit || (!hit.syncedLyrics && !hit.plainLyrics && !hit.instrumental)) {
+      const r2 = await fetch(`https://lrclib.net/api/search?${q({ track_name: t.title, artist_name: t.artist })}`, H);
+      const list = r2.ok ? await r2.json() : [];
+      const ok = (Array.isArray(list) ? list : []).filter((x) => x && (x.syncedLyrics || x.plainLyrics));
+      const near = (x) => Math.abs((x.duration || 0) - buf.duration);
+      hit = ok.filter((x) => x.syncedLyrics && near(x) <= 10).sort((a, b) => near(a) - near(b))[0] || ok.sort((a, b) => near(a) - near(b))[0] || hit;
+    }
+    if (!hit || (!hit.syncedLyrics && !hit.plainLyrics)) { msg(hit && hit.instrumental ? 'This song is listed online as instrumental, with no lyrics.' : 'No lyrics found online for this song. Paste them in the box and press Time the lines.'); return; }
+    if (hit.syncedLyrics) {
+      const p = parseLrc(hit.syncedLyrics); ly = { ...ly, text: p.text, t: p.t, gaps: p.gaps, off: 0, src: 'lrclib' };
+      const diff = Math.round((hit.duration || buf.duration) - buf.duration);
+      msg(Math.abs(diff) > 3 ? `Found timed lyrics, but your file is ${Math.abs(diff)} s ${diff > 0 ? 'shorter' : 'longer'} than the version online, so the timing may be off. Use the Earlier and Later buttons, or press Time the lines.` : 'Found timed lyrics. Press Play to follow along.');
+    } else {
+      ly = { ...ly, text: String(hit.plainLyrics).slice(0, 20000), t: [], gaps: [], off: 0, src: 'lrclib-text' };
+      msg('Found the words but not their timing. Press Time the lines and tap as each line starts.');
+    }
+    $('lyText').value = ly.text; lySave(); lyRender();
+  } catch (e) { msg("Couldn't reach the lyrics database. Check the internet, or paste the lyrics instead."); }
+  finally { btn.disabled = false; lyUI(); }
+});
 function show(out) {
   const { features: f, guess: g, layers, music: m } = out;
   $('rBpm').textContent = `${m.bpm} BPM`; $('rBpm2').textContent = `${level(m.tempoConf)} · half ${m.altBpm[0]}, double ${m.altBpm[1]}`;
@@ -1531,6 +1742,7 @@ function show(out) {
 
   $('sheet').classList.remove('empty'); $('sheet').textContent = sheet(out); $('copy').disabled = false; $('dl').disabled = false; $('copied').textContent = '';
   quick(out);
+  lyRender();
 }
 function recipe(g, f) {
   const t = TONE[g.primary.name], s = [`Main sound: ${g.primary.name.toLowerCase()}. ${t ? t.desc : ''}`];
@@ -1572,6 +1784,7 @@ function sheet({ guess: g, layers, music: m, sections, keysFrom, mine }) {
   if (!keys.length && !bass && !vox && !dr.length) L.push('No clear parts detected in this section.');
   if (sections && sections.length > 1) { L.push('', 'SONG MAP'); sections.forEach((s) => L.push(`${(fmt(resSel[0] + s.t0) + '-' + fmt(resSel[0] + s.t1)).padEnd(12)} ${(s.loop ? progLine(s.loop, m.key) : '-').padEnd(16)} ${(s.patch || 'no clear keys').padEnd(24)} ${s.parts.filter((p) => p.kind !== 'keys').map((p) => p.name).join(', ')}`)); }
   if (ch && ch.bars.length > ch.loop.length) { L.push('', 'BAR BY BAR'); const all = barsNum(ch.bars, m.key); for (let i = 0; i < Math.min(all.length, 64); i += 4) L.push(`${fmt(resSel[0] + ch.times[i]).padStart(5)}  ${barLine(all.slice(i, i + 4))}`); }
+  L.push(...lySheetLines());
   L.push('', 'Made with BrytLab. Informed guesses: confirm by ear before rehearsal.');
   return L.join('\n');
 }
@@ -1586,6 +1799,7 @@ $('qShare').addEventListener('click', async () => {
   try { await navigator.share({ title: 'BrytLab band sheet', text: $('sheet').textContent }); $('qMsg').textContent = ''; }
   catch (e) { if (e && e.name !== 'AbortError') copySheet($('qMsg')); }
 });
+$('qLy').addEventListener('click', () => { const d = $('more'); d.open = true; $('lyCard').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
 $('qMore').addEventListener('click', () => { const d = $('more'); d.open = true; d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
 function quick({ layers }) {
   const seen = new Set(), chips = [];
