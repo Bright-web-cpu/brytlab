@@ -36,7 +36,7 @@ header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.02em;margin-right:auto}
 .logo svg{width:30px;height:30px}
 .fname{color:var(--mute);font-size:14px;max-width:32ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.songt{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 12px;font-size:17px}.songt .nt{color:var(--acc)}.songt b{font-size:20px;font-weight:800}.songt .by{color:var(--mute)}.songt small{color:var(--mute);font-size:13px}.songt a{color:var(--wave);font-size:14px}.songt #nameIt{min-height:38px;padding:0 14px;font-size:14px;align-self:center}
+.songt{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 12px;font-size:17px}.songt .nt{color:var(--acc)}.songt b{font-size:20px;font-weight:800}.songt .by{color:var(--mute)}.songt small{color:var(--mute);font-size:13px}
 button,.btn{font:600 15px Manrope,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;position:relative}
 button:hover,.btn:hover{border-color:var(--mute)}
 button:focus-visible,.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
@@ -210,7 +210,7 @@ footer a{color:var(--ink)}
     <p class="lsrow">Song playing near you? <button type="button" id="lsHero">&#9679; Listen</button></p>
     <ol class="mini"><li><b>1</b>Choose a song</li><li><b>2</b>Wait a few seconds</li><li><b>3</b>Share the band sheet</li></ol>
     <p id="inappTip" class="match" style="margin:14px 0 0;max-width:560px" hidden>You're in an app's built-in browser, which may not let you pick songs. Tap the menu and choose <b>Open in Chrome</b> (or Safari) for uploads.</p>
-    <div class="trust"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>No sign-up</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Private: songs are analysed on your device</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Works offline</span></div>
+    <div class="trust"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>No sign-up</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Your audio never leaves your device</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Works offline</span></div>
   </div>
   <div class="stage" aria-hidden="true">
     <div class="bar0"><i></i><i></i><i></i><b>demo_song.wav · 0:16</b></div>
@@ -231,7 +231,7 @@ footer a{color:var(--ink)}
   <button id="voxSave" hidden>Save without vocals</button>
 </header>
 
-<div class="songt" id="songT" hidden><span class="nt" aria-hidden="true">&#9835;</span><span id="songName"></span><small id="songFrom"></small><button type="button" id="nameIt" class="primary" hidden>Name this song</button><small id="nameMsg" role="status"></small></div>
+<div class="songt" id="songT" hidden><span class="nt" aria-hidden="true">&#9835;</span><span id="songName"></span><small id="songFrom"></small></div>
 
 <div class="lsbox" id="lsBox" hidden>
   <div class="top"><b>Listen to a song</b><button id="lsClose" type="button">Close</button></div>
@@ -343,7 +343,7 @@ footer a{color:var(--ink)}
     <details><summary>My song won't open on my phone. What can I do?</summary><p>Open BrytLab in the phone's own browser (Chrome on Android, Safari on iPhone), not the browser inside WhatsApp, Facebook or Instagram. Then pick a song file: MP3, M4A, WAV or a video file such as MP4. On iPhone, MP3 or M4A work best. Songs inside Spotify, Apple Music, Boomplay or Audiomack are locked, so no website can open them; use a downloaded file instead.</p></details>
     <details><summary>Can BrytLab take the vocals out of a song?</summary><p>Yes, mostly. Open a stereo song file, choose the part you want, and press <b>Remove vocals</b>. BrytLab cancels what sits in the middle of the mix, which is usually the lead singer, and keeps the bass and kick. Backing vocals and vocal echo may stay faintly, and anything else in the middle gets a little quieter. Press <b>Save without vocals</b> to keep that part as a WAV file. It can't work on one-channel (mono) recordings, such as songs heard through the microphone.</p></details>
     <details><summary>Can BrytLab listen to a song that is playing?</summary><p>Yes. Press <b>Listen</b> and play the song on a speaker near your phone or computer: BrytLab hears it through the microphone, in real time, for 30 seconds or up to 5 minutes. Pause other music on the same device first. On a computer with Chrome or Edge you can also press <b>Listen to a browser tab</b> and pick the tab the song is playing in, with <b>Also share tab audio</b> switched on: the recording is clean and silent. Nothing is uploaded or saved, and it works offline. A song file still gives the most accurate results.</p></details>
-    <details><summary>Can BrytLab tell me the name of a song?</summary><p>Yes. When a song file has its title and artist saved inside it, BrytLab shows them above the results, straight from your device. For a song heard through <b>Listen</b>, or a file with no title, press <b>Name this song</b>: BrytLab sends 12 seconds of the selected part to the AudD music recognition service, which looks it up among millions of released songs. Only that clip is sent, only when you press the button, and it needs the internet. Songs that were never released, live versions and noisy recordings may not be found.</p></details>
+    <details><summary>Can BrytLab tell me the name of a song?</summary><p>When a song file has its title and artist saved inside it, as most downloaded and bought songs do, BrytLab shows them above the results and on the band sheet. It reads them from the file on your device, so it works offline. It can't name a song heard through <b>Listen</b> or a file with no title saved in it.</p></details>
     <details><summary>Does it work offline?</summary><p>Yes. Open BrytLab once with internet and it saves itself on your device; after that it loads and analyses with no connection at all. Press <b>Install app</b> at the top to add it to your home screen or desktop (on iPhone: Share, then Add to Home Screen). You can also download the offline copy below.</p></details>
   </div>
 </div></section>
@@ -1081,7 +1081,7 @@ const MAXSEL = 300, SR = ToneAnalyzer.SR;
 const KC = { voice: '--voice', keys: '--keys', bass: '--bass', drums: '--drums' };
 const KN = { voice: 'Vocal', keys: 'Keys', bass: 'Bass', drums: 'Drums' };
 const ROWC = ['--drums', '--drums', '--drums', '--bass', '--keys'];
-let songTag = null, songFrom = '', songLink = '', buf = null, sel = [0, 0], peaks = null, ctx = null, src = null, worker = null, res = null, resSel = null, playT0 = 0, raf = 0, fileName = '';
+let songTag = null, buf = null, sel = [0, 0], peaks = null, ctx = null, src = null, worker = null, res = null, resSel = null, playT0 = 0, raf = 0, fileName = '';
 let voxOn = false, voxBuf = null, voxKey = '', voxFor = null, voxJob = null;
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = (v) => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
@@ -1271,57 +1271,14 @@ async function load(file, auto = true) {
   if (auto) setTimeout(() => $('go').click(), 60); // start right away; pick another part and press Analyse to compare
 }
 function songLine(t) { return t ? (t.title || 'Unknown title') + (t.artist ? ` by ${t.artist}` : '') : ''; }
-// Song name: read from the file's own tags (on the device), or, when the person presses Name this song,
-// looked up by AudD through BrytLab's server (api/identify.mjs), which holds the AudD key.
-const ID_URL = /^(brytlab\.vercel\.app|localhost|127\.0\.0\.1)$/.test(location.hostname) ? '/api/identify' : location.hostname === 'bright-web-cpu.github.io' ? 'https://brytlab.vercel.app/api/identify' : '';
-let idReady = false, idChecked = false;
-async function checkNaming() {
-  if (!ID_URL || idReady || !navigator.onLine) return; idChecked = true;
-  try { const r = await fetch(ID_URL, { cache: 'no-store' }); idReady = !!(await r.json()).ready; } catch (e) { idReady = false; }
-  songUI();
+// Song name: read on the device from the title and artist saved in the file's own tags.
+function showSong(t) {
+  songTag = t; $('songT').hidden = !t || !buf; if (!t) return;
+  $('songName').innerHTML = `<b>${esc(t.title || 'Unknown title')}</b>${t.artist ? ` <span class="by">by</span> ${esc(t.artist)}` : ''}`;
+  $('songFrom').textContent = 'from the song file';
 }
-window.addEventListener('online', checkNaming);
-function showSong(t, from = 'from the song file', link = '') {
-  songTag = t; songFrom = t ? from : ''; songLink = link; $('nameMsg').textContent = ''; songUI();
-  const sh = $('sheet'); if (t && buf && !sh.classList.contains('empty')) sh.textContent = sh.textContent.replace(/^Song: .*? \(section/m, () => `Song: ${songLine(t)} (section`);
-}
-function songUI() {
-  const t = songTag, show = !!buf && (!!t || idReady);
-  $('songT').hidden = !show; if (!show) return;
-  $('songName').innerHTML = t ? `<b>${esc(t.title || 'Unknown title')}</b>${t.artist ? ` <span class="by">by</span> ${esc(t.artist)}` : ''}` : '<span class="by">Song name not known yet</span>';
-  $('songFrom').innerHTML = t ? esc(songFrom) + (songLink ? ` · <a href="${esc(songLink)}" target="_blank" rel="noopener noreferrer">Open song link</a>` : '') : '';
-  $('nameIt').hidden = !idReady || !!t;
-}
-async function namingClip() {
-  // 12 seconds from the middle of the selected part, as one channel at 16 kHz (about 380 KB).
-  const span = sel[1] - sel[0], len = Math.min(12, span), t0 = sel[0] + Math.max(0, Math.min(30, (span - len) / 2));
-  const sr = buf.sampleRate, i0 = Math.floor(t0 * sr), n = Math.max(1, Math.floor(len * sr)), out = 16000;
-  const L = buf.getChannelData(0), R = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L;
-  const oc = new OAC(1, Math.max(1, Math.floor(len * out)), out), ab = oc.createBuffer(1, n, sr), d = ab.getChannelData(0);
-  let pk = 0; for (let i = 0; i < n; i++) { d[i] = 0.5 * (L[i0 + i] + R[i0 + i]); pk = Math.max(pk, Math.abs(d[i])); }
-  if (pk > 1e-4 && pk < 0.9) { const g = 0.9 / pk; for (let i = 0; i < n; i++) d[i] *= g; }
-  const s = oc.createBufferSource(); s.buffer = ab; s.connect(oc.destination); s.start();
-  return wav16(await oc.startRendering());
-}
-$('nameIt').addEventListener('click', async () => {
-  if (!buf || !ID_URL) return;
-  const msg = (t) => { $('nameMsg').textContent = t; };
-  if (!navigator.onLine) { msg('Naming a song needs the internet. Connect and try again.'); return; }
-  if (sel[1] - sel[0] < 4) { msg('Select at least 4 seconds of the song first.'); return; }
-  const btn = $('nameIt'); btn.disabled = true; msg('Sending 12 seconds to AudD to look it up…');
-  try {
-    const r = await fetch(ID_URL, { method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: await namingClip() });
-    const j = await r.json().catch(() => ({}));
-    if (j.found) showSong({ title: j.title, artist: j.artist }, `found by AudD${j.released ? `, released ${j.released.slice(0, 4)}` : ''}`, j.link);
-    else if (j.found === false) msg("AudD didn't recognise this part. Select the chorus or another clear part and try again.");
-    else if (j.error === 'busy') msg('Too many tries in a short time. Wait a minute, then try again.');
-    else if (j.error === 'not_set_up' || j.error === 'key') { msg('Song naming is switched off for now.'); idReady = false; btn.hidden = true; }
-    else msg("Song naming isn't working right now. Try again in a moment.");
-  } catch (e) { msg("Couldn't reach the song-naming service. Check the internet and try again."); }
-  finally { btn.disabled = false; }
-});
 function setBuf(b, name, tags = null) {
-  stop(); buf = b; fileName = name; $('fname').textContent = name; showSong(tags); if (!idChecked) checkNaming();
+  stop(); buf = b; fileName = name; $('fname').textContent = name; showSong(tags);
   const ch = buf.getChannelData(0), ch2 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : ch, bins = 3000, step = Math.max(1, Math.floor(ch.length / bins));
   peaks = new Float32Array(bins); let mx = 0;
   for (let i = 0; i < bins; i++) { let m = 0; for (let j = i * step; j < (i + 1) * step && j < ch.length; j += 8) m = Math.max(m, Math.abs(ch[j]), Math.abs(ch2[j])); peaks[i] = m; mx = Math.max(mx, m); }

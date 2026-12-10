@@ -14,7 +14,7 @@ Song analysis in the browser for producers and music directors. Open a song (up 
 - a band sheet you can copy and share
 - Listen: hears a song playing on a speaker (microphone) or, in Chrome and Edge on a computer, in another browser tab, then analyses it (nothing is uploaded)
 - Remove vocals: plays the chosen part without the lead singer (cancels the centre of a stereo mix, keeps bass and kick) and saves it as a WAV file
-- the song's name: read from the title and artist saved in the file, or, with **Name this song**, looked up by the [AudD](https://audd.io) music recognition service from a 12-second clip (sent only when you press the button)
+- the song's name and artist, read from the title saved in the file (MP3, M4A, FLAC, OGG, WAV)
 
 ## Screenshots
 
@@ -36,5 +36,4 @@ Results are informed guesses from signal analysis, not a fingerprint. Confirm by
 - `index.html`: the complete app (built file)
 - `template.html` + `analyzer.js`: sources; run `python3 build.py` to rebuild `index.html`
 - `test.js`: synthesized test mixes (`node test.js`)
-- `api/identify.mjs`: Vercel function behind **Name this song**. It keeps the AudD key in the `AUDD_TOKEN` environment variable; the button stays hidden until that is set
 - `dev/`: the tone library tools. `synth.js` makes reference performances of all 24 tones, `featpar.js` analyses them, `train.js` writes the reference fingerprints into `analyzer.js`, `check.js` scores held-out performances
