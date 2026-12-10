@@ -12,7 +12,7 @@ Song analysis in the browser for producers and music directors. Open a song (up 
 - tempo (BPM), key, a 16-step groove grid and swing
 - a song map of what plays in each 30-second part
 - a band sheet you can copy and share
-- songs from a YouTube link: the video plays inside BrytLab while it listens (nothing is downloaded)
+- Listen: hears a song playing on a speaker (microphone) or, in Chrome and Edge on a computer, in another browser tab, then analyses it (nothing is uploaded)
 
 ## Screenshots
 
