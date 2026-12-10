@@ -55,6 +55,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .heads .t i{display:block;width:28px;height:4px;border-radius:2px;background:var(--wave)}
 .fig{position:relative;height:250px;touch-action:none;cursor:crosshair;background:var(--lane)}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .selbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:12px 0 0}.selbar #go{min-height:46px;padding:0 22px;justify-content:center;text-align:center}
 @media(max-width:600px){.selbar #go{width:100%}}
 .status{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;color:var(--mute);font-size:14px}
@@ -232,7 +233,7 @@ footer a{color:var(--ink)}
   <div class="ytc">
     <b id="ytTitle">YouTube</b>
     <p class="sub" id="ytHow" style="margin:0"></p>
-    <div class="row2"><button id="ytListen" class="primary" disabled>&#9679; Listen and analyse</button><button id="ytTab" hidden>Listen to another tab</button><button id="ytMic" hidden>Use the microphone instead</button><a id="ytOpen" href="#" target="_blank" rel="noopener" hidden>Open on YouTube</a><span id="ytTime" class="mono"></span></div>
+    <div class="row2"><label class="sr" for="ytLen">How long to listen</label><select id="ytLen" class="sel"><option value="30" selected>Quick: 30 seconds</option><option value="60">1 minute</option><option value="300">Whole song (up to 5 min)</option></select><button id="ytListen" class="primary" disabled>&#9679; Listen and analyse</button><button id="ytTab" hidden>Listen to another tab</button><button id="ytMic" hidden>Use the microphone instead</button><a id="ytOpen" href="#" target="_blank" rel="noopener" hidden>Open on YouTube</a><span id="ytTime" class="mono"></span></div>
     <p id="ytMsg" class="match" role="status" style="margin:0" hidden></p>
     <form class="ytform" id="ytForm2" novalidate><input id="ytUrl2" type="url" inputmode="url" autocomplete="off" placeholder="Paste another YouTube link" aria-label="Another YouTube link"><button type="submit">Load</button></form>
   </div>
@@ -1262,10 +1263,10 @@ function ytApi() {
   });
   return ytApiP;
 }
-const ytHowText = () => canTab
-  ? 'Press Listen, then choose Share with "Also share tab audio" switched on. The video plays and BrytLab records its sound on your computer, in real time: stop once you have the part you need.'
-  : isPhone ? 'BrytLab listens through the microphone while the video plays, so turn the volume up. For a cleaner read, play the song on a speaker or another device next to the phone. Stop once you have the part you need.'
-  : 'This browser can\'t record a tab\'s sound, so BrytLab listens through the microphone. Turn the volume up, or open BrytLab in Chrome or Edge for a clean recording.';
+const ytHowText = () => 'Move the video to the part you want, such as the chorus. A quick listen takes 30 seconds, enough for tempo, key, groove and the keyboard sound. ' + (canTab
+  ? 'Press Listen, then choose Share with "Also share tab audio" switched on.'
+  : isPhone ? 'BrytLab listens through the microphone, so turn the volume up, or play the song on a speaker next to the phone.'
+  : 'This browser can\'t record a tab\'s sound, so BrytLab listens through the microphone. Turn the volume up, or use Chrome or Edge for a clean recording.');
 function ytReadyUI() {
   ytOk = true; try { const d = yt.getVideoData && yt.getVideoData(); if (d && d.title) ytTitle = d.title; } catch (e) {}
   $('ytTitle').textContent = ytTitle; $('ytListen').disabled = !(canTab || canMic); ytMsg(canTab || canMic ? '' : 'This browser can\'t record sound. Open BrytLab in Chrome, Edge or Safari.');
@@ -1316,7 +1317,7 @@ async function ytListen(mode) {
   ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
   const srcN = ctx.createMediaStreamSource(new MediaStream(stream.getAudioTracks())), proc = ctx.createScriptProcessor(4096, 2, 2), mute = ctx.createGain(); mute.gain.value = 0;
   // Keep about 24 kHz: plenty for analysis (it works at 22 kHz) and a quarter of the memory of 48 kHz stereo.
-  const rate = ctx.sampleRate, dec = rate >= 64000 ? 4 : rate >= 32000 ? 2 : 1, outRate = rate / dec, cap = MAXSEL * outRate, chunks = [[], []];
+  const rate = ctx.sampleRate, dec = rate >= 64000 ? 4 : rate >= 32000 ? 2 : 1, outRate = rate / dec, limit = Math.min(MAXSEL, Number($('ytLen').value) || 30), cap = limit * outRate, chunks = [[], []];
   let got = 0; const t0 = Date.now();
   proc.onaudioprocess = (ev) => {
     const ib = ev.inputBuffer, a = ib.getChannelData(0), c = ib.getChannelData(ib.numberOfChannels > 1 ? 1 : 0), n = Math.floor(a.length / dec), L = new Float32Array(n), R = new Float32Array(n);
@@ -1329,9 +1330,9 @@ async function ytListen(mode) {
   if (plays) { try { yt.playVideo(); } catch (e) {} }
   const btn = mode === 'tab' ? $('ytTab') : $('ytListen'), label = btn.innerHTML; $('ytMic').hidden = true;
   btn.innerHTML = '&#9632; Stop and analyse'; btn.classList.add('on');
-  const timer = setInterval(() => { $('ytTime').textContent = `${fmt((Date.now() - t0) / 1000)} of 5:00 max`; }, 250);
+  const timer = setInterval(() => { $('ytTime').textContent = `${fmt(Math.min(limit, (Date.now() - t0) / 1000))} of ${fmt(limit)}`; }, 250);
   ytMsg(mode === 'tab' ? 'Listening to the other tab. Play the song there, then come back and press Stop and analyse.'
-    : `Listening${mode === 'mic' ? ' through the microphone' : ''}. ${plays ? 'If the video doesn\'t start, press play on it. ' : 'Play the song now. '}Press Stop and analyse when you have the part you need.`);
+    : `Listening${mode === 'mic' ? ' through the microphone' : ''}. ${plays ? 'If the video doesn\'t start, press play on it. ' : 'Play the song now. '}${limit < MAXSEL ? `It stops by itself after ${limit < 60 ? limit + ' seconds' : fmt(limit)}, or press Stop and analyse sooner.` : 'Press Stop and analyse when you have the part you need.'}`);
   ytRec = { finish: async (why) => {
     const st = ytRec; ytRec = null; if (!st) return;
     clearInterval(timer); try { proc.disconnect(); srcN.disconnect(); } catch (e) {} stream.getTracks().forEach((t) => t.stop());
@@ -1344,7 +1345,7 @@ async function ytListen(mode) {
     const b = ctx.createBuffer(2, got, outRate);
     for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let o = 0; for (const ch of chunks[k]) { d.set(ch, o); o += ch.length; } }
     chunks[0].length = 0; chunks[1].length = 0;
-    ytMsg(`${why === 'max' ? 'Reached the 5 minute limit.' : 'Got it.'} The results appear below in a few seconds. Drag on the waveform to check another part.`);
+    ytMsg(`${why === 'max' ? `Got ${limit < 60 ? limit + ' seconds' : fmt(limit)}.` : 'Got it.'} The results appear below in a few seconds. Drag on the waveform to check another part.`);
     setBuf(b, `${ytTitle} (YouTube${mode === 'mic' ? ', mic' : ''})`); setTimeout(() => $('go').click(), 60);
   } };
 }
