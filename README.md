@@ -1,5 +1,7 @@
 # BrytLab
 
+**Use it free: [brytlab.vercel.app](https://brytlab.vercel.app)** (no sign-up, works offline once opened).
+
 Song analysis in the browser for producers and music directors. Open a song (up to 5 minutes analysed at once) and BrytLab estimates:
 
 - the keyboard patch from 24 tone types modelled on classic Korg, Yamaha and Nord sounds, including layers/duals such as concert grand + warm pad, and where to find that sound on Nord, Yamaha and Korg keyboards

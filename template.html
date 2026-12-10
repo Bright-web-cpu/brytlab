@@ -3,15 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BrytLab</title>
+<title>BrytLab: free song BPM, key and keyboard sound finder</title>
+<link rel="canonical" href="https://brytlab.vercel.app/">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="claude:search" content="BrytLab is a song analysis workstation for producers and music directors. Open a song, select a section on the waveform, and it detects the tempo, key, groove pattern, swing and every layer in the mix, including the keyboard patch and dual layers such as a grand piano with a warm pad. It produces a band sheet and step patterns you can copy and share. Dark, modern audio-editor look; works offline in the browser.">
-<meta name="description" content="BrytLab hears every layer of a song: keyboard patch and duals, vocal, bass and drums, plus tempo, key, groove and a band sheet you can share. Free, private and works offline.">
+<meta name="description" content="Find the BPM, key, groove and keyboard sound of any song in seconds, then share a band sheet with your players. Free, no sign-up, works offline.">
 <meta property="og:title" content="BrytLab: hear every layer, rebuild any beat">
 <meta property="og:description" content="Drop in a song and get the BPM, key, groove grid, keyboard patch and a band sheet for your players. Free, private, works offline.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://brytlab.vercel.app/"><meta property="og:image" content="https://brytlab.vercel.app/og.png">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0d0f12">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BrytLab">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff5d5d'/%3E%3Cpath d='M6 17h3l2-7 3 13 3-16 3 12 2-5h4' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BrytLab","url":"https://brytlab.vercel.app/","image":"https://brytlab.vercel.app/og.png","description":"Free in-browser song analyser for producers and music directors. Finds the tempo (BPM), key, groove and keyboard sound of any song, hears every layer of the mix and writes a band sheet for your players.","applicationCategory":"MultimediaApplication","operatingSystem":"Any (runs in the browser on Windows, Mac, Android and iPhone)","browserRequirements":"Requires a modern web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["BPM (tempo) finder with half and double time","Song key finder with relative key and chords in the key","Groove grid: kick, snare or clap and hi-hats in 16 steps, with swing","Keyboard sound finder: 24 Korg, Yamaha and Nord style tones, including layered (dual) patches","Layer detection: vocal, keys, bass, kick, snare and hi-hats","Band sheet to share with musicians","Works offline and installs like an app"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@500&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -91,6 +94,10 @@ ol{padding-left:1.2em;margin:0}ol li{margin:5px 0;font-size:15px}
 .mine .t small{color:var(--mute);display:block;font-size:12px}.mine .t button{min-height:36px;padding:0 12px;font-size:13px}
 .match{background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.3);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:14px}.match b{color:var(--acc2)}
 @media(max-width:700px){.teach{grid-template-columns:1fr 1fr}.teach input{grid-column:1/-1}}
+.mini{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;margin:16px 0 0;color:#c4cad2;font-weight:600;font-size:15px}.mini li{display:flex;align-items:center;gap:8px}.mini b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(255,93,93,.16);color:var(--acc);font-size:13px}
+.quick{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0;display:grid;gap:12px}.qparts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}#qParts{display:contents}
+details.more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:800;font-size:16px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--pan);margin:0 0 14px}
+details.more>summary::-webkit-details-marker{display:none}details.more>summary::after{content:"+";color:var(--acc);font-size:24px;line-height:1}details.more[open]>summary::after{content:"\2013"}
 .tips{list-style:none;padding:0;margin:0}.tips li{padding:8px 0;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}.tips b{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}}
 @media(max-width:900px){.s7,.s5{grid-column:span 12}.read{grid-template-columns:repeat(3,minmax(0,1fr))}.read>div:nth-child(3){border-right:0}.read>div:nth-child(-n+3){border-bottom:1px solid var(--line)}}
@@ -154,6 +161,7 @@ h2.big2{font-family:Unbounded,Manrope,sans-serif;font-size:clamp(28px,3.6vw,44px
 .faq p{color:var(--mute);margin:10px 0 0;max-width:70ch}
 .labhead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin:0 0 18px}
 .labhead p{color:var(--mute);margin:0;max-width:60ch}
+@media(max-width:600px){.labhead p{display:none}}
 #lab{background:linear-gradient(180deg,#0d0f12,#0b0d10);border-top:1px solid rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.05)}
 #lab .app{padding-top:clamp(36px,5vw,64px)}
 .card{background:linear-gradient(180deg,#16191e,#131519)}
@@ -172,7 +180,7 @@ footer a{color:var(--ink)}
 <body>
 <nav class="nav"><div class="in">
   <a class="logo" href="#top" style="color:var(--ink)"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#ff5d5d"/><path d="M6 17h3l2-7 3 13 3-16 3 12 2-5h4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>BrytLab</a>
-  <a class="hide" href="#features">Features</a><a class="hide" href="#how">How it works</a><a class="hide" href="#faq">FAQ</a>
+  <a class="hide" href="#faq">FAQ</a>
   <span class="off-ok" id="offok" hidden title="Saved on this device: opens without internet">&#9679; Offline ready</span>
   <button class="inst" id="install" hidden>Install app</button>
   <dialog class="howto" id="howto" aria-labelledby="howtoT"><h2 id="howtoT">Install BrytLab</h2><p class="sub" style="margin:0">Put BrytLab on your home screen. It opens like an app and works with no internet.</p><ol id="howtoSteps"></ol><div class="row2"><button id="howtoOk" class="big" style="min-height:46px">Got it</button></div></dialog>
@@ -182,12 +190,13 @@ footer a{color:var(--ink)}
 <section class="hero" id="top"><div class="in">
   <div>
     <span class="pill"><i></i>Free for producers and music directors</span>
-    <h1>Hear every layer. <span>Rebuild any beat.</span></h1>
-    <p class="lead">Drop in a song and BrytLab finds the tempo, the key, the groove and the exact kind of keyboard sound, even layered ones like a grand piano with a warm pad. Then it writes a band sheet your players can use tonight.</p>
+    <h1>Know any song <span>in one tap.</span></h1>
+    <p class="lead">Choose a song. BrytLab tells you the tempo, key, groove and keyboard sound, and writes a band sheet you can share.</p>
     <div class="ctas">
-      <label class="btn big primary">Analyse a song<input type="file" id="file2" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.mp4,.mov,.webm"></label>
+      <label class="btn big primary">Choose a song<input type="file" id="file2" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.mp4,.mov,.webm"></label>
       <button class="big ghost" id="demo">&#9654; Try the demo</button>
     </div>
+    <ol class="mini"><li><b>1</b>Choose a song</li><li><b>2</b>Wait a few seconds</li><li><b>3</b>Share the band sheet</li></ol>
     <p id="inappTip" class="match" style="margin:14px 0 0;max-width:560px" hidden>You're in an app's built-in browser, which may not let you pick songs. Tap the menu and choose <b>Open in Chrome</b> (or Safari) for uploads.</p>
     <div class="trust"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>No sign-up</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Your audio never leaves your device</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Works offline</span></div>
   </div>
@@ -198,25 +207,15 @@ footer a{color:var(--ink)}
   </div>
 </div></section>
 
-<section id="features"><div class="wrapx">
-  <p class="kick">What you get</p>
-  <h2 class="big2">From a song to a rehearsal plan in under a minute</h2>
-  <p class="intro">Built for the people who have to turn a recording into a live band or a fresh production, fast.</p>
-  <div class="feats">
-    <div class="feat"><div class="ic" style="background:rgba(255,181,71,.14);color:#ffb547"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v8M11 5v8M15 5v8M19 5v8"/></svg></div><div class="who">For keyboardists</div><h3>Name that keys sound</h3><p>24 tones modelled on classic Korg, Yamaha and Nord sounds, from grands, Rhodes and Wurli to B3, pads, choir and brass, plus duals. Teach it your own patches too.</p></div>
-    <div class="feat"><div class="ic" style="background:rgba(95,212,196,.14);color:#5fd4c4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="4" height="4" rx="1"/><rect x="10" y="4" width="4" height="4" rx="1"/><rect x="17" y="10" width="4" height="4" rx="1"/><rect x="3" y="16" width="4" height="4" rx="1"/><rect x="10" y="16" width="4" height="4" rx="1"/></svg></div><div class="who">For producers</div><h3>Rebuild the beat</h3><p>BPM, swing and a 16-step grid of kick, snare, hats, bass and chords, ready to copy into your DAW.</p></div>
-    <div class="feat"><div class="ic" style="background:rgba(255,93,93,.14);color:#ff5d5d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></div><div class="who">For music directors</div><h3>Band sheet in one tap</h3><p>Tempo, key, the chords in the key and every player's part and sound. Paste it straight into the band chat.</p></div>
-    <div class="feat"><div class="ic" style="background:rgba(143,156,255,.14);color:#8f9cff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h5M10 7h11M3 12h9M14 12h7M3 17h3M8 17h13"/></svg></div><div class="who">For arrangers</div><h3>Map the whole song</h3><p>Analyse up to 5 minutes and see what plays in each part: who comes in at the intro, the verse and the drop.</p></div>
-  </div>
-</div></section>
+
 
 <section id="lab"><div class="app">
-<div class="labhead"><div><p class="kick">The lab</p><h2 class="big2" style="margin:0">Open a song and analyse it</h2></div><p>Select up to 5 minutes on the waveform, press Analyse, and every panel below fills in.</p></div>
+<div class="labhead"><div><p class="kick">Results</p><h2 class="big2" style="margin:0">Your song at a glance</h2></div><p>Choose a song and the answers appear here. To check another part, drag on the waveform and press Analyse this part.</p></div>
 <header>
   <span class="fname" id="fname" style="margin-right:auto">No song open</span>
   <label class="btn">Open song<input type="file" id="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.mp4,.mov,.webm"></label>
   <button id="play" disabled>&#9654; Play</button>
-  <button id="go" class="primary" disabled>Analyse section</button>
+  <button id="go" disabled>Analyse this part</button>
 </header>
 
 <div class="read" aria-live="polite">
@@ -227,12 +226,18 @@ footer a{color:var(--ink)}
   <div><small>Section</small><b id="rSel">0:00–0:00</b><em id="rSel2">drag on the waveform</em></div>
 </div>
 
+<div class="quick" id="quick" hidden>
+  <div class="qparts"><span class="empty">Heard:</span> <span id="qParts"></span></div>
+  <div class="row2"><button id="qCopy" class="primary">Copy band sheet</button><button id="qShare" hidden>Share</button><button id="qMore">See all details</button><span id="qMsg" class="empty" style="font-size:14px" role="status"></span></div>
+</div>
+
 <div class="tracks" id="drop">
   <div class="heads"><div>Time</div><div class="t"><i></i>Song<span class="empty" style="font-size:12px;font-weight:400">Stereo mix</span></div><div>Bars</div></div>
   <div class="fig" id="fig" aria-label="Song waveform. Drag to select the section to analyse."><canvas id="wave"></canvas></div>
 </div>
 <div class="status"><span id="status">Open or drop a song or video file (MP3, M4A, WAV, MP4 and more). Everything stays on your device and works offline.</span><div class="prog"><i id="pbar"></i></div></div>
 
+<details class="more" id="more"><summary>All details: layers, groove grid, keys sound, band sheet, song map and my tones</summary>
 <div class="grid">
   <section class="card s12">
     <h2>Layers in this section</h2>
@@ -296,29 +301,18 @@ footer a{color:var(--ink)}
     <div class="row2" style="margin-top:12px"><button id="tExport" disabled>Share my tones (file)</button><label class="btn" for="tImport">Import tones</label><input id="tImport" type="file" accept=".json,application/json" hidden><span class="empty" style="font-size:13px">Send the file to your band so everyone has the same library.</span></div>
   </section>
 </div>
+</details>
 </div></section>
 
-<section id="how"><div class="wrapx">
-  <p class="kick">How it works</p>
-  <h2 class="big2">Three steps, no learning curve</h2>
-  <div class="steps" style="margin-top:28px">
-    <div class="step"><b class="n">1</b><h3>Open a song</h3><p>MP3, WAV, M4A or OGG from your phone or computer. Or press Try the demo to see it in action.</p></div>
-    <div class="step"><b class="n">2</b><h3>Pick the part</h3><p>Drag across the waveform, up to 5 minutes. For the keys sound, an intro or a part without singing works best.</p></div>
-    <div class="step"><b class="n">3</b><h3>Share the results</h3><p>Copy the band sheet to your group chat, or use the groove grid to rebuild the beat in your DAW.</p></div>
-  </div>
-</div></section>
 
-<section><div class="wrapx" style="padding-top:0">
-  <div class="privacy">
-    <div><p class="kick">Private by design</p><h2 class="big2">Your music never leaves your device</h2><p class="intro" style="margin:0">BrytLab listens inside your browser. There's no upload, no account and no server, so unreleased songs and client work stay yours.</p></div>
-    <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Runs fully in your browser</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Loads with no internet after your first visit, and installs like an app</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Free to use, no sign-up</li></ul>
-  </div>
-</div></section>
+
+
 
 <section id="faq"><div class="wrapx" style="padding-top:0">
   <p class="kick">FAQ</p>
   <h2 class="big2">Good to know</h2>
   <div class="faq">
+    <details><summary>How do I find the BPM and key of a song?</summary><p>Press <b>Choose a song</b> and pick an MP3, M4A, WAV or video file. In a few seconds BrytLab shows the tempo in BPM, the key and its relative key, the drum groove and the keyboard sound, and writes a band sheet you can share. To check another part, such as the chorus, drag on the waveform and press <b>Analyse this part</b>.</p></details>
     <details><summary>How accurate is it?</summary><p>Tempo, key and the drum pattern are usually reliable on clear sections. Naming the keyboard sound is an informed guess from how the notes strike, fade and spread in stereo, so always confirm by ear. Busy mixes, heavy reverb, vocals and guitars can blur the result.</p></details>
     <details><summary>Can it name the exact keyboard or preset?</summary><p>It names one of 24 tone types modelled on classic Korg, Yamaha and Nord sounds (for example a Wurlitzer, a DX7-style FM piano or a B3 organ on fast rotary) and shows where to find that kind of sound on Nord, Yamaha and Korg keyboards. It can't tell which brand made a recording. For exact patch names, teach BrytLab your own patches under <b>My tones</b>: it then looks for them in every song.</p></details>
     <details><summary>Which instruments does it detect?</summary><p>Lead vocal; 24 keyboard and synth tones (grand, upright, house and electric grand pianos, Rhodes, Wurlitzer, FM piano, clav, harpsichord, four organs, pads, synth strings, strings, choir, brass, synth brass, bells, plucks and leads) and their layers; bass (plucked, 808 or sub); kick, snare or clap and hi-hats. Guitars are not identified yet.</p></details>
@@ -548,6 +542,7 @@ function show(out) {
   renderWhere(g, quiet);
 
   $('sheet').classList.remove('empty'); $('sheet').textContent = sheet(out); $('copy').disabled = false; $('dl').disabled = false; $('copied').textContent = '';
+  quick(out);
 }
 function recipe(g, f) {
   const t = TONE[g.primary.name], s = [`Main sound: ${g.primary.name.toLowerCase()}. ${t ? t.desc : ''}`];
@@ -593,10 +588,24 @@ function sheet({ guess: g, layers, music: m, sections, keysFrom, mine }) {
   L.push('', 'Made with BrytLab. Informed guesses: confirm by ear before rehearsal.');
   return L.join('\n');
 }
-$('copy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText($('sheet').textContent); $('copied').textContent = 'Copied. Paste it into your band chat.'; }
-  catch (e) { const r = document.createRange(); r.selectNodeContents($('sheet')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('copied').textContent = 'Copy was blocked: the sheet is selected, press Ctrl+C or Cmd+C.'; }
+async function copySheet(msg) {
+  try { await navigator.clipboard.writeText($('sheet').textContent); msg.textContent = 'Copied. Paste it into your band chat.'; }
+  catch (e) { $('more').open = true; const r = document.createRange(); r.selectNodeContents($('sheet')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = 'Copy was blocked: the sheet is selected, press Ctrl+C or Cmd+C.'; }
+}
+$('copy').addEventListener('click', () => copySheet($('copied')));
+$('qCopy').addEventListener('click', () => copySheet($('qMsg')));
+$('qShare').hidden = !navigator.share;
+$('qShare').addEventListener('click', async () => {
+  try { await navigator.share({ title: 'BrytLab band sheet', text: $('sheet').textContent }); $('qMsg').textContent = ''; }
+  catch (e) { if (e && e.name !== 'AbortError') copySheet($('qMsg')); }
 });
+$('qMore').addEventListener('click', () => { const d = $('more'); d.open = true; d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+function quick({ layers }) {
+  const seen = new Set(), chips = [];
+  layers.filter((l) => l.conf >= 0.35).forEach((l) => { const n = l.kind === 'keys' && SHORT[l.name] ? SHORT[l.name] : l.name; if (seen.has(n)) return; seen.add(n); chips.push(`<span class="chip" style="color:var(${KC[l.kind]})">${esc(n)}</span>`); });
+  $('qParts').innerHTML = chips.join('') || '<span class="empty">no clear parts in this section</span>';
+  $('qMsg').textContent = ''; $('quick').hidden = false;
+}
 $('dl').addEventListener('click', () => {
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([$('sheet').textContent], { type: 'text/plain' })); a.download = `BrytLab sheet - ${(fileName || 'song').replace(/\.[^.]+$/, '')}.txt`; document.body.appendChild(a); a.click(); a.remove(); $('copied').textContent = 'Saved to your downloads.'; }
   catch (e) { $('copied').textContent = 'Saving is blocked here. Use Copy instead.'; }
