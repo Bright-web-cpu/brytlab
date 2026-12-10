@@ -104,6 +104,7 @@ details.more>summary{cursor:pointer;list-style:none;display:flex;align-items:cen
 .lsrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 0;color:var(--mute);font-size:15px}.lsrow button{min-height:42px}
 .lsbox{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px;display:grid;gap:10px}
 .lsbox .top{display:flex;align-items:center;gap:10px}.lsbox .top b{font-size:18px;margin-right:auto}
+#vox[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
 #lsMic.on,#lsTab.on{background:var(--acc);border-color:var(--acc);color:#fff}#lsTime{font-size:14px;color:var(--mute)}
 details.more>summary::-webkit-details-marker{display:none}details.more>summary::after{content:"+";color:var(--acc);font-size:24px;line-height:1}details.more[open]>summary::after{content:"\2013"}
 .tips{list-style:none;padding:0;margin:0}.tips li{padding:8px 0;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}.tips b{color:var(--ink)}
@@ -224,6 +225,8 @@ footer a{color:var(--ink)}
   <span class="fname" id="fname" style="margin-right:auto">No song open</span>
   <label class="btn">Open song<input type="file" id="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.mp4,.mov,.webm"></label>
   <button id="play" disabled>&#9654; Play</button>
+  <button id="vox" aria-pressed="false" disabled>Remove vocals</button>
+  <button id="voxSave" hidden>Save without vocals</button>
 </header>
 
 <div class="lsbox" id="lsBox" hidden>
@@ -332,6 +335,7 @@ footer a{color:var(--ink)}
     <details><summary>Can it name the exact keyboard or preset?</summary><p>It names one of 24 tone types modelled on classic Korg, Yamaha and Nord sounds (for example a Wurlitzer, a DX7-style FM piano or a B3 organ on fast rotary) and shows where to find that kind of sound on Nord, Yamaha and Korg keyboards. It can't tell which brand made a recording. For exact patch names, teach BrytLab your own patches under <b>My tones</b>: it then looks for them in every song.</p></details>
     <details><summary>Which instruments does it detect?</summary><p>Lead vocal; 24 keyboard and synth tones (grand, upright, house and electric grand pianos, Rhodes, Wurlitzer, FM piano, clav, harpsichord, four organs, pads, synth strings, strings, choir, brass, synth brass, bells, plucks and leads) and their layers; bass (plucked, 808 or sub); kick, snare or clap and hi-hats. Guitars are not identified yet.</p></details>
     <details><summary>My song won't open on my phone. What can I do?</summary><p>Open BrytLab in the phone's own browser (Chrome on Android, Safari on iPhone), not the browser inside WhatsApp, Facebook or Instagram. Then pick a song file: MP3, M4A, WAV or a video file such as MP4. On iPhone, MP3 or M4A work best. Songs inside Spotify, Apple Music, Boomplay or Audiomack are locked, so no website can open them; use a downloaded file instead.</p></details>
+    <details><summary>Can BrytLab take the vocals out of a song?</summary><p>Yes, mostly. Open a stereo song file, choose the part you want, and press <b>Remove vocals</b>. BrytLab cancels what sits in the middle of the mix, which is usually the lead singer, and keeps the bass and kick. Backing vocals and vocal echo may stay faintly, and anything else in the middle gets a little quieter. Press <b>Save without vocals</b> to keep that part as a WAV file. It can't work on one-channel (mono) recordings, such as songs heard through the microphone.</p></details>
     <details><summary>Can BrytLab listen to a song that is playing?</summary><p>Yes. Press <b>Listen</b> and play the song on a speaker near your phone or computer: BrytLab hears it through the microphone, in real time, for 30 seconds or up to 5 minutes. Pause other music on the same device first. On a computer with Chrome or Edge you can also press <b>Listen to a browser tab</b> and pick the tab the song is playing in, with <b>Also share tab audio</b> switched on: the recording is clean and silent. Nothing is uploaded or saved, and it works offline. A song file still gives the most accurate results.</p></details>
     <details><summary>Does it work offline?</summary><p>Yes. Open BrytLab once with internet and it saves itself on your device; after that it loads and analyses with no connection at all. Press <b>Install app</b> at the top to add it to your home screen or desktop (on iPhone: Share, then Add to Home Screen). You can also download the offline copy below.</p></details>
   </div>
@@ -353,6 +357,7 @@ const KC = { voice: '--voice', keys: '--keys', bass: '--bass', drums: '--drums' 
 const KN = { voice: 'Vocal', keys: 'Keys', bass: 'Bass', drums: 'Drums' };
 const ROWC = ['--drums', '--drums', '--drums', '--bass', '--keys'];
 let buf = null, sel = [0, 0], peaks = null, ctx = null, src = null, worker = null, res = null, resSel = null, playT0 = 0, raf = 0, fileName = '';
+let voxOn = false, voxBuf = null, voxKey = '', voxFor = null, voxJob = null;
 const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
 const css = (v) => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
 const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
@@ -411,7 +416,7 @@ function draw() {
   if (src) { const t = sel[0] + (ctx.currentTime - playT0); g.fillStyle = css('--ink'); g.fillRect(X(t), RU, 2, H - RU); }
 }
 const ro = new ResizeObserver(draw); ro.observe(fig);
-function updSel() { $('rSel').textContent = buf ? `${fmt(sel[0])}–${fmt(sel[1])}` : '0:00–0:00'; $('rSel2').textContent = buf ? `${Math.round(sel[1] - sel[0])} s selected` : 'drag on the waveform'; draw(); }
+function updSel() { try { voxUI(); } catch (e) {} $('rSel').textContent = buf ? `${fmt(sel[0])}–${fmt(sel[1])}` : '0:00–0:00'; $('rSel2').textContent = buf ? `${Math.round(sel[1] - sel[0])} s selected` : 'drag on the waveform'; draw(); }
 
 let dragging = null;
 const tAt = (e) => { const r = fig.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * buf.duration; };
@@ -461,7 +466,7 @@ function setBuf(b, name) {
   for (let i = 0; i < bins; i++) { let m = 0; for (let j = i * step; j < (i + 1) * step && j < ch.length; j += 8) m = Math.max(m, Math.abs(ch[j]), Math.abs(ch2[j])); peaks[i] = m; mx = Math.max(mx, m); }
   peaks = peaks.map((v) => v / (mx || 1));
   const d = buf.duration; sel = [0, Math.min(d, MAXSEL)];
-  res = null; $('play').disabled = false; $('go').disabled = false; updSel();
+  res = null; $('play').disabled = false; $('go').disabled = false; voxOn = false; voxBuf = null; $('vox').disabled = false; voxUI(); updSel();
   $('rBpm2').textContent = `${fmt(d)} song loaded`;
   setStatus(d > MAXSEL ? 'The first 5 minutes are selected. Drag to choose another part, then press Analyse this part.' : 'The whole song is selected. Press Analyse this part, or drag to pick a part.', 0);
 }
@@ -470,8 +475,129 @@ function stop() { try { src && src.stop(); } catch (e) {} src = null; cancelAnim
 function tick() { if (!src) return; draw(); raf = requestAnimationFrame(tick); }
 $('play').addEventListener('click', async () => {
   if (!buf) return; if (src) { stop(); return; }
-  try { await ctx.resume(); src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.onended = () => stop(); src.start(0, sel[0], sel[1] - sel[0]); playT0 = ctx.currentTime; $('play').innerHTML = '&#9632; Stop'; tick(); }
+  let b = buf, at = sel[0], len = sel[1] - sel[0];
+  if (voxOn) { b = await voxGet(); if (!b) return; at = 0; len = b.duration; }
+  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume(); src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.onended = () => stop(); src.start(0, at, len); playT0 = ctx.currentTime; $('play').innerHTML = '&#9632; Stop'; tick(); }
   catch (e) { setStatus('Playback was blocked by the browser.'); }
+});
+
+// ---------- Remove vocals: cancel what sits in the centre of the stereo mix, keep bass and kick ----------
+// Vocal remover core: spectral centre cancellation. Pure function, no closures (runs in a Worker via toString()).
+function voxCore(L, R, sr, prog, opt) {
+  opt = opt || {};
+  const N = 4096, H = 1024, n = L.length, half = N / 2, A = opt.smooth === undefined ? 0.55 : opt.smooth;
+  const T0 = opt.t0 === undefined ? 0.55 : opt.t0, T1 = opt.t1 === undefined ? 0.92 : opt.t1, FLOOR = opt.floor === undefined ? 0.06 : opt.floor;
+  const extra = opt.extra || [], outs = [[new Float32Array(n), new Float32Array(n)]].concat(extra.map(() => [new Float32Array(n), new Float32Array(n)]));
+  const ins = [[L, R]].concat(extra);
+  const w = new Float32Array(N); for (let i = 0; i < N; i++) w[i] = Math.sqrt(0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
+  const re = new Float64Array(N), im = new Float64Array(N), g = new Float32Array(half + 1);
+  const sL = new Float64Array(half + 1), sR = new Float64Array(half + 1), sX = new Float64Array(half + 1);
+  const kLo = Math.round(100 * N / sr), kLo2 = Math.round(170 * N / sr);
+  function fft(re, im) {
+    const n = re.length;
+    for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+    for (let len = 2; len <= n; len <<= 1) {
+      const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+      for (let i = 0; i < n; i += len) {
+        let cr = 1, ci = 0;
+        for (let k = 0; k < len / 2; k++) {
+          const a = i + k, b = a + len / 2, xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+          re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+          const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+        }
+      }
+    }
+  }
+  const frames = Math.ceil((n + N) / H); let f = 0;
+  for (let pos = H - N; pos < n; pos += H, f++) {
+    for (let s = 0; s < ins.length; s++) {
+      const [a, b] = ins[s];
+      for (let i = 0; i < N; i++) { const j = pos + i, ok = j >= 0 && j < n; re[i] = ok ? a[j] * w[i] : 0; im[i] = ok ? b[j] * w[i] : 0; }
+      fft(re, im);
+      if (s === 0) {
+        for (let k = 0; k <= half; k++) {
+          const k2 = (N - k) % N, ar = re[k], ai = im[k], br = re[k2], bi = im[k2];
+          const lr = (ar + br) / 2, li = (ai - bi) / 2, rr = (ai + bi) / 2, ri = (br - ar) / 2;
+          sL[k] = A * sL[k] + (1 - A) * (lr * lr + li * li); sR[k] = A * sR[k] + (1 - A) * (rr * rr + ri * ri); sX[k] = A * sX[k] + (1 - A) * (lr * rr + li * ri);
+          const sim = 2 * sX[k] / (sL[k] + sR[k] + 1e-12);
+          let m = (sim - T0) / (T1 - T0); m = m < 0 ? 0 : m > 1 ? 1 : m; m = m * m * (3 - 2 * m);
+          let gg = 1 - m * (1 - FLOOR);
+          if (k < kLo) gg = 1; else if (k < kLo2) gg = 1 - (1 - gg) * (k - kLo) / (kLo2 - kLo);
+          g[k] = gg;
+        }
+        // light smoothing across frequency to avoid holes
+        for (let k = 1; k < half; k++) g[k] = Math.min(g[k], 0.25 * g[k - 1] + 0.5 * g[k] + 0.25 * g[k + 1]) * 0.5 + g[k] * 0.5;
+      }
+      for (let k = 0; k <= half; k++) { const k2 = (N - k) % N; re[k] *= g[k]; im[k] *= g[k]; if (k2 !== k) { re[k2] *= g[k]; im[k2] *= g[k]; } }
+      for (let i = 0; i < N; i++) im[i] = -im[i];
+      fft(re, im);
+      const [oa, ob] = outs[s], sc = 0.5 / N;
+      for (let i = 0; i < N; i++) { const j = pos + i; if (j >= 0 && j < n) { oa[j] += re[i] * w[i] * sc; ob[j] -= im[i] * w[i] * sc; } }
+    }
+    if (prog && (f & 127) === 0) prog(f / frames);
+  }
+  return extra.length ? outs : outs[0];
+}
+const voxInFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+function voxUI() {
+  $('vox').setAttribute('aria-pressed', String(voxOn)); $('vox').textContent = voxOn ? 'Vocals removed' : 'Remove vocals';
+  $('voxSave').hidden = !(voxOn && voxBuf && voxFor === buf && voxKey === voxSelKey()) || voxInFrame;
+}
+function voxMsg(t) { setStatus(t, 0); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 6000); }
+const voxSelKey = () => `${sel[0].toFixed(3)}-${sel[1].toFixed(3)}`;
+function runVox(L, R, sr, prog) {
+  return new Promise((ok) => {
+    const local = () => setTimeout(() => ok(voxCore(L, R, sr, prog)), 30);
+    let w = null;
+    try { w = new Worker(URL.createObjectURL(new Blob([voxCore.toString() + '\nonmessage=(e)=>{const o=voxCore(e.data.L,e.data.R,e.data.sr,(p)=>postMessage({p}));postMessage({o},[o[0].buffer,o[1].buffer]);};'], { type: 'text/javascript' }))); } catch (e) { w = null; }
+    if (!w) return local();
+    w.onmessage = (e) => { if (e.data.p !== undefined) prog(e.data.p); else { w.terminate(); ok(e.data.o); } };
+    w.onerror = () => { w.terminate(); local(); };
+    w.postMessage({ L, R, sr });
+  });
+}
+async function voxGet() {
+  const key = voxSelKey();
+  if (voxBuf && voxFor === buf && voxKey === key) return voxBuf;
+  if (voxJob && voxJob.key === key && voxJob.buf === buf) return voxJob.p;
+  const job = { key, buf }; voxJob = job;
+  job.p = (async () => {
+    const sr = buf.sampleRate, a = Math.floor(sel[0] * sr), e = Math.min(buf.length, Math.ceil(sel[1] * sr));
+    const L = buf.getChannelData(0).slice(a, e), R = (buf.numberOfChannels > 1 ? buf.getChannelData(1) : buf.getChannelData(0)).slice(a, e);
+    let m = 0, d = 0; for (let i = 0; i < L.length; i += 4) { const x = L[i] + R[i], y = L[i] - R[i]; m += x * x; d += y * y; }
+    if (d < m * 1e-4) { voxMsg('This recording has one channel (mono), so BrytLab can\'t tell the singer apart from the band. Open a stereo song file to remove vocals.'); return null; }
+    setStatus('Removing the vocals from this part…', 0.04);
+    const o = await runVox(L, R, sr, (p) => setStatus('Removing the vocals from this part…', 0.04 + p * 0.92));
+    if (buf !== job.buf) return null;
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    const b = ctx.createBuffer(2, o[0].length, sr); b.copyToChannel(o[0], 0); b.copyToChannel(o[1], 1);
+    voxBuf = b; voxKey = key; voxFor = buf;
+    setStatus('Vocals removed from this part. Backing vocals and echo may still be faint, and anything else in the centre is a little quieter.', 1);
+    return b;
+  })();
+  try { return await job.p; } finally { if (voxJob === job) voxJob = null; voxUI(); }
+}
+$('vox').addEventListener('click', async () => {
+  if (!buf) return; stop();
+  voxOn = !voxOn; voxUI();
+  if (voxOn) { $('vox').disabled = true; const b = await voxGet(); $('vox').disabled = false; if (!b) { voxOn = false; voxUI(); return; } }
+  $('play').click();
+});
+function wav16(b) {
+  const ch = b.numberOfChannels, n = b.length, sr = b.sampleRate, dv = new DataView(new ArrayBuffer(44 + n * ch * 2)), cs = [];
+  for (let c = 0; c < ch; c++) cs.push(b.getChannelData(c));
+  const str = (o, t) => { for (let i = 0; i < t.length; i++) dv.setUint8(o + i, t.charCodeAt(i)); };
+  str(0, 'RIFF'); dv.setUint32(4, 36 + n * ch * 2, true); str(8, 'WAVEfmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, ch, true);
+  dv.setUint32(24, sr, true); dv.setUint32(28, sr * ch * 2, true); dv.setUint16(32, ch * 2, true); dv.setUint16(34, 16, true); str(36, 'data'); dv.setUint32(40, n * ch * 2, true);
+  let o = 44; for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) { const v = Math.max(-1, Math.min(1, cs[c][i])); dv.setInt16(o, v < 0 ? v * 0x8000 : v * 0x7fff, true); o += 2; }
+  return new Blob([dv.buffer], { type: 'audio/wav' });
+}
+$('voxSave').addEventListener('click', async () => {
+  const b = await voxGet(); if (!b) return;
+  const base = (fileName || 'song').replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 80);
+  const a = document.createElement('a'), url = URL.createObjectURL(wav16(b));
+  a.href = url; a.download = `${base} (no vocals, ${fmt(sel[0]).replace(':', '.')}-${fmt(sel[1]).replace(':', '.')}).wav`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000); setStatus('Saved to your downloads as a WAV file.', 1);
 });
 
 async function renderSel() {

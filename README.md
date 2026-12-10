@@ -13,6 +13,7 @@ Song analysis in the browser for producers and music directors. Open a song (up 
 - a song map of what plays in each 30-second part
 - a band sheet you can copy and share
 - Listen: hears a song playing on a speaker (microphone) or, in Chrome and Edge on a computer, in another browser tab, then analyses it (nothing is uploaded)
+- Remove vocals: plays the chosen part without the lead singer (cancels the centre of a stereo mix, keeps bass and kick) and saves it as a WAV file
 
 ## Screenshots
 
