@@ -55,6 +55,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .heads .t i{display:block;width:28px;height:4px;border-radius:2px;background:var(--wave)}
 .fig{position:relative;height:250px;touch-action:none;cursor:crosshair;background:var(--lane)}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.selbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:12px 0 0}.selbar #go{min-height:46px;padding:0 22px;justify-content:center;text-align:center}
+@media(max-width:600px){.selbar #go{width:100%}}
 .status{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;color:var(--mute);font-size:14px}
 .prog{flex:0 0 200px;height:4px;background:var(--line);border-radius:2px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
@@ -223,7 +225,6 @@ footer a{color:var(--ink)}
   <span class="fname" id="fname" style="margin-right:auto">No song open</span>
   <label class="btn">Open song<input type="file" id="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.mp4,.mov,.webm"></label>
   <button id="play" disabled>&#9654; Play</button>
-  <button id="go" disabled>Analyse this part</button>
 </header>
 
 <div class="ytbox" id="ytBox" hidden>
@@ -253,6 +254,7 @@ footer a{color:var(--ink)}
   <div class="heads"><div>Time</div><div class="t"><i></i>Song<span class="empty" style="font-size:12px;font-weight:400">Stereo mix</span></div><div>Bars</div></div>
   <div class="fig" id="fig" aria-label="Song waveform. Drag to select the section to analyse."><canvas id="wave"></canvas></div>
 </div>
+<div class="selbar"><button id="go" class="primary" disabled>Analyse this part</button><span class="empty" style="font-size:14px">Drag on the waveform to choose a part, such as the chorus.</span></div>
 <div class="status"><span id="status">Open or drop a song or video file (MP3, M4A, WAV, MP4 and more). Everything stays on your device and works offline.</span><div class="prog"><i id="pbar"></i></div></div>
 
 <details class="more" id="more"><summary>All details: layers, groove grid, keys sound, band sheet, song map and my tones</summary>
@@ -1073,7 +1075,7 @@ function setBuf(b, name) {
   const d = buf.duration; sel = [0, Math.min(d, MAXSEL)];
   res = null; $('play').disabled = false; $('go').disabled = false; updSel();
   $('rBpm2').textContent = `${fmt(d)} song loaded`;
-  setStatus(d > MAXSEL ? 'The first 5 minutes are selected. Drag to choose another part, then press Analyse section.' : 'The whole song is selected. Press Analyse section, or drag to pick a part.', 0);
+  setStatus(d > MAXSEL ? 'The first 5 minutes are selected. Drag to choose another part, then press Analyse this part.' : 'The whole song is selected. Press Analyse this part, or drag to pick a part.', 0);
 }
 
 function stop() { try { src && src.stop(); } catch (e) {} src = null; cancelAnimationFrame(raf); $('play').innerHTML = '&#9654; Play'; draw(); }
