@@ -185,9 +185,10 @@ footer a{color:var(--ink)}
     <h1>Hear every layer. <span>Rebuild any beat.</span></h1>
     <p class="lead">Drop in a song and BrytLab finds the tempo, the key, the groove and the exact kind of keyboard sound, even layered ones like a grand piano with a warm pad. Then it writes a band sheet your players can use tonight.</p>
     <div class="ctas">
-      <label class="btn big primary">Analyse a song<input type="file" id="file2" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac"></label>
+      <label class="btn big primary">Analyse a song<input type="file" id="file2" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.mp4,.mov,.webm"></label>
       <button class="big ghost" id="demo">&#9654; Try the demo</button>
     </div>
+    <p id="inappTip" class="match" style="margin:14px 0 0;max-width:560px" hidden>You're in an app's built-in browser, which may not let you pick songs. Tap the menu and choose <b>Open in Chrome</b> (or Safari) for uploads.</p>
     <div class="trust"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>No sign-up</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Your audio never leaves your device</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Works offline</span></div>
   </div>
   <div class="stage" aria-hidden="true">
@@ -213,7 +214,7 @@ footer a{color:var(--ink)}
 <div class="labhead"><div><p class="kick">The lab</p><h2 class="big2" style="margin:0">Open a song and analyse it</h2></div><p>Select up to 5 minutes on the waveform, press Analyse, and every panel below fills in.</p></div>
 <header>
   <span class="fname" id="fname" style="margin-right:auto">No song open</span>
-  <label class="btn">Open song<input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac"></label>
+  <label class="btn">Open song<input type="file" id="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.mp4,.mov,.webm"></label>
   <button id="play" disabled>&#9654; Play</button>
   <button id="go" class="primary" disabled>Analyse section</button>
 </header>
@@ -230,7 +231,7 @@ footer a{color:var(--ink)}
   <div class="heads"><div>Time</div><div class="t"><i></i>Song<span class="empty" style="font-size:12px;font-weight:400">Stereo mix</span></div><div>Bars</div></div>
   <div class="fig" id="fig" aria-label="Song waveform. Drag to select the section to analyse."><canvas id="wave"></canvas></div>
 </div>
-<div class="status"><span id="status">Open or drop a song (MP3, WAV, M4A, OGG). Everything stays on your device and works offline.</span><div class="prog"><i id="pbar"></i></div></div>
+<div class="status"><span id="status">Open or drop a song or video file (MP3, M4A, WAV, MP4 and more). Everything stays on your device and works offline.</span><div class="prog"><i id="pbar"></i></div></div>
 
 <div class="grid">
   <section class="card s12">
@@ -287,7 +288,7 @@ footer a{color:var(--ink)}
       <input id="tName" placeholder="Patch name, e.g. White Grand" maxlength="60" aria-label="Patch name">
       <select id="tBrand" class="sel" aria-label="Keyboard brand"><option>Nord</option><option>Yamaha</option><option>Korg</option><option>Roland</option><option>Casio</option><option>Kurzweil</option><option>Other</option></select>
       <button id="tRec">&#9679; Record 10 s</button>
-      <label class="btn" for="tFile">Upload recording</label><input id="tFile" type="file" accept="audio/*" hidden>
+      <label class="btn" for="tFile">Upload recording</label><input id="tFile" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.mp4,.mov,.webm" hidden>
     </div>
     <p id="tStatus" class="sub" style="margin:0 0 10px" role="status"></p>
     <div id="tMatch"></div>
@@ -321,6 +322,7 @@ footer a{color:var(--ink)}
     <details><summary>How accurate is it?</summary><p>Tempo, key and the drum pattern are usually reliable on clear sections. Naming the keyboard sound is an informed guess from how the notes strike, fade and spread in stereo, so always confirm by ear. Busy mixes, heavy reverb, vocals and guitars can blur the result.</p></details>
     <details><summary>Can it name the exact keyboard or preset?</summary><p>It names one of 24 tone types modelled on classic Korg, Yamaha and Nord sounds (for example a Wurlitzer, a DX7-style FM piano or a B3 organ on fast rotary) and shows where to find that kind of sound on Nord, Yamaha and Korg keyboards. It can't tell which brand made a recording. For exact patch names, teach BrytLab your own patches under <b>My tones</b>: it then looks for them in every song.</p></details>
     <details><summary>Which instruments does it detect?</summary><p>Lead vocal; 24 keyboard and synth tones (grand, upright, house and electric grand pianos, Rhodes, Wurlitzer, FM piano, clav, harpsichord, four organs, pads, synth strings, strings, choir, brass, synth brass, bells, plucks and leads) and their layers; bass (plucked, 808 or sub); kick, snare or clap and hi-hats. Guitars are not identified yet.</p></details>
+    <details><summary>My song won't open on my phone. What can I do?</summary><p>Open BrytLab in the phone's own browser (Chrome on Android, Safari on iPhone), not the browser inside WhatsApp, Facebook or Instagram. Then pick a song file: MP3, M4A, WAV or a video file such as MP4. On iPhone, MP3 or M4A work best. Songs inside Spotify, Apple Music, Boomplay or Audiomack are locked, so no website can open them; use a downloaded file instead.</p></details>
     <details><summary>Does it work offline?</summary><p>Yes. Open BrytLab once with internet and it saves itself on your device; after that it loads and analyses with no connection at all. Press <b>Install app</b> at the top to add it to your home screen or desktop (on iPhone: Share, then Add to Home Screen). You can also download the offline copy below.</p></details>
   </div>
 </div></section>
@@ -1020,12 +1022,34 @@ const drop = $('drop');
 drop.addEventListener('drop', (e) => { const f = e.dataTransfer.files[0]; if (f) load(f); });
 $('file').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) load(f); });
 
-async function load(file) {
-  stop(); fileName = file.name; $('fname').textContent = file.name; setStatus('Decoding audio…', 0.05);
+// ---------- opening songs: works on more phones and older browsers ----------
+const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+const UA = navigator.userAgent, isPhone = /Android|iPhone|iPad|iPod|Mobile/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isApple = /iPhone|iPad|iPod|Macintosh/.test(UA), inApp = /FBAN|FBAV|FB_IAB|Instagram|Snapchat|TikTok|musical_ly|Line\/|; wv\)/i.test(UA);
+function readFile(file) { return file.arrayBuffer ? file.arrayBuffer() : new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsArrayBuffer(file); }); }
+function decodeWith(c, data) { return new Promise((ok, no) => { try { const p = c.decodeAudioData(data, ok, no); if (p && p.then) p.then(ok, no); } catch (e) { no(e); } }); }
+async function decodeFile(file) {
+  const data = await readFile(file);
+  // On phones, decode at 32 kHz: a third less memory than 48 kHz, still clear for listening, plenty for analysis.
+  if (isPhone && OAC) { try { return await decodeWith(new OAC(2, 1, 32000), data.slice(0)); } catch (e) { /* try the normal way below */ } }
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  return decodeWith(ctx, data);
+}
+function openFail(name) {
+  const ext = (String(name).split('.').pop() || '').toLowerCase(), dev = isPhone ? 'phone' : 'browser';
+  if (inApp) return "This app's built-in browser can't open songs. Tap the menu and choose Open in Chrome (or Safari), then try again.";
+  if (isApple && /^(opus|ogg|oga|webm|weba)$/.test(ext)) return `iPhone and Safari can't open .${ext} files. Use an MP3 or M4A copy of the song.`;
+  return `This ${dev} could not open that file. Try an MP3, M4A or WAV copy of the song.`;
+}
+if (inApp) $('inappTip').hidden = false;
+async function load(file, auto = true) {
+  stop(); fileName = file.name; $('fname').textContent = file.name;
+  setStatus(file.size > 60e6 ? 'Opening a large file. This can take a while on a phone…' : 'Opening the song…', 0.05);
   let b;
-  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); b = await ctx.decodeAudioData(await file.arrayBuffer()); }
-  catch (err) { buf = null; setStatus('This file could not be decoded. Try an MP3 or WAV.', 0); updSel(); return; }
+  try { b = await decodeFile(file); if (!b || !b.length) throw new Error('empty'); }
+  catch (err) { buf = null; setStatus(openFail(file.name), 0); updSel(); return; }
   setBuf(b, file.name);
+  if (auto) setTimeout(() => $('go').click(), 60); // start right away; pick another part and press Analyse to compare
 }
 function setBuf(b, name) {
   stop(); buf = b; fileName = name; $('fname').textContent = name;
@@ -1048,7 +1072,7 @@ $('play').addEventListener('click', async () => {
 });
 
 async function renderSel() {
-  const len = sel[1] - sel[0], off = new OfflineAudioContext(2, Math.ceil(len * SR), SR);
+  const len = sel[1] - sel[0], off = new OAC(2, Math.ceil(len * SR), SR);
   const s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start(0, sel[0], len);
   const r = await off.startRendering();
   return [r.getChannelData(0), r.numberOfChannels > 1 ? r.getChannelData(1) : r.getChannelData(0)];
@@ -1297,7 +1321,7 @@ function showMatch(out, quiet) {
     : '<div class="match">None of your saved tones sound close to the keys in this section.</div>';
 }
 async function toMono22(audioBuf, maxSec = 30) {
-  const len = Math.min(audioBuf.duration, maxSec), off = new OfflineAudioContext(2, Math.ceil(len * SR), SR);
+  const len = Math.min(audioBuf.duration, maxSec), off = new OAC(2, Math.ceil(len * SR), SR);
   const s = off.createBufferSource(); s.buffer = audioBuf; s.connect(off.destination); s.start(0, 0, len);
   const r = await off.startRendering(), l = r.getChannelData(0), rr = r.getChannelData(1);
   let diff = 0, tot = 0; for (let i = 0; i < l.length; i += 7) { diff += Math.abs(l[i] - rr[i]); tot += Math.abs(l[i]) + Math.abs(rr[i]); }
@@ -1323,8 +1347,8 @@ async function teach(audioBuf, how) {
 $('tFile').addEventListener('change', async (e) => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
   tStatus('Decoding the recording…');
-  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); const b = await ctx.decodeAudioData(await file.arrayBuffer()); await teach(b, 'file'); }
-  catch (err) { tStatus('This file could not be decoded. Try an MP3 or WAV.'); }
+  let b; try { b = await decodeFile(file); } catch (err) { tStatus(openFail(file.name)); return; }
+  await teach(b, 'file');
 });
 let recState = null;
 $('tRec').addEventListener('click', async () => {
