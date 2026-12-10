@@ -1,6 +1,6 @@
 /* BrytLab offline cache: the app opens from this cache when there is no connection (or a very slow one),
    and refreshes it whenever the network answers. Bump VERSION on each release. */
-const VERSION = 'brytlab-v21';
+const VERSION = 'brytlab-v22';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const PAGE = './index.html';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@500&family=Unbounded:wght@600;800&display=swap';
@@ -28,6 +28,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   if (req.headers.has('range') || /\.mp4$/.test(new URL(req.url).pathname)) return; // video streams straight from the network
+  if (/^\/api\//.test(new URL(req.url).pathname)) return; // song naming always asks the server
   const u = new URL(req.url);
   if (req.mode === 'navigate') {
     // Fresh page from the network when it answers within 2.5 s (so updates show at once); otherwise, or offline, the saved copy.
