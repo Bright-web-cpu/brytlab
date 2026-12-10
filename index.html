@@ -1264,9 +1264,9 @@ function ytApi() {
   return ytApiP;
 }
 const ytHowText = () => 'Move the video to the part you want, such as the chorus. A quick listen takes 30 seconds, enough for tempo, key, groove and the keyboard sound. ' + (canTab
-  ? 'Press Listen, then choose Share with "Also share tab audio" switched on.'
-  : isPhone ? 'BrytLab listens through the microphone, so turn the volume up, or play the song on a speaker next to the phone.'
-  : 'This browser can\'t record a tab\'s sound, so BrytLab listens through the microphone. Turn the volume up, or use Chrome or Edge for a clean recording.');
+  ? 'Press Listen, then choose Share with "Also share tab audio" switched on. BrytLab records only this tab, and silently, so music you are playing elsewhere is not disturbed.'
+  : isPhone ? 'BrytLab listens through the microphone, so pause any other music first and turn the volume up, or play the song on a speaker next to the phone.'
+  : 'This browser can\'t record a tab\'s sound, so BrytLab listens through the microphone. Pause any other music and turn the volume up, or use Chrome or Edge for a clean, silent recording.');
 function ytReadyUI() {
   ytOk = true; try { const d = yt.getVideoData && yt.getVideoData(); if (d && d.title) ytTitle = d.title; } catch (e) {}
   $('ytTitle').textContent = ytTitle; $('ytListen').disabled = !(canTab || canMic); ytMsg(canTab || canMic ? '' : 'This browser can\'t record sound. Open BrytLab in Chrome, Edge or Safari.');
@@ -1303,7 +1303,7 @@ async function ytListen(mode) {
   try {
     if (mode === 'mic') stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
     else {
-      const o = { video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, selfBrowserSurface: 'include', surfaceSwitching: 'exclude', systemAudio: 'exclude' };
+      const o = { video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, suppressLocalAudioPlayback: true }, selfBrowserSurface: 'include', surfaceSwitching: 'exclude', systemAudio: 'exclude' };
       if (mode === 'here') o.preferCurrentTab = true;
       stream = await navigator.mediaDevices.getDisplayMedia(o);
     }
@@ -1313,6 +1313,7 @@ async function ytListen(mode) {
   }
   if (!stream.getAudioTracks().length) { stream.getTracks().forEach((t) => t.stop()); $('ytMic').hidden = !canMic; ytMsg('No sound came through. Press Listen again and switch on "Also share tab audio" before you press Share.'); return; }
   $('ytMic').hidden = true;
+  let silent = false; try { silent = mode !== 'mic' && !!stream.getAudioTracks()[0].getSettings().suppressLocalAudioPlayback; } catch (e) {}
   stop();
   ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
   const srcN = ctx.createMediaStreamSource(new MediaStream(stream.getAudioTracks())), proc = ctx.createScriptProcessor(4096, 2, 2), mute = ctx.createGain(); mute.gain.value = 0;
@@ -1331,8 +1332,8 @@ async function ytListen(mode) {
   const btn = mode === 'tab' ? $('ytTab') : $('ytListen'), label = btn.innerHTML; $('ytMic').hidden = true;
   btn.innerHTML = '&#9632; Stop and analyse'; btn.classList.add('on');
   const timer = setInterval(() => { $('ytTime').textContent = `${fmt(Math.min(limit, (Date.now() - t0) / 1000))} of ${fmt(limit)}`; }, 250);
-  ytMsg(mode === 'tab' ? 'Listening to the other tab. Play the song there, then come back and press Stop and analyse.'
-    : `Listening${mode === 'mic' ? ' through the microphone' : ''}. ${plays ? 'If the video doesn\'t start, press play on it. ' : 'Play the song now. '}${limit < MAXSEL ? `It stops by itself after ${limit < 60 ? limit + ' seconds' : fmt(limit)}, or press Stop and analyse sooner.` : 'Press Stop and analyse when you have the part you need.'}`);
+  ytMsg(mode === 'tab' ? `Listening to the other tab. Play the song there${silent ? ' (it stays silent while BrytLab records)' : ''}, then come back and press Stop and analyse.`
+    : `Listening${mode === 'mic' ? ' through the microphone: keep other music paused' : silent ? ' silently: you won\'t hear the video, and your own music stays as it is' : ''}. ${plays ? 'If the video doesn\'t start, press play on it. ' : 'Play the song now. '}${limit < MAXSEL ? `It stops by itself after ${limit < 60 ? limit + ' seconds' : fmt(limit)}, or press Stop and analyse sooner.` : 'Press Stop and analyse when you have the part you need.'}`);
   ytRec = { finish: async (why) => {
     const st = ytRec; ytRec = null; if (!st) return;
     clearInterval(timer); try { proc.disconnect(); srcN.disconnect(); } catch (e) {} stream.getTracks().forEach((t) => t.stop());
