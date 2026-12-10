@@ -98,6 +98,12 @@ ol{padding-left:1.2em;margin:0}ol li{margin:5px 0;font-size:15px}
 .mini{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;margin:16px 0 0;color:#c4cad2;font-weight:600;font-size:15px}.mini li{display:flex;align-items:center;gap:8px}.mini b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(255,93,93,.16);color:var(--acc);font-size:13px}
 .quick{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0;display:grid;gap:12px}.qparts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}#qParts{display:contents}
 details.more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:800;font-size:16px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--pan);margin:0 0 14px}
+.ytform{display:flex;gap:8px;margin:14px 0 0;max-width:520px}.ytform input{flex:1;font:500 15px Manrope,sans-serif;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--pan2);color:var(--ink)}.ytform button{min-height:46px}
+.ytbox{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px}
+.ytv{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}.ytv iframe,.ytv>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ytc{display:grid;gap:10px;align-content:start}.ytc b{font-size:18px;line-height:1.3}.ytc .ytform{margin:0;max-width:none}.ytc .ytform input{min-height:40px;font-size:14px}.ytc .ytform button{min-height:40px}
+#ytListen.on{background:var(--acc);border-color:var(--acc);color:#fff}#ytTime{font-size:14px;color:var(--mute)}
+@media(max-width:760px){.ytbox{grid-template-columns:1fr}}
 details.more>summary::-webkit-details-marker{display:none}details.more>summary::after{content:"+";color:var(--acc);font-size:24px;line-height:1}details.more[open]>summary::after{content:"\2013"}
 .tips{list-style:none;padding:0;margin:0}.tips li{padding:8px 0;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}.tips b{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}}
@@ -197,6 +203,7 @@ footer a{color:var(--ink)}
       <label class="btn big primary">Choose a song<input type="file" id="file2" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.mp4,.mov,.webm"></label>
       <button class="big ghost" id="demo">&#9654; Try the demo</button>
     </div>
+    <form class="ytform" id="ytForm" novalidate><input id="ytUrl" type="url" inputmode="url" autocomplete="off" placeholder="Or paste a YouTube link" aria-label="YouTube link"><button type="submit">Listen</button></form>
     <ol class="mini"><li><b>1</b>Choose a song</li><li><b>2</b>Wait a few seconds</li><li><b>3</b>Share the band sheet</li></ol>
     <p id="inappTip" class="match" style="margin:14px 0 0;max-width:560px" hidden>You're in an app's built-in browser, which may not let you pick songs. Tap the menu and choose <b>Open in Chrome</b> (or Safari) for uploads.</p>
     <div class="trust"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>No sign-up</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Your audio never leaves your device</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Works offline</span></div>
@@ -219,6 +226,16 @@ footer a{color:var(--ink)}
   <button id="go" disabled>Analyse this part</button>
 </header>
 
+<div class="ytbox" id="ytBox" hidden>
+  <div class="ytv"><div id="ytPlayer"></div></div>
+  <div class="ytc">
+    <b id="ytTitle">YouTube</b>
+    <p class="sub" id="ytHow" style="margin:0"></p>
+    <div class="row2"><button id="ytListen" class="primary" disabled>&#9679; Listen and analyse</button><button id="ytTab" hidden>Listen to another tab</button><a id="ytOpen" href="#" target="_blank" rel="noopener" hidden>Open on YouTube</a><span id="ytTime" class="mono"></span></div>
+    <p id="ytMsg" class="match" role="status" style="margin:0" hidden></p>
+    <form class="ytform" id="ytForm2" novalidate><input id="ytUrl2" type="url" inputmode="url" autocomplete="off" placeholder="Paste another YouTube link" aria-label="Another YouTube link"><button type="submit">Load</button></form>
+  </div>
+</div>
 <div class="read" aria-live="polite">
   <div><small>Tempo</small><b id="rBpm">--- BPM</b><em id="rBpm2">open a song to start</em></div>
   <div><small>Key</small><b id="rKey">---</b><em id="rKey2">&nbsp;</em></div>
@@ -318,6 +335,7 @@ footer a{color:var(--ink)}
     <details><summary>Can it name the exact keyboard or preset?</summary><p>It names one of 24 tone types modelled on classic Korg, Yamaha and Nord sounds (for example a Wurlitzer, a DX7-style FM piano or a B3 organ on fast rotary) and shows where to find that kind of sound on Nord, Yamaha and Korg keyboards. It can't tell which brand made a recording. For exact patch names, teach BrytLab your own patches under <b>My tones</b>: it then looks for them in every song.</p></details>
     <details><summary>Which instruments does it detect?</summary><p>Lead vocal; 24 keyboard and synth tones (grand, upright, house and electric grand pianos, Rhodes, Wurlitzer, FM piano, clav, harpsichord, four organs, pads, synth strings, strings, choir, brass, synth brass, bells, plucks and leads) and their layers; bass (plucked, 808 or sub); kick, snare or clap and hi-hats. Guitars are not identified yet.</p></details>
     <details><summary>My song won't open on my phone. What can I do?</summary><p>Open BrytLab in the phone's own browser (Chrome on Android, Safari on iPhone), not the browser inside WhatsApp, Facebook or Instagram. Then pick a song file: MP3, M4A, WAV or a video file such as MP4. On iPhone, MP3 or M4A work best. Songs inside Spotify, Apple Music, Boomplay or Audiomack are locked, so no website can open them; use a downloaded file instead.</p></details>
+    <details><summary>Can I analyse a song from YouTube?</summary><p>Yes. Paste the YouTube link and press <b>Listen and analyse</b>. The video plays inside BrytLab while it records the sound, in real time, so stop once you have the part you need (up to 5 minutes). On a computer, use Chrome or Edge and keep <b>Also share tab audio</b> switched on: the recording is clean. Phones and other browsers listen through the microphone, so turn the volume up and expect rougher results. BrytLab never downloads the video; it only hears what plays, and needs internet for YouTube.</p></details>
     <details><summary>Does it work offline?</summary><p>Yes. Open BrytLab once with internet and it saves itself on your device; after that it loads and analyses with no connection at all. Press <b>Install app</b> at the top to add it to your home screen or desktop (on iPhone: Share, then Add to Home Screen). You can also download the offline copy below.</p></details>
   </div>
 </div></section>
@@ -616,6 +634,112 @@ $('dl').addEventListener('click', () => {
 $('file2').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) { goLab(); load(f); } });
 function goLab() { const l = $('lab'); if (l && l.scrollIntoView) l.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
 try { if (window.self !== window.top) $('offline').hidden = true; } catch (e) { $('offline').hidden = true; }
+
+// ---------- YouTube: the video plays here while BrytLab listens (nothing is downloaded) ----------
+const canTab = !isPhone && !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) && /Chrome\//.test(UA);
+const canMic = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+const ytId = (raw) => {
+  const t = String(raw || '').trim(), m = t.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : /^[A-Za-z0-9_-]{11}$/.test(t) ? t : null;
+};
+let yt = null, ytApiP = null, ytRec = null, ytOk = false, ytTitle = 'YouTube video';
+const ytMsg = (t) => { $('ytMsg').textContent = t || ''; $('ytMsg').hidden = !t; };
+function ytApi() {
+  if (window.YT && YT.Player) return Promise.resolve();
+  if (ytApiP) return ytApiP;
+  ytApiP = new Promise((ok, no) => {
+    const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { if (prev) prev(); ok(); };
+    const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.onerror = () => { ytApiP = null; no(new Error('api')); }; document.head.appendChild(sc);
+  });
+  return ytApiP;
+}
+const ytHowText = () => canTab
+  ? 'Press Listen, then choose Share with "Also share tab audio" switched on. The video plays and BrytLab records its sound on your computer, in real time: stop once you have the part you need.'
+  : isPhone ? 'BrytLab listens through the microphone while the video plays, so turn the volume up. For a cleaner read, play the song on a speaker or another device next to the phone. Stop once you have the part you need.'
+  : 'This browser can\'t record a tab\'s sound, so BrytLab listens through the microphone. Turn the volume up, or open BrytLab in Chrome or Edge for a clean recording.';
+function ytReadyUI() {
+  ytOk = true; try { const d = yt.getVideoData && yt.getVideoData(); if (d && d.title) ytTitle = d.title; } catch (e) {}
+  $('ytTitle').textContent = ytTitle; $('ytListen').disabled = !(canTab || canMic); ytMsg(canTab || canMic ? '' : 'This browser can\'t record sound. Open BrytLab in Chrome, Edge or Safari.');
+}
+function ytErr(code) {
+  ytOk = false; $('ytTitle').textContent = 'This video can\'t play here';
+  const blocked = code === 101 || code === 150 || code === 153;
+  $('ytOpen').hidden = false; $('ytTab').hidden = !(blocked && canTab); $('ytListen').disabled = canTab || !canMic;
+  if (code === 100) ytMsg('This video is private, removed or not available. Try another link.');
+  else if (blocked) ytMsg(canTab ? 'Its owner doesn\'t let it play on other sites. Open it on YouTube, then press Listen to another tab and pick the YouTube tab. Or try another upload of the song.'
+    : 'Its owner doesn\'t let it play on other sites. Play it in YouTube on a speaker or another device, then press Listen and BrytLab hears it through the microphone.');
+  else ytMsg('This video can\'t play here. Try another link.');
+}
+async function openLink(raw) {
+  const id = ytId(raw);
+  $('ytBox').hidden = false; $('ytBox').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  if (!id) { ytMsg('That doesn\'t look like a YouTube link. On YouTube, press Share, then Copy link, and paste it here.'); return; }
+  if (navigator.onLine === false) { ytMsg('YouTube needs an internet connection. Song files on your device still work offline.'); return; }
+  if (ytRec) ytRec.finish('cancel');
+  ytOk = false; ytTitle = 'YouTube video'; $('ytListen').disabled = true; $('ytTab').hidden = true; $('ytTime').textContent = '';
+  $('ytOpen').href = `https://www.youtube.com/watch?v=${id}`; $('ytOpen').hidden = true; $('ytHow').textContent = ytHowText();
+  $('ytTitle').textContent = 'Loading the video…'; ytMsg('');
+  try { await ytApi(); } catch (e) { $('ytTitle').textContent = 'YouTube'; ytMsg('YouTube could not load here. Check your connection, or open the song file instead.'); return; }
+  if (yt) { yt.cueVideoById(id); return; }
+  yt = new YT.Player('ytPlayer', { videoId: id, host: 'https://www.youtube-nocookie.com', playerVars: { playsinline: 1, rel: 0 }, events: {
+    onReady: ytReadyUI,
+    onStateChange: (e) => { if (e.data === 5) ytReadyUI(); if (e.data === 0 && ytRec) ytRec.finish('end'); },
+    onError: (e) => ytErr(e.data),
+  } });
+}
+async function ytListen(mode) {
+  if (ytRec) { ytRec.finish('stop'); return; }
+  let stream;
+  try {
+    if (mode === 'mic') stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    else {
+      const o = { video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, selfBrowserSurface: 'include', surfaceSwitching: 'exclude', systemAudio: 'exclude' };
+      if (mode === 'here') o.preferCurrentTab = true;
+      stream = await navigator.mediaDevices.getDisplayMedia(o);
+    }
+  } catch (e) { ytMsg(mode === 'mic' ? 'BrytLab needs the microphone to listen. Allow it in your browser and try again.' : 'Sharing was cancelled. Press Listen again and choose Share, with "Also share tab audio" switched on.'); return; }
+  if (!stream.getAudioTracks().length) { stream.getTracks().forEach((t) => t.stop()); ytMsg('No sound came through. Press Listen again and switch on "Also share tab audio" before you press Share.'); return; }
+  stop();
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
+  const srcN = ctx.createMediaStreamSource(new MediaStream(stream.getAudioTracks())), proc = ctx.createScriptProcessor(4096, 2, 2), mute = ctx.createGain(); mute.gain.value = 0;
+  // Keep about 24 kHz: plenty for analysis (it works at 22 kHz) and a quarter of the memory of 48 kHz stereo.
+  const rate = ctx.sampleRate, dec = rate >= 64000 ? 4 : rate >= 32000 ? 2 : 1, outRate = rate / dec, cap = MAXSEL * outRate, chunks = [[], []];
+  let got = 0; const t0 = Date.now();
+  proc.onaudioprocess = (ev) => {
+    const ib = ev.inputBuffer, a = ib.getChannelData(0), c = ib.getChannelData(ib.numberOfChannels > 1 ? 1 : 0), n = Math.floor(a.length / dec), L = new Float32Array(n), R = new Float32Array(n);
+    for (let i = 0; i < n; i++) { let x = 0, y = 0; for (let k = 0; k < dec; k++) { x += a[i * dec + k]; y += c[i * dec + k]; } L[i] = x / dec; R[i] = y / dec; }
+    chunks[0].push(L); chunks[1].push(R); got += n; if (got >= cap && ytRec) ytRec.finish('max');
+  };
+  srcN.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+  stream.getTracks().forEach((t) => t.addEventListener('ended', () => { if (ytRec) ytRec.finish('stop'); }));
+  const plays = mode !== 'tab' && yt && ytOk;
+  if (plays) { try { yt.playVideo(); } catch (e) {} }
+  const btn = mode === 'tab' ? $('ytTab') : $('ytListen'), label = btn.innerHTML;
+  btn.innerHTML = '&#9632; Stop and analyse'; btn.classList.add('on');
+  const timer = setInterval(() => { $('ytTime').textContent = `${fmt((Date.now() - t0) / 1000)} of 5:00 max`; }, 250);
+  ytMsg(mode === 'tab' ? 'Listening to the other tab. Play the song there, then come back and press Stop and analyse.'
+    : `Listening${mode === 'mic' ? ' through the microphone' : ''}. ${plays ? 'If the video doesn\'t start, press play on it. ' : 'Play the song now. '}Press Stop and analyse when you have the part you need.`);
+  ytRec = { finish: async (why) => {
+    const st = ytRec; ytRec = null; if (!st) return;
+    clearInterval(timer); try { proc.disconnect(); srcN.disconnect(); } catch (e) {} stream.getTracks().forEach((t) => t.stop());
+    if (plays) { try { yt.pauseVideo(); } catch (e) {} }
+    btn.innerHTML = label; btn.classList.remove('on'); $('ytTime').textContent = '';
+    if (why === 'cancel') { ytMsg(''); return; }
+    if (got < outRate * 8) { ytMsg('That was too short. Listen for at least 10 seconds, ideally a whole verse or chorus.'); return; }
+    let peak = 0; for (const ch of chunks[0]) for (let i = 0; i < ch.length; i += 32) peak = Math.max(peak, Math.abs(ch[i]));
+    if (peak < 0.002) { ytMsg(mode === 'mic' ? 'BrytLab heard almost nothing. Turn the volume up or move the phone closer, then try again.' : 'BrytLab heard silence. Make sure the video was playing and "Also share tab audio" was on, then try again.'); return; }
+    const b = ctx.createBuffer(2, got, outRate);
+    for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let o = 0; for (const ch of chunks[k]) { d.set(ch, o); o += ch.length; } }
+    chunks[0].length = 0; chunks[1].length = 0;
+    ytMsg(`${why === 'max' ? 'Reached the 5 minute limit.' : 'Got it.'} The results appear below in a few seconds. Drag on the waveform to check another part.`);
+    setBuf(b, `${ytTitle} (YouTube${mode === 'mic' ? ', mic' : ''})`); setTimeout(() => $('go').click(), 60);
+  } };
+}
+$('ytListen').addEventListener('click', () => ytListen(canTab ? 'here' : 'mic'));
+$('ytTab').addEventListener('click', () => ytListen('tab'));
+$('ytForm').addEventListener('submit', (e) => { e.preventDefault(); openLink($('ytUrl').value); });
+$('ytForm2').addEventListener('submit', (e) => { e.preventDefault(); openLink($('ytUrl2').value); $('ytUrl2').value = ''; });
+window.BrytLabYT = { ytId };
 
 function makeDemo() {
   const R0 = 22050, DUR = 16, n = R0 * DUR, L = new Float32Array(n), R = new Float32Array(n);
