@@ -10,6 +10,18 @@ Song analysis in the browser for producers and music directors. Open a song (up 
 - tempo (BPM), key, a 16-step groove grid and swing
 - a song map of what plays in each 30-second part
 - a band sheet you can copy and share
+- songs from a YouTube link: the video plays inside BrytLab while it listens (nothing is downloaded)
+
+## Screenshots
+
+| Home | Results |
+| --- | --- |
+| ![BrytLab home page](screenshots/1-home-desktop.png) | ![Results at a glance](screenshots/2-results-desktop.png) |
+| ![Layers, groove grid and keys patch](screenshots/3-layers-groove-desktop.png) | ![Band sheet and keyboard recipe](screenshots/4-band-sheet-desktop.png) |
+
+| Phone home | Phone results |
+| --- | --- |
+| <img src="screenshots/5-home-phone.png" alt="BrytLab on a phone" width="300"> | <img src="screenshots/6-results-phone.png" alt="Results on a phone" width="300"> |
 
 Everything runs locally in the browser (no server, no uploads). The site installs as an offline app (service worker in `sw.js`), and `index.html` also works on its own: download it and double-click.
 
