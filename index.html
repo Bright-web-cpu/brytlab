@@ -7,15 +7,15 @@
 <link rel="canonical" href="https://brytlab.vercel.app/">
 <meta name="google-site-verification" content="8kEdVIrgbCJRDwnPxIy5T1L4K-telgKm6S36r1HpmD0">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="claude:search" content="BrytLab is a song analysis workstation for producers and music directors. Open a song, select a section on the waveform, and it detects the tempo, key, groove pattern, swing and every layer in the mix, including the keyboard patch and dual layers such as a grand piano with a warm pad. It produces a band sheet and step patterns you can copy and share. Dark, modern audio-editor look; works offline in the browser.">
-<meta name="description" content="Find the BPM, key, groove and keyboard sound of any song in seconds, then share a band sheet with your players. Free, no sign-up, works offline.">
+<meta name="claude:search" content="BrytLab is a song analysis workstation for producers and music directors. Open a song, select a section on the waveform, and it detects the tempo, key, the chord progression in numbers (such as 1 5 6m 4) and every layer in the mix, including the keyboard patch and dual layers such as a grand piano with a warm pad. It produces a band sheet and step patterns you can copy and share. Dark, modern audio-editor look; works offline in the browser.">
+<meta name="description" content="Find the BPM, key, chord progression and keyboard sound of any song in seconds, then share a band sheet with your players. Free, no sign-up, works offline.">
 <meta property="og:title" content="BrytLab: hear every layer, rebuild any beat">
-<meta property="og:description" content="Drop in a song and get the BPM, key, groove grid, keyboard patch and a band sheet for your players. Free, private, works offline.">
+<meta property="og:description" content="Drop in a song and get the BPM, key, chord progression in numbers, keyboard patch and a band sheet for your players. Free, private, works offline.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://brytlab.vercel.app/"><meta property="og:image" content="https://brytlab.vercel.app/og.png">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0d0f12">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BrytLab">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff5d5d'/%3E%3Cpath d='M6 17h3l2-7 3 13 3-16 3 12 2-5h4' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BrytLab","url":"https://brytlab.vercel.app/","image":"https://brytlab.vercel.app/og.png","description":"Free in-browser song analyser for producers and music directors. Finds the tempo (BPM), key, groove and keyboard sound of any song, hears every layer of the mix and writes a band sheet for your players.","applicationCategory":"MultimediaApplication","operatingSystem":"Any (runs in the browser on Windows, Mac, Android and iPhone)","browserRequirements":"Requires a modern web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["BPM (tempo) finder with half and double time","Song key finder with relative key and chords in the key","Groove grid: kick, snare or clap and hi-hats in 16 steps, with swing","Keyboard sound finder: 24 Korg, Yamaha and Nord style tones, including layered (dual) patches","Layer detection: vocal, keys, bass, kick, snare and hi-hats","Band sheet to share with musicians","Works offline and installs like an app"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BrytLab","url":"https://brytlab.vercel.app/","image":"https://brytlab.vercel.app/og.png","description":"Free in-browser song analyser for producers and music directors. Finds the tempo (BPM), key, chord progression and keyboard sound of any song, hears every layer of the mix and writes a band sheet for your players.","applicationCategory":"MultimediaApplication","operatingSystem":"Any (runs in the browser on Windows, Mac, Android and iPhone)","browserRequirements":"Requires a modern web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["BPM (tempo) finder with half and double time","Song key finder in sharps and flats (such as E♭ or F♯), with the chords of the key","Chord progression in numbers (1 5 6m 4), bar by bar","Keyboard sound finder: 24 Korg, Yamaha and Nord style tones, including layered (dual) patches","Layer detection: vocal, keys, bass, kick, snare and hi-hats","Band sheet to share with musicians","Works offline and installs like an app"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@500&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -23,7 +23,7 @@
    IDEA: a modern multitrack editor where the song becomes labelled lanes, a step grid and a band sheet.
    PICTURE: the track view: ruler, stereo waveform with a coral selection, beat grid lines and a playhead.
    COLOUR and TYPE: graphite UI, teal waveform, coral selection and actions, one hue per layer kind; Manrope UI, JetBrains Mono for readouts.
-   LAYOUT: app bar, readout strip, track view, then panels: layers, groove grid, keys patch, band sheet. */
+   LAYOUT: app bar, readout strip, track view, then panels: layers, chord progression, keys patch, band sheet. */
 :root{color-scheme:dark;--bg:#0d0f12;--bar:#15181c;--pan:#15181c;--pan2:#1d2127;
 --ink:#eef0f2;--mute:#9aa3ae;--line:#272c33;--acc:#ff5d5d;--acc2:#ffb547;--wave:#5fd4c4;--lane:#101317;
 --voice:#ff8fb1;--keys:#ffb547;--bass:#8f9cff;--drums:#4fd1c5}
@@ -73,9 +73,10 @@ h2{font-size:18px;margin:0 0 4px;line-height:1.25}.sub{color:var(--mute);font-si
 .sec .tm{font-family:"JetBrains Mono",monospace;white-space:nowrap}.chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
 .sec .pt{font-weight:600}.sec .bp{text-align:right;color:var(--mute);white-space:nowrap}
-.seq{display:grid;grid-template-columns:7.5em repeat(16,minmax(0,1fr));gap:4px;align-items:center}
-.seq .n{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seq .c{aspect-ratio:1/1.15;border-radius:5px;background:var(--pan2);border:1px solid var(--line)}
+.cprog{display:flex;flex-wrap:wrap;gap:8px}.cprog .cb{min-width:70px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--pan2)}
+.cprog .cb b{display:block;font:700 24px/1.2 var(--mono,ui-monospace),monospace;color:var(--ink)}.cprog .cb small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.cbars{margin-top:12px;font-size:13px;line-height:1.7;color:var(--mute);white-space:pre-wrap}.cbars b{color:var(--ink);font-weight:600}
+#rChords.long{font-size:clamp(15px,1.6vw,20px)}
 .seq .c.q{border-color:#3a414a}
 .seq .h{font-size:11px;color:var(--mute);text-align:center}
 .seq .off{opacity:.35}
@@ -200,7 +201,7 @@ footer a{color:var(--ink)}
   <div>
     <span class="pill"><i></i>Free for producers and music directors</span>
     <h1>Know any song <span>in one tap.</span></h1>
-    <p class="lead">Choose a song. BrytLab tells you the tempo, key, groove and keyboard sound, and writes a band sheet you can share.</p>
+    <p class="lead">Choose a song. BrytLab tells you the tempo, key, chords in numbers and keyboard sound, and writes a band sheet you can share.</p>
     <div class="ctas">
       <label class="btn big primary">Choose a song<input type="file" id="file2" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.mp4,.mov,.webm"></label>
       <button class="big ghost" id="demo">&#9654; Try the demo</button>
@@ -213,7 +214,7 @@ footer a{color:var(--ink)}
   <div class="stage" aria-hidden="true">
     <div class="bar0"><i></i><i></i><i></i><b>demo_song.wav · 0:16</b></div>
     <div class="stems"><canvas id="stemcv"></canvas></div>
-    <div class="chips2"><span><b>120</b> BPM</span><span>Key <b>C major</b></span><span>Concert grand <b>+</b> Warm pad</span><span>Backbeat</span></div>
+    <div class="chips2"><span><b>120</b> BPM</span><span>Key <b>C</b></span><span>Concert grand <b>+</b> Warm pad</span><span>Chords <b>1 6m 4 5</b></span></div>
   </div>
 </div></section>
 
@@ -238,7 +239,7 @@ footer a{color:var(--ink)}
 <div class="read" aria-live="polite">
   <div><small>Tempo</small><b id="rBpm">--- BPM</b><em id="rBpm2">open a song to start</em></div>
   <div><small>Key</small><b id="rKey">---</b><em id="rKey2">&nbsp;</em></div>
-  <div><small>Groove</small><b id="rGroove">---</b><em id="rGroove2">&nbsp;</em></div>
+  <div><small>Chords</small><b id="rChords">---</b><em id="rChords2">&nbsp;</em></div>
   <div><small>Keys patch</small><b id="rPatch">---</b><em id="rPatch2">&nbsp;</em></div>
   <div><small>Section</small><b id="rSel">0:00–0:00</b><em id="rSel2">drag on the waveform</em></div>
 </div>
@@ -255,7 +256,7 @@ footer a{color:var(--ink)}
 <div class="selbar"><button id="go" class="primary" disabled>Analyse this part</button><span class="empty" style="font-size:14px">Drag on the waveform to choose a part, such as the chorus.</span></div>
 <div class="status"><span id="status">Open or drop a song or video file (MP3, M4A, WAV, MP4 and more). Everything stays on your device and works offline.</span><div class="prog"><i id="pbar"></i></div></div>
 
-<details class="more" id="more"><summary>All details: layers, groove grid, keys sound, band sheet, song map and my tones</summary>
+<details class="more" id="more"><summary>All details: layers, chord progression, keys sound, band sheet, song map and my tones</summary>
 <div class="grid">
   <section class="card s12">
     <h2>Layers in this section</h2>
@@ -270,9 +271,11 @@ footer a{color:var(--ink)}
   </section>
 
   <section class="card s7">
-    <h2>Groove</h2>
-    <p class="sub" id="grooveSub">One bar in 16 steps, averaged over the section. Brighter means the part hits there more often.</p>
-    <div class="seq" id="seq"></div>
+    <h2>Chord progression</h2>
+    <p class="sub" id="chSub">The chords that repeat, written in numbers. They appear here after analysis.</p>
+    <div class="cprog" id="prog"></div>
+    <p class="sub" id="chKey" style="margin:12px 0 0"></p>
+    <div class="cbars mono" id="chBars"></div>
   </section>
 
   <section class="card s5">
@@ -285,7 +288,7 @@ footer a{color:var(--ink)}
 
   <section class="card s7">
     <h2>Band sheet</h2>
-    <p class="sub">Hand this to your players: tempo, key, chords in the key, every part and its sound, and the beat.</p>
+    <p class="sub">Hand this to your players: tempo, key, the chords in numbers, and every part and its sound.</p>
     <pre id="sheet" class="empty">Analyse a section to build the band sheet.</pre>
     <div class="row2"><button id="copy" disabled>Copy band sheet</button><button id="dl" disabled>Save as .txt</button><span id="copied" class="empty" style="font-size:14px"></span></div>
   </section>
@@ -330,7 +333,7 @@ footer a{color:var(--ink)}
   <p class="kick">FAQ</p>
   <h2 class="big2">Good to know</h2>
   <div class="faq">
-    <details><summary>How do I find the BPM and key of a song?</summary><p>Press <b>Choose a song</b> and pick an MP3, M4A, WAV or video file. In a few seconds BrytLab shows the tempo in BPM, the key and its relative key, the drum groove and the keyboard sound, and writes a band sheet you can share. To check another part, such as the chorus, drag on the waveform and press <b>Analyse this part</b>.</p></details>
+    <details><summary>How do I find the BPM and key of a song?</summary><p>Press <b>Choose a song</b> and pick an MP3, M4A, WAV or video file. In a few seconds BrytLab shows the tempo in BPM, the key (such as E♭ or F♯), the chord progression in numbers (such as 1 5 6m 4) and the keyboard sound, and writes a band sheet you can share. To check another part, such as the chorus, drag on the waveform and press <b>Analyse this part</b>.</p></details>
     <details><summary>How accurate is it?</summary><p>Tempo, key and the drum pattern are usually reliable on clear sections. Naming the keyboard sound is an informed guess from how the notes strike, fade and spread in stereo, so always confirm by ear. Busy mixes, heavy reverb, vocals and guitars can blur the result.</p></details>
     <details><summary>Can it name the exact keyboard or preset?</summary><p>It names one of 24 tone types modelled on classic Korg, Yamaha and Nord sounds (for example a Wurlitzer, a DX7-style FM piano or a B3 organ on fast rotary) and shows where to find that kind of sound on Nord, Yamaha and Korg keyboards. It can't tell which brand made a recording. For exact patch names, teach BrytLab your own patches under <b>My tones</b>: it then looks for them in every song.</p></details>
     <details><summary>Which instruments does it detect?</summary><p>Lead vocal; 24 keyboard and synth tones (grand, upright, house and electric grand pianos, Rhodes, Wurlitzer, FM piano, clav, harpsichord, four organs, pads, synth strings, strings, choir, brass, synth brass, bells, plucks and leads) and their layers; bass (plucked, 808 or sub); kick, snare or clap and hi-hats. Guitars are not identified yet.</p></details>
@@ -575,13 +578,14 @@ footer a{color:var(--ink)}
     onProgress(0.95);
     let guess = classify(features);
     if (opts.noLayers) return { features, guess };
-    let layers = mixLayers(mag, sideP, frames, B, guess, features);
+    const FC = fineChroma(left, right);
+    let layers = mixLayers(mag, sideP, frames, B, guess, features, FC);
     const vocal = layers.find((l) => l.kind === 'voice');
     if (vocal && vocal.conf > 0.3) {
       // Vocals usually sit in the centre: read the keys again from the stereo sides only and keep the clearer reading.
       const sd = left.map((v, i) => (v - right[i]) / 2);
       const alt = analyze(sd, sd, () => {}, { noLayers: true });
-      if (alt.guess.confidence > guess.confidence) { const m = layers.music; guess = alt.guess; guess.fromSides = true; layers = mixLayers(mag, sideP, frames, B, guess, alt.features); layers.music = layers.music || m; }
+      if (alt.guess.confidence > guess.confidence) { const m = layers.music; guess = alt.guess; guess.fromSides = true; layers = mixLayers(mag, sideP, frames, B, guess, alt.features, FC); layers.music = layers.music || m; }
     }
     const music = layers.music;
     return { features, guess, layers: Array.from(layers), music, env: Array.from(E, (v) => v / Emax), onsets, fps: FPS };
@@ -729,7 +733,7 @@ footer a{color:var(--ink)}
   }
 
   // Whole-mix layer detection: drums, bass, lead voice, plus the keyboard result.
-  function mixLayers(mag, sideP, frames, B, guess, kf) {
+  function mixLayers(mag, sideP, frames, B, guess, kf, FC) {
     const bin = (hz) => Math.max(1, Math.min(B - 1, Math.round(hz * N / SR)));
     const K = 17, h = K >> 1, buf = new Float32Array(K);
     const Hm = new Float32Array(frames * B), Pm = new Float32Array(frames * B);
@@ -811,7 +815,7 @@ footer a{color:var(--ink)}
     const second = g.ranked.find((r) => r.fam !== g.primary.fam && (!g.layer || r.name !== g.layer.name) && r.score >= 0.75 && r.score >= 0.92 * g.primary.score);
     if (second) add(second.name, 'Possible extra layer or alternative reading', second.score * 0.6 * notBass, 'keys');
     const has = (re) => L.some((l) => re.test(l.name));
-    L.music = musicInfo(mag, Hm, Pm, frames, B, bandE, { kE, sE, hE, bE, hH, sH, kH }, [has(/^Kick/), has(/^Snare/), has(/^Hi-hats/), has(/^Bass/), L.some((l) => l.kind === 'keys')]);
+    L.music = musicInfo(mag, Hm, Pm, frames, B, bandE, { kE, sE, hE, bE, hH, sH, kH }, [has(/^Kick/), has(/^Snare/), has(/^Hi-hats/), has(/^Bass/), L.some((l) => l.kind === 'keys')], FC);
     return L.sort((x, y) => ['voice', 'keys', 'bass', 'drums'].indexOf(x.kind) - ['voice', 'keys', 'bass', 'drums'].indexOf(y.kind) || y.conf - x.conf);
   }
 
@@ -820,7 +824,7 @@ footer a{color:var(--ink)}
   const MIN = [6.33, 2.68, 3.52, 5.38, 2.6, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
   const NOTES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
   function corr(a, b) { const ma = mean(a), mb = mean(b); let n = 0, x = 0, y = 0; for (let i = 0; i < a.length; i++) { n += (a[i] - ma) * (b[i] - mb); x += (a[i] - ma) ** 2; y += (b[i] - mb) ** 2; } return n / Math.sqrt(x * y + 1e-12); }
-  function musicInfo(mag, Hm, Pm, frames, B, bandE, bands, present) {
+  function musicInfo(mag, Hm, Pm, frames, B, bandE, bands, present, FC) {
     const secs = frames / FPS;
     // onset strength: log spectral flux over the whole spectrum
     const os = new Float32Array(frames);
@@ -878,29 +882,128 @@ footer a{color:var(--ink)}
     if (swing > 0.18) feel += ', swung';
     // key from a chromagram of the harmonic layer
     const chroma = new Array(12).fill(0);
-    for (let k = Math.round(55 * N / SR); k < Math.round(2000 * N / SR); k++) {
-      const hz = k * SR / N, pc = ((Math.round(12 * Math.log2(hz / 261.63)) % 12) + 12) % 12; let s = 0;
-      for (let f = 0; f < frames; f++) s += Hm[f * B + k];
-      chroma[pc] += s;
-    }
+    for (let f = 0; f < FC.nf; f++) for (let i = 0; i < 12; i++) chroma[i] += FC.T[f * 12 + i] + 0.5 * FC.Bs[f * 12 + i];
     let hTot = 0, aTot = 0; for (let i = 0; i < Hm.length; i += 7) { hTot += Hm[i] ** 2; aTot += mag[i] ** 2; }
-    const harm = hTot / (aTot + 1e-12), kk = keyFromChroma(chroma, harm);
+    const harm = hTot / (aTot + 1e-12), k0 = keyFromChroma(chroma, harm);
     const cmax = Math.max(...chroma) || 1;
-    return { swingPct: Math.round(50 + swing * 25), bpm: Math.round(bpm * 2) / 2, tempoConf, altBpm: [Math.round(bpm / 2), Math.round(bpm * 2)], key: kk.key, keyConf: kk.keyConf, altKey: kk.altKey, harm, chroma: chroma.map((c) => c / cmax), notes: NOTES, grid, swing, feel, bars, start: start / FPS };
+    // chords with the key from the notes, then the key again with the chords' vote, then the chords once more if it changed
+    let chords = chordInfo(FC, ph / FPS, beat / FPS, start / FPS, tempoConf, k0.key);
+    const kk = chords ? keyFromChroma(chroma, harm, chords.bars) : k0;
+    if (chords && kk.key !== k0.key) chords = chordInfo(FC, ph / FPS, beat / FPS, start / FPS, tempoConf, kk.key) || chords;
+    return { swingPct: Math.round(50 + swing * 25), bpm: Math.round(bpm * 2) / 2, tempoConf, altBpm: [Math.round(bpm / 2), Math.round(bpm * 2)], key: kk.key, keyConf: kk.keyConf, altKey: kk.altKey, harm, chroma: chroma.map((c) => c / cmax), notes: NOTES, grid, swing, feel, bars, start: start / FPS, chords };
   }
 
-  function keyFromChroma(chroma, harm) {
+  // Pitch classes over time, from a long FFT (8192 points, 2.7 Hz apart) so bass notes land on the right note. Only tonal
+  // peaks count: each bin is compared with the average around it, which keeps drums and noise out.
+  const FC_N = 8192, FC_HOP = 1024, FC_FPS = SR / FC_HOP, FC_LO = Math.round(70 * FC_N / SR), FC_HI = Math.round(2100 * FC_N / SR), FC_BLO = Math.round(45 * FC_N / SR), FC_BHI = Math.round(200 * FC_N / SR);
+  const FC_PC = new Int8Array(FC_HI), FC_W = new Float32Array(FC_HI);
+  for (let k = FC_BLO; k < FC_HI; k++) { const st = 12 * Math.log2((k * SR / FC_N) / 261.63), nr = Math.round(st); FC_PC[k] = ((nr % 12) + 12) % 12; FC_W[k] = Math.max(0, 1 - 2 * Math.abs(st - nr)); }
+  const FC_WIN = new Float32Array(FC_N).map((_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / FC_N));
+  function fineChroma(left, right) {
+    const n = left.length, nf = Math.max(1, Math.floor((n - FC_N) / FC_HOP) + 1), T = new Float32Array(nf * 12), Bs = new Float32Array(nf * 12);
+    const re = new Float64Array(FC_N), im = new Float64Array(FC_N), m = new Float32Array(FC_HI + 16);
+    for (let f = 0; f < nf; f++) {
+      const o = f * FC_HOP; for (let i = 0; i < FC_N; i++) { const j = o + i; re[i] = j < n ? (left[j] + right[j]) * 0.5 * FC_WIN[i] : 0; im[i] = 0; }
+      fft(re, im);
+      for (let k = FC_BLO - 8; k < FC_HI + 8; k++) m[k] = Math.sqrt(Math.hypot(re[k], im[k]));
+      let acc = 0; for (let k = FC_BLO - 8; k < FC_BLO + 8; k++) acc += m[k];
+      for (let k = FC_BLO; k < FC_HI; k++) {
+        const avg = acc / 16; acc += m[k + 8] - m[k - 8];
+        const v = m[k] - avg * 1.15; if (v <= 0 || m[k] < m[k - 1] || m[k] < m[k + 1]) continue; // local peaks above the floor
+        const w = v * FC_W[k], pc = FC_PC[k];
+        if (k < FC_BHI) Bs[f * 12 + pc] += w;
+        if (k >= FC_LO) T[f * 12 + pc] += w;
+      }
+    }
+    return { T, Bs, nf };
+  }
+
+  // Chords: the pitch classes of each beat matched to major, minor and diminished triads (with a pull towards the chords of
+  // the key and towards the bass note), smoothed so a chord doesn't flicker, grouped into bars, then the loop that repeats.
+  const CH_Q = { maj: [0, 4, 7], min: [0, 3, 7], dim: [0, 3, 6] };
+  const CH_TPL = {}; for (const q in CH_Q) for (let r = 0; r < 12; r++) { const t = new Array(12).fill(0); CH_Q[q].forEach((iv) => { t[(r + iv) % 12] = 1; }); CH_TPL[r + q] = t; }
+  function chordPrior(tok, key) {
+    const [root, q] = key.split(' '), r = NOTES.indexOf(root), T = q === 'minor' ? (r + 3) % 12 : r, c = parseInt(tok, 10), d = (c - T + 12) % 12, qq = tok.replace(/^\d+/, '');
+    if (qq === 'maj') return [0, 5, 7].includes(d) ? 0.1 : [2, 4, 9, 10].includes(d) ? 0.02 : -0.03;
+    if (qq === 'min') return [2, 4, 9].includes(d) ? 0.1 : d === 5 ? 0.01 : -0.03;
+    return d === 11 ? 0.03 : -1; // diminished only on the 7 of the key
+  }
+  function chordInfo(FC, beatT0, beatSec, downT, tempoConf, key) {
+    const dur = FC.nf / FC_FPS + FC_N / SR / 2, ok = tempoConf >= 0.15 && beatSec > 0.25 && beatSec < 1.6, bs = ok ? beatSec : 1;
+    let t = ok ? beatT0 : 0; while (t - bs > -bs * 0.5) t -= bs;
+    const beats = [];
+    for (; t + bs * 0.5 < dur; t += bs) {
+      const f0 = Math.max(0, Math.round((t - FC_N / SR / 2) * FC_FPS)), f1 = Math.min(FC.nf, Math.round((t + bs - FC_N / SR / 2) * FC_FPS));
+      const c = new Array(12).fill(0), b = new Array(12).fill(0); let e = 0;
+      for (let f = f0; f < Math.max(f1, f0 + 1) && f < FC.nf; f++) for (let i = 0; i < 12; i++) { c[i] += FC.T[f * 12 + i]; b[i] += FC.Bs[f * 12 + i]; }
+      for (let i = 0; i < 12; i++) e += c[i];
+      beats.push({ t: Math.max(0, t), c, b, e });
+    }
+    if (beats.length < 6) return null;
+    const toks = Object.keys(CH_TPL), eMed = pct(beats.map((x) => x.e), 0.5) || 1e-9, all = toks.concat('N');
+    const em = beats.map((x) => {
+      const o = {}, quiet = x.e < eMed * 0.1, bt = x.b.reduce((p, v) => p + v, 0);
+      for (const tk of toks) { const r = parseInt(tk, 10); o[tk] = quiet ? -1 : corr(x.c, CH_TPL[tk]) + chordPrior(tk, key) + (bt > 0 ? 0.25 * (x.b[r] / bt) : 0); }
+      o.N = quiet ? 1 : 0.1; return o;
+    });
+    const SW = 0.22; let prev = Object.fromEntries(all.map((tk) => [tk, em[0][tk]])); const back = [];
+    for (let i = 1; i < beats.length; i++) {
+      const cur = {}, bk = {}; let bT = null, bV = -1e9; for (const tk of all) if (prev[tk] > bV) { bV = prev[tk]; bT = tk; }
+      for (const tk of all) { const jump = bV - (tk === 'N' || bT === 'N' ? 0.08 : SW); if (prev[tk] >= jump) { cur[tk] = prev[tk] + em[i][tk]; bk[tk] = tk; } else { cur[tk] = jump + em[i][tk]; bk[tk] = bT; } }
+      back.push(bk); prev = cur;
+    }
+    let last = all.reduce((x, y) => (prev[y] > prev[x] ? y : x)); const path = [last];
+    for (let i = back.length - 1; i >= 0; i--) { last = back[i][last]; path.unshift(last); }
+    const margin = mean(beats.map((x, i) => { const pt = path[i]; if (pt === 'N') return 0; let sec = -9; for (const tk of toks) if (parseInt(tk, 10) !== parseInt(pt, 10) && em[i][tk] > sec) sec = em[i][tk]; return clamp((em[i][pt] - sec) / 0.2); }));
+    // where do bars start? the beat phase where chords change most often (ties: the kick's downbeat)
+    const kickP = (((Math.round((downT - beats[0].t) / bs)) % 4) + 4) % 4;
+    let phase = kickP, bestSc = -1e9;
+    for (let p = 0; p < 4; p++) { let sc = p === kickP ? 0.5 : 0; for (let i = 1; i < path.length; i++) if (path[i] !== path[i - 1]) { const r = (((i - p) % 4) + 4) % 4; sc += r === 0 ? 1 : r === 2 ? 0.3 : -0.6; } if (sc > bestSc) { bestSc = sc; phase = p; } }
+    const half = (i0) => { const cnt = new Map(); for (let i = i0; i < i0 + 2 && i < path.length; i++) if (path[i] !== 'N') cnt.set(path[i], (cnt.get(path[i]) || 0) + 1 + (i === i0 ? 0.1 : 0)); const top = [...cnt.entries()].sort((x, y) => y[1] - x[1])[0]; return top ? top[0] : 'N'; };
+    let bars = [], times = [];
+    if (phase >= 2) { const cnt = new Map(); for (let i = 0; i < phase; i++) if (path[i] !== 'N') cnt.set(path[i], (cnt.get(path[i]) || 0) + 1); const top = [...cnt.entries()].sort((x, y) => y[1] - x[1])[0]; if (top) { bars.push([top[0]]); times.push(beats[0].t); } }
+    for (let i = phase; i + 2 <= path.length; i += 4) { const h1 = half(i), h2 = i + 2 < path.length ? half(i + 2) : h1, u = [h1, h2].filter((x, j, a) => x !== 'N' && a.indexOf(x) === j); bars.push(u.length ? u : ['N']); times.push(beats[i].t); }
+    const tokB = (b) => b.join(' ');
+    let barSec = 4 * bs;
+    // a tempo read at double speed shows every chord twice: merge pairs of identical bars
+    const pairs = Math.floor(bars.length / 2);
+    if (ok && pairs >= 2 && bars.filter((b, i) => i % 2 === 0 && i + 1 < bars.length && tokB(b) === tokB(bars[i + 1])).length >= 0.85 * pairs) { bars = bars.filter((_, i) => i % 2 === 0); times = times.filter((_, i) => i % 2 === 0); barSec *= 2; }
+    // the loop: the shortest period that repeats about as well as the best one
+    const tb = bars.map(tokB), agreeAt = (L) => { let a = 0, n = 0; for (let i = 0; i + L < tb.length; i++) { if (tb[i] === 'N' && tb[i + L] === 'N') continue; n++; if (tb[i] === tb[i + L]) a++; } return n >= 2 ? a / n : 0; };
+    const cand = [1, 2, 3, 4, 6, 8].filter((L) => L + 2 <= tb.length).map((L) => ({ L, a: agreeAt(L) }));
+    const best = cand.reduce((x, y) => (y.a > x.a ? y : x), { L: 0, a: 0 });
+    let loopLen = 0, agree = 0;
+    for (const c of cand) if (c.a >= best.a - 0.08 && c.a >= 0.45) { loopLen = c.L; agree = c.a; break; }
+    let loop;
+    if (loopLen) {
+      loop = [];
+      for (let p = 0; p < loopLen; p++) { const cnt = new Map(); for (let i = p; i < tb.length; i += loopLen) if (tb[i] !== 'N') cnt.set(tb[i], (cnt.get(tb[i]) || 0) + 1); const top = [...cnt.entries()].sort((x, y) => y[1] - x[1])[0]; loop.push(top ? top[0].split(' ') : ['N']); }
+      if (loop.length === 4 && tokB(loop[0]) === tokB(loop[2]) && tokB(loop[1]) === tokB(loop[3])) loop = loop.slice(0, 2);
+    } else loop = bars.slice(0, Math.min(8, bars.length));
+    const used = bars.filter((b) => b[0] !== 'N').length / Math.max(1, bars.length);
+    const conf = clamp(margin * 1.5) * (loopLen ? 0.55 + 0.45 * agree : 0.5) * ramp(used, 0.3, 0.7);
+    return { bars, times, barSec, loop, loopLen, agree, conf };
+  }
+
+  function keyFromChroma(chroma, harm, bars) {
     const keys = [];
     for (let r = 0; r < 12; r++) { const rot = (p) => p.map((_, i) => p[(i - r + 12) % 12]); keys.push({ name: `${NOTES[r]} major`, v: corr(chroma, rot(MAJ)) }, { name: `${NOTES[r]} minor`, v: corr(chroma, rot(MIN)) }); }
+    // the chords heard also vote: a key whose own chords cover the song, and whose home chord comes up often, wins
+    const cb = (bars || []).filter((b) => b[0] !== 'N');
+    if (cb.length >= 3) for (const k of keys) {
+      const [root, q] = k.name.split(' '), r = NOTES.indexOf(root), home = q === 'minor' ? `${r}min` : `${r}maj`;
+      let dia = 0, n = 0, homeN = 0; for (const b of cb) { for (const t of b) { n++; if (chordPrior(t, k.name) >= 0.03) dia++; } if (b.includes(home)) homeN++; }
+      k.v += 0.6 * (dia / n) + 0.25 * (homeN / cb.length) + (cb[0].includes(home) ? 0.06 : 0) + (cb[cb.length - 1].includes(home) ? 0.04 : 0);
+    }
     keys.sort((a, b) => b.v - a.v);
-    return { key: keys[0].name, altKey: keys[1].name, keyConf: clamp((keys[0].v - 0.3) / 0.5) * clamp(0.4 + (keys[0].v - keys[1].v) * 8) * ramp(harm, 0.2, 0.5) };
+    return { key: keys[0].name, altKey: keys[1].name, keyConf: clamp((keys[0].v - (cb.length >= 3 ? 1 : 0.3)) / 0.5) * clamp(0.4 + (keys[0].v - keys[1].v) * 8) * ramp(harm, 0.2, 0.5) };
   }
 
   const SHORTN = Object.fromEntries(TONES.map((t) => [t.name, t.short]));
   function summary(r) {
     const keys = r.layers.filter((l) => l.kind === 'keys');
     const patch = keys.length && SHORTN[r.guess.primary.name] ? SHORTN[r.guess.primary.name] + (r.guess.layer ? ` + ${SHORTN[r.guess.layer.name]}` : '') : '';
-    return { bpm: r.music.bpm, patch, parts: r.layers.filter((l) => l.conf >= 0.4).map((l) => ({ kind: l.kind, name: l.kind === 'keys' ? (SHORTN[l.name] || 'Keys') : l.name.replace(/ \(.*\)$/, '').replace('Lead vocal', 'Vocal') })) };
+    return { bpm: r.music.bpm, patch, loop: r.music.chords && r.music.chords.conf >= 0.15 ? r.music.chords.loop : null, parts: r.layers.filter((l) => l.conf >= 0.4).map((l) => ({ kind: l.kind, name: l.kind === 'keys' ? (SHORTN[l.name] || 'Keys') : l.name.replace(/ \(.*\)$/, '').replace('Lead vocal', 'Vocal') })) };
   }
 
   // Long selections: analyse in ~30 s parts, then combine. Keeps memory flat and gives a section timeline.
@@ -931,7 +1034,7 @@ footer a{color:var(--ink)}
     // key: pool chroma from every part
     const chroma = new Array(12).fill(0); let hw = 0;
     for (const p of parts) { const w = p.r.music.harm; hw += w; p.r.music.chroma.forEach((c, i) => { chroma[i] += c * w; }); }
-    const kk = keyFromChroma(chroma, hw / n);
+    const kk = keyFromChroma(chroma, hw / n, [].concat(...parts.map((p) => (p.r.music.chords ? p.r.music.chords.bars : []))));
     // clearest keys reading and clearest groove
     const kp = parts.filter(keyed).sort((a, b) => b.r.guess.confidence - a.r.guess.confidence)[0] || parts.reduce((a, b) => (b.r.guess.confidence > a.r.guess.confidence ? b : a));
     const drums = (p) => p.r.layers.filter((l) => l.kind === 'drums').length;
@@ -939,6 +1042,17 @@ footer a{color:var(--ink)}
     const gm = gp.r.music;
     const music = { ...gm, bpm: Math.round(bpm * 2) / 2, tempoConf, altBpm: [Math.round(bpm / 2), Math.round(bpm * 2)], key: kk.key, keyConf: kk.keyConf, altKey: kk.altKey, chroma,
       segments: parts.map((p) => ({ t0: p.t0, t1: p.t1, bpm: p.r.music.bpm, start: p.r.music.start })), grooveFrom: [gp.t0, gp.t1] };
+    // chords: the loop heard in the most parts, and every bar of the song in order
+    const lk = (c) => { const t = c.loop.map((b) => b.join(' ')); return t.map((_, i) => t.slice(i).concat(t.slice(0, i)).join('|')).sort()[0]; }, byLoop = new Map(); // a loop and its rotations count as one
+    for (const p of parts) { const c = p.r.music.chords; if (!c || c.conf < 0.1) continue; const k = lk(c), e = byLoop.get(k) || { n: 0, c, t0: p.t0, t1: p.t1 }; e.n++; if (c.conf > e.c.conf) { e.c = c; e.t0 = p.t0; e.t1 = p.t1; } byLoop.set(k, e); }
+    const topLoop = [...byLoop.values()].sort((a, b) => b.n - a.n || b.c.conf - a.c.conf)[0];
+    if (topLoop) {
+      const bars = [], times = []; for (const p of parts) { const c = p.r.music.chords; if (!c) continue; c.bars.forEach((b, i) => { bars.push(b); times.push(p.t0 + c.times[i]); }); }
+      music.chords = { ...topLoop.c, bars, times, conf: clamp(topLoop.c.conf * (0.6 + 0.4 * topLoop.n / n)), heardIn: topLoop.n, of: n, from: [topLoop.t0, topLoop.t1] };
+      // start the loop where the song does
+      const lp = music.chords.loop, Lc = lp.length;
+      if (music.chords.loopLen && bars.length >= Lc) { let bR = 0, bM = -1; for (let r = 0; r < Lc; r++) { let m = 0; for (let i = 0; i < Math.min(bars.length, 2 * Lc); i++) if (bars[i].join(' ') === lp[(i + r) % Lc].join(' ')) m++; if (m > bM) { bM = m; bR = r; } } music.chords.loop = lp.slice(bR).concat(lp.slice(0, bR)); }
+    } else music.chords = null;
     // layers: strongest reading of each, with how much of the song it covers
     const by = new Map();
     for (const p of parts) for (const l of p.r.layers) { const k = l.name, e = by.get(k); if (!e) by.set(k, { ...l, count: 1 }); else { e.count++; if (l.conf > e.conf) { e.conf = l.conf; e.detail = l.detail; } } }
@@ -971,18 +1085,6 @@ const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(
 const pctS = (v) => `${Math.round(v * 100)}%`;
 function setStatus(t, p) { $('status').textContent = t; if (p !== undefined) $('pbar').style.width = `${Math.round(p * 100)}%`; }
 
-function seqHTML(grid) {
-  const head = '<span></span>' + Array.from({ length: 16 }, (_, i) => `<span class="h">${i % 4 === 0 ? i / 4 + 1 : ''}</span>`).join('');
-  const names = ['Kick', 'Snare / clap', 'Hi-hats', 'Bass', 'Keys / chords'];
-  return head + names.map((n, r) => {
-    const g = grid && grid[r], on = g && g.active, col = `var(${ROWC[r]})`;
-    return `<span class="n${on || !grid ? '' : ' off'}">${esc(n)}</span>` + Array.from({ length: 16 }, (_, i) => {
-      const v = on ? g.cells[i] : 0, a = v > 0.3 ? 0.3 + 0.7 * v : 0;
-      return `<span class="c${i % 4 === 0 ? ' q' : ''}" style="${a ? `background:${col};opacity:${a.toFixed(2)};border-color:${col}` : ''}"></span>`;
-    }).join('');
-  }).join('');
-}
-$('seq').innerHTML = seqHTML(null);
 try { if (window.self !== window.top) $('dl').hidden = true; } catch (e) { $('dl').hidden = true; }
 
 const fig = $('fig'), cv = $('wave');
@@ -1227,7 +1329,7 @@ $('go').addEventListener('click', async () => {
     const done = (out) => { $('go').disabled = false; res = out; resSel = mySel; show(out); draw(); setStatus('Done. Select another part of the song to compare, for example the intro and the chorus.', 1); };
     let w = null; try { w = getWorker(); } catch (e) { w = null; }
     if (w) {
-      w.onmessage = (e) => { if (e.data.p !== undefined) setStatus(e.data.n ? `Analysing part ${e.data.i} of ${e.data.n}: layers, tempo, key and groove…` : 'Listening for layers, tempo, key and groove…', 0.08 + e.data.p * 0.88); else done(e.data.r); };
+      w.onmessage = (e) => { if (e.data.p !== undefined) setStatus(e.data.n ? `Analysing part ${e.data.i} of ${e.data.n}: layers, tempo, key and chords…` : 'Listening for layers, tempo, key and chords…', 0.08 + e.data.p * 0.88); else done(e.data.r); };
       w.onerror = () => { worker = null; setTimeout(() => done(ToneAnalyzer.analyzeLong(l, r)), 30); };
       w.postMessage({ l, r });
     } else setTimeout(() => done(ToneAnalyzer.analyzeLong(l, r)), 30);
@@ -1254,17 +1356,39 @@ function chordsIn(key) {
 }
 const relOf = (key) => { const { r, minor } = keyOf(key); return r < 0 ? '' : minor ? `${NOTES[(r + 3) % 12]} major` : `${NOTES[(r + 9) % 12]} minor`; };
 const relKey = (key) => keyName(relOf(key));
-const COUNT = ['', 'e', '&', 'a'];
-const hitsAt = (row) => row.cells.map((c, i) => (c > 0.5 ? `${Math.floor(i / 4) + 1}${COUNT[i % 4]}` : null)).filter(Boolean);
-const patt = (row) => row.cells.map((c, i) => (c > 0.5 ? 'X' : c > 0.3 ? 'x' : '.') + (i % 4 === 3 && i < 15 ? ' |' : '')).join(' ');
+// Chord numbers count from the 1 of the major key (for a minor key, its relative major), as bands call them: 1 5 6m 4.
+const DEG = ['1', '♭2', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7'];
+const homeOf = (key) => { const { r, minor } = keyOf(key); return r < 0 ? 0 : minor ? (r + 3) % 12 : r; };
+const chordNum = (tok, key) => { if (!tok || tok === 'N') return '–'; const c = parseInt(tok, 10), q = tok.replace(/^\d+/, ''); return DEG[(c - homeOf(key) + 12) % 12] + (q === 'min' ? 'm' : q === 'dim' ? 'dim' : ''); };
+const chordLetter = (tok, key) => { if (!tok || tok === 'N') return '–'; const c = parseInt(tok, 10), q = tok.replace(/^\d+/, ''), { r, minor } = keyOf(key); return (r < 0 ? SHARPS : spell(r, minor))[c] + (q === 'min' ? 'm' : q === 'dim' ? 'dim' : ''); };
+const barsNum = (bars, key) => bars.map((b) => b.map((t) => chordNum(t, key)).join(' '));
+const barsLetter = (bars, key) => bars.map((b) => b.map((t) => chordLetter(t, key)).join(' '));
+const progLine = (bars, key) => { const n = barsNum(bars, key); return bars.some((b) => b.length > 1) ? n.join(' | ') : n.join('  '); };
+const barLine = (cells) => `| ${cells.join(' | ')} |`;
+const homeName = (key) => { const { r, minor } = keyOf(key); return r < 0 ? '' : spell(r, minor)[homeOf(key)]; };
+const keyNums = (key) => { const { r, minor } = keyOf(key); if (r < 0) return []; const h = homeOf(key), n = spell(r, minor); return [[0, ''], [2, 'm'], [4, 'm'], [5, ''], [7, ''], [9, 'm'], [11, 'dim']].map(([st, t]) => `${DEG[st]}${t} ${n[(h + st) % 12]}${t}`); };
 const level = (v) => (v >= 0.7 ? 'clear' : v >= 0.4 ? 'likely' : 'rough guess');
 
+function renderChords(ch, m) {
+  const minor = keyOf(m.key).minor, home = homeName(m.key);
+  $('chKey').textContent = keyNums(m.key).length ? `Chords in the key: ${keyNums(m.key).join(' · ')}` : '';
+  if (!ch) { $('chSub').textContent = 'BrytLab could not hear clear chords here. Try a part where the keys or guitar play chords, without a long drum break.'; $('prog').innerHTML = ''; $('chBars').innerHTML = ''; return; }
+  $('chSub').textContent = `Key ${home}, so the numbers count from ${home} (1 = ${home}).${minor ? ` The song's home chord is 6m (${chordLetter(((homeOf(m.key) + 9) % 12) + 'min', m.key)}).` : ''} ${ch.loopLen ? `This repeats every ${ch.loop.length} bar${ch.loop.length === 1 ? '' : 's'}` : 'No clear repeat, so these are the first bars'}${ch.heardIn && ch.of > 1 ? `, heard in ${ch.heardIn} of ${ch.of} parts` : ''}. ${level(ch.conf)[0].toUpperCase() + level(ch.conf).slice(1)}.`;
+  const nums = barsNum(ch.loop, m.key), lets = barsLetter(ch.loop, m.key);
+  $('prog').innerHTML = nums.map((n, i) => `<div class="cb"><b>${esc(n)}</b><small>${esc(lets[i])}</small></div>`).join('');
+  const all = barsNum(ch.bars, m.key), rows = [];
+  for (let i = 0; i < Math.min(all.length, 48); i += 4) rows.push(`${fmt(resSel[0] + ch.times[i]).padStart(5)}  <b>${esc(barLine(all.slice(i, i + 4)))}</b>`);
+  $('chBars').innerHTML = rows.length ? 'Bar by bar\n' + rows.join('\n') + (all.length > 48 ? '\n…' : '') : '';
+}
 function show(out) {
   const { features: f, guess: g, layers, music: m } = out;
   $('rBpm').textContent = `${m.bpm} BPM`; $('rBpm2').textContent = `${level(m.tempoConf)} · half ${m.altBpm[0]}, double ${m.altBpm[1]}`;
-  $('rKey').textContent = keyName(m.key); $('rKey2').textContent = `${level(m.keyConf)} · or ${relOf(m.key) === m.altKey ? relKey(m.key) + ' (relative)' : keyName(m.altKey)}`;
-  $('rGroove').textContent = m.swing > 0.25 ? `Swing ${m.swingPct}%` : 'Straight';
-  $('rGroove2').textContent = m.feel;
+  const altHome = homeName(m.altKey); $('rKey').textContent = homeName(m.key);
+  $('rKey2').textContent = `${level(m.keyConf)}${altHome && altHome !== homeName(m.key) ? ` · or ${altHome}` : ''}${keyOf(m.key).minor ? ' · home chord 6m' : ''}`;
+  const ch = m.chords && m.chords.conf >= 0.12 && m.chords.loop.some((b) => b[0] !== 'N') ? m.chords : null;
+  $('rChords').textContent = ch ? progLine(ch.loop, m.key) : 'Unclear'; $('rChords').classList.toggle('long', !!ch && progLine(ch.loop, m.key).length > 12);
+  $('rChords2').textContent = ch ? `${barsLetter(ch.loop, m.key).join('  ')} · ${level(ch.conf)}` : 'select a part with clearer chords';
+  renderChords(ch, m);
   const keysL = layers.filter((l) => l.kind === 'keys'), quiet = !keysL.length;
   $('rPatch').textContent = quiet ? 'Unclear' : SHORT[g.primary.name] + (g.layer ? ` + ${SHORT[g.layer.name]}` : '');
   $('rPatch2').textContent = quiet ? 'select a part with clearer keys' : (g.layer ? 'layered (dual)' : 'single sound') + (g.fromSides ? ' · read beside the vocal' : '');
@@ -1275,10 +1399,8 @@ function show(out) {
 
   const multi = out.sections && out.sections.length > 1, span = (a) => `${fmt(resSel[0] + a[0])}–${fmt(resSel[0] + a[1])}`;
   $('secCard').hidden = !multi;
-  if (multi) $('secs').innerHTML = out.sections.map((s) => `<div class="sec"><span class="tm">${fmt(resSel[0] + s.t0)}–${fmt(resSel[0] + s.t1)}</span><span class="pt">${esc(s.patch || 'No clear keys')}</span><span class="chips">${s.parts.map((p) => `<span class="chip" style="color:var(${KC[p.kind]})">${esc(p.name)}</span>`).join('') || '<span class="empty">quiet</span>'}</span><span class="bp mono">${s.bpm} BPM</span></div>`).join('');
+  if (multi) $('secs').innerHTML = out.sections.map((s) => `<div class="sec"><span class="tm">${fmt(resSel[0] + s.t0)}–${fmt(resSel[0] + s.t1)}</span><span class="pt">${esc(s.patch || 'No clear keys')}${s.loop ? ` <span class="empty mono" style="font-size:13px">${esc(progLine(s.loop, m.key))}</span>` : ''}</span><span class="chips">${s.parts.map((p) => `<span class="chip" style="color:var(${KC[p.kind]})">${esc(p.name)}</span>`).join('') || '<span class="empty">quiet</span>'}</span><span class="bp mono">${s.bpm} BPM</span></div>`).join('');
   if (multi && !quiet && out.keysFrom) $('rPatch2').textContent += ` · clearest at ${span(out.keysFrom)}`;
-  $('seq').innerHTML = seqHTML(m.grid);
-  $('grooveSub').textContent = `${m.feel}. One bar of 16 steps at ${m.bpm} BPM, averaged over ${m.bars} bar${m.bars === 1 ? '' : 's'}${multi && m.grooveFrom ? ` from ${span(m.grooveFrom)}` : ''}${m.swing > 0.25 ? `, swing about ${m.swingPct}%` : ''}.`;
 
   const pT = TONE[g.primary.name];
   $('pMode').textContent = quiet ? 'No clear keyboard' : `${pT ? pT.famName : 'Keys'} · ${g.layer ? 'layer / dual' : 'single sound'}`;
@@ -1318,9 +1440,12 @@ function sheet({ guess: g, layers, music: m, sections, keysFrom, mine }) {
   const L = [];
   L.push('BRYTLAB BAND SHEET', `Song: ${fileName || 'untitled'} (section ${fmt(resSel[0])}–${fmt(resSel[1])})`, '');
   L.push(`Tempo:   ${m.bpm} BPM (${level(m.tempoConf)}; half ${m.altBpm[0]}, double ${m.altBpm[1]})`);
-  L.push(`Key:     ${keyName(m.key)} (${level(m.keyConf)}; relative ${relKey(m.key)})`);
-  L.push(`Chords:  ${chordsIn(m.key).join('  ')}`);
-  L.push(`Feel:    ${m.feel}${m.swing > 0.25 ? `, swing about ${m.swingPct}%` : ''}`, '');
+  L.push(`Key:     ${homeName(m.key)} (${level(m.keyConf)})${keyOf(m.key).minor ? `, home chord 6m (${chordLetter(((homeOf(m.key) + 9) % 12) + 'min', m.key)})` : ''}`);
+  const ch = m.chords && m.chords.conf >= 0.12 && m.chords.loop.some((b) => b[0] !== 'N') ? m.chords : null;
+  L.push(`Numbers: 1 = ${homeName(m.key)}`);
+  if (ch) L.push(`Chords:  ${barLine(barsNum(ch.loop, m.key))}  (${barsLetter(ch.loop, m.key).join(' ')}${ch.loopLen ? `, repeats every ${ch.loop.length} bar${ch.loop.length === 1 ? '' : 's'}` : ''}; ${level(ch.conf)})`);
+  else L.push('Chords:  not clear in this section');
+  L.push(`In key:  ${keyNums(m.key).join('  ')}`, '');
   L.push('PARTS');
   const keys = layers.filter((l) => l.kind === 'keys');
   if (keys.length) {
@@ -1333,15 +1458,11 @@ function sheet({ guess: g, layers, music: m, sections, keysFrom, mine }) {
   }
   const bass = layers.find((l) => l.kind === 'bass'); if (bass) L.push(`Bass:    ${bass.detail}`);
   const vox = layers.find((l) => l.kind === 'voice'); if (vox) L.push(`Vocal:   ${vox.name}`);
-  const gr = Object.fromEntries(m.grid.map((r) => [r.name, r])), dr = [];
-  if (gr.Kick.active) dr.push(`kick on ${hitsAt(gr.Kick).join(' ') || 'varied'}`);
-  if (gr['Snare / clap'].active) dr.push(`snare/clap on ${hitsAt(gr['Snare / clap']).join(' ') || 'varied'}`);
-  if (gr['Hi-hats'].active) { const h = hitsAt(gr['Hi-hats']), soft = gr['Hi-hats'].cells.filter((c) => c > 0.3).length; dr.push(soft >= 12 ? 'hats on 16ths' : soft >= 7 && h.length < 6 ? 'hats on 8ths' : h.length >= 12 ? 'hats on 16ths' : h.length >= 6 ? 'hats on 8ths' : `hats on ${h.join(' ')}`); }
+  const dr = layers.filter((l) => l.kind === 'drums').map((l) => l.name.replace(/ \(.*\)$/, '').toLowerCase());
   if (dr.length) L.push(`Drums:   ${dr.join('; ')}`);
   if (!keys.length && !bass && !vox && !dr.length) L.push('No clear parts detected in this section.');
-  if (sections && sections.length > 1) { L.push('', 'SONG MAP'); sections.forEach((s) => L.push(`${(fmt(resSel[0] + s.t0) + '-' + fmt(resSel[0] + s.t1)).padEnd(12)} ${(s.patch || 'no clear keys').padEnd(24)} ${s.parts.filter((p) => p.kind !== 'keys').map((p) => p.name).join(', ')}`)); }
-  L.push('', 'BEAT (one bar, 16 steps: X = hit, x = sometimes)', '         1 e & a | 2 e & a | 3 e & a | 4 e & a');
-  m.grid.forEach((r) => { if (r.active) L.push(`${r.name.split(' ')[0].padEnd(8)} ${patt(r)}`); });
+  if (sections && sections.length > 1) { L.push('', 'SONG MAP'); sections.forEach((s) => L.push(`${(fmt(resSel[0] + s.t0) + '-' + fmt(resSel[0] + s.t1)).padEnd(12)} ${(s.loop ? progLine(s.loop, m.key) : '-').padEnd(16)} ${(s.patch || 'no clear keys').padEnd(24)} ${s.parts.filter((p) => p.kind !== 'keys').map((p) => p.name).join(', ')}`)); }
+  if (ch && ch.bars.length > ch.loop.length) { L.push('', 'BAR BY BAR'); const all = barsNum(ch.bars, m.key); for (let i = 0; i < Math.min(all.length, 64); i += 4) L.push(`${fmt(resSel[0] + ch.times[i]).padStart(5)}  ${barLine(all.slice(i, i + 4))}`); }
   L.push('', 'Made with BrytLab. Informed guesses: confirm by ear before rehearsal.');
   return L.join('\n');
 }
@@ -1382,7 +1503,7 @@ const lsHowText = () => (canTab
   ? 'For a song playing in another tab of this browser, press Listen to a browser tab, pick that tab, and press Share with "Also share tab audio" switched on. BrytLab records only that tab, silently, so other music is not disturbed. For a song on a speaker or another device, use the microphone.'
   : isPhone ? 'Play the song on a speaker or another device near this phone, then press Listen. Pause any music on this phone first: the microphone hears everything nearby, and some phones turn music down while it is on.'
   : 'Play the song on a speaker near this computer, then press Listen. To record a song playing in another tab instead, open BrytLab in Chrome or Edge.')
-  + ' A quick listen takes 30 seconds, enough for tempo, key, groove and the keyboard sound. Nothing is uploaded, and it works offline.';
+  + ' A quick listen takes 30 seconds, enough for tempo, key, chords and the keyboard sound. Nothing is uploaded, and it works offline.';
 function openListen(auto) {
   $('lsBox').hidden = false; $('lsHow').textContent = lsHowText();
   $('lsTab').hidden = !canTab; $('lsTab').classList.toggle('primary', canTab); $('lsMic').classList.toggle('primary', !canTab);

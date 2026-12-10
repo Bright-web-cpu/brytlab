@@ -9,7 +9,7 @@ Song analysis in the browser for producers and music directors. Open a song (up 
 - the keyboard patch from 24 tone types modelled on classic Korg, Yamaha and Nord sounds, including layers/duals such as concert grand + warm pad, and where to find that sound on Nord, Yamaha and Korg keyboards
 - matches against **My tones**: fingerprints of your own keyboard patches, recorded or uploaded, saved on your device and shareable with your band as a file
 - every layer it can hear: vocal, keys, bass type, kick, snare/clap, hi-hats
-- tempo (BPM), key, a 16-step groove grid and swing
+- tempo (BPM), the key in sharps and flats (such as E♭ or F♯) and the chord progression in numbers (1 5 6m 4), bar by bar
 - a song map of what plays in each 30-second part
 - a band sheet you can copy and share
 - Listen: hears a song playing on a speaker (microphone) or, in Chrome and Edge on a computer, in another browser tab, then analyses it (nothing is uploaded)
@@ -20,7 +20,7 @@ Song analysis in the browser for producers and music directors. Open a song (up 
 | Home | Results |
 | --- | --- |
 | ![BrytLab home page](screenshots/1-home-desktop.png) | ![Results at a glance](screenshots/2-results-desktop.png) |
-| ![Layers, groove grid and keys patch](screenshots/3-layers-groove-desktop.png) | ![Band sheet and keyboard recipe](screenshots/4-band-sheet-desktop.png) |
+| ![Layers, chord progression and keys patch](screenshots/3-layers-chords-desktop.png) | ![Band sheet and keyboard recipe](screenshots/4-band-sheet-desktop.png) |
 
 | Phone home | Phone results |
 | --- | --- |

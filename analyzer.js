@@ -226,13 +226,14 @@
     onProgress(0.95);
     let guess = classify(features);
     if (opts.noLayers) return { features, guess };
-    let layers = mixLayers(mag, sideP, frames, B, guess, features);
+    const FC = fineChroma(left, right);
+    let layers = mixLayers(mag, sideP, frames, B, guess, features, FC);
     const vocal = layers.find((l) => l.kind === 'voice');
     if (vocal && vocal.conf > 0.3) {
       // Vocals usually sit in the centre: read the keys again from the stereo sides only and keep the clearer reading.
       const sd = left.map((v, i) => (v - right[i]) / 2);
       const alt = analyze(sd, sd, () => {}, { noLayers: true });
-      if (alt.guess.confidence > guess.confidence) { const m = layers.music; guess = alt.guess; guess.fromSides = true; layers = mixLayers(mag, sideP, frames, B, guess, alt.features); layers.music = layers.music || m; }
+      if (alt.guess.confidence > guess.confidence) { const m = layers.music; guess = alt.guess; guess.fromSides = true; layers = mixLayers(mag, sideP, frames, B, guess, alt.features, FC); layers.music = layers.music || m; }
     }
     const music = layers.music;
     return { features, guess, layers: Array.from(layers), music, env: Array.from(E, (v) => v / Emax), onsets, fps: FPS };
@@ -380,7 +381,7 @@
   }
 
   // Whole-mix layer detection: drums, bass, lead voice, plus the keyboard result.
-  function mixLayers(mag, sideP, frames, B, guess, kf) {
+  function mixLayers(mag, sideP, frames, B, guess, kf, FC) {
     const bin = (hz) => Math.max(1, Math.min(B - 1, Math.round(hz * N / SR)));
     const K = 17, h = K >> 1, buf = new Float32Array(K);
     const Hm = new Float32Array(frames * B), Pm = new Float32Array(frames * B);
@@ -462,7 +463,7 @@
     const second = g.ranked.find((r) => r.fam !== g.primary.fam && (!g.layer || r.name !== g.layer.name) && r.score >= 0.75 && r.score >= 0.92 * g.primary.score);
     if (second) add(second.name, 'Possible extra layer or alternative reading', second.score * 0.6 * notBass, 'keys');
     const has = (re) => L.some((l) => re.test(l.name));
-    L.music = musicInfo(mag, Hm, Pm, frames, B, bandE, { kE, sE, hE, bE, hH, sH, kH }, [has(/^Kick/), has(/^Snare/), has(/^Hi-hats/), has(/^Bass/), L.some((l) => l.kind === 'keys')]);
+    L.music = musicInfo(mag, Hm, Pm, frames, B, bandE, { kE, sE, hE, bE, hH, sH, kH }, [has(/^Kick/), has(/^Snare/), has(/^Hi-hats/), has(/^Bass/), L.some((l) => l.kind === 'keys')], FC);
     return L.sort((x, y) => ['voice', 'keys', 'bass', 'drums'].indexOf(x.kind) - ['voice', 'keys', 'bass', 'drums'].indexOf(y.kind) || y.conf - x.conf);
   }
 
@@ -471,7 +472,7 @@
   const MIN = [6.33, 2.68, 3.52, 5.38, 2.6, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
   const NOTES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
   function corr(a, b) { const ma = mean(a), mb = mean(b); let n = 0, x = 0, y = 0; for (let i = 0; i < a.length; i++) { n += (a[i] - ma) * (b[i] - mb); x += (a[i] - ma) ** 2; y += (b[i] - mb) ** 2; } return n / Math.sqrt(x * y + 1e-12); }
-  function musicInfo(mag, Hm, Pm, frames, B, bandE, bands, present) {
+  function musicInfo(mag, Hm, Pm, frames, B, bandE, bands, present, FC) {
     const secs = frames / FPS;
     // onset strength: log spectral flux over the whole spectrum
     const os = new Float32Array(frames);
@@ -529,29 +530,128 @@
     if (swing > 0.18) feel += ', swung';
     // key from a chromagram of the harmonic layer
     const chroma = new Array(12).fill(0);
-    for (let k = Math.round(55 * N / SR); k < Math.round(2000 * N / SR); k++) {
-      const hz = k * SR / N, pc = ((Math.round(12 * Math.log2(hz / 261.63)) % 12) + 12) % 12; let s = 0;
-      for (let f = 0; f < frames; f++) s += Hm[f * B + k];
-      chroma[pc] += s;
-    }
+    for (let f = 0; f < FC.nf; f++) for (let i = 0; i < 12; i++) chroma[i] += FC.T[f * 12 + i] + 0.5 * FC.Bs[f * 12 + i];
     let hTot = 0, aTot = 0; for (let i = 0; i < Hm.length; i += 7) { hTot += Hm[i] ** 2; aTot += mag[i] ** 2; }
-    const harm = hTot / (aTot + 1e-12), kk = keyFromChroma(chroma, harm);
+    const harm = hTot / (aTot + 1e-12), k0 = keyFromChroma(chroma, harm);
     const cmax = Math.max(...chroma) || 1;
-    return { swingPct: Math.round(50 + swing * 25), bpm: Math.round(bpm * 2) / 2, tempoConf, altBpm: [Math.round(bpm / 2), Math.round(bpm * 2)], key: kk.key, keyConf: kk.keyConf, altKey: kk.altKey, harm, chroma: chroma.map((c) => c / cmax), notes: NOTES, grid, swing, feel, bars, start: start / FPS };
+    // chords with the key from the notes, then the key again with the chords' vote, then the chords once more if it changed
+    let chords = chordInfo(FC, ph / FPS, beat / FPS, start / FPS, tempoConf, k0.key);
+    const kk = chords ? keyFromChroma(chroma, harm, chords.bars) : k0;
+    if (chords && kk.key !== k0.key) chords = chordInfo(FC, ph / FPS, beat / FPS, start / FPS, tempoConf, kk.key) || chords;
+    return { swingPct: Math.round(50 + swing * 25), bpm: Math.round(bpm * 2) / 2, tempoConf, altBpm: [Math.round(bpm / 2), Math.round(bpm * 2)], key: kk.key, keyConf: kk.keyConf, altKey: kk.altKey, harm, chroma: chroma.map((c) => c / cmax), notes: NOTES, grid, swing, feel, bars, start: start / FPS, chords };
   }
 
-  function keyFromChroma(chroma, harm) {
+  // Pitch classes over time, from a long FFT (8192 points, 2.7 Hz apart) so bass notes land on the right note. Only tonal
+  // peaks count: each bin is compared with the average around it, which keeps drums and noise out.
+  const FC_N = 8192, FC_HOP = 1024, FC_FPS = SR / FC_HOP, FC_LO = Math.round(70 * FC_N / SR), FC_HI = Math.round(2100 * FC_N / SR), FC_BLO = Math.round(45 * FC_N / SR), FC_BHI = Math.round(200 * FC_N / SR);
+  const FC_PC = new Int8Array(FC_HI), FC_W = new Float32Array(FC_HI);
+  for (let k = FC_BLO; k < FC_HI; k++) { const st = 12 * Math.log2((k * SR / FC_N) / 261.63), nr = Math.round(st); FC_PC[k] = ((nr % 12) + 12) % 12; FC_W[k] = Math.max(0, 1 - 2 * Math.abs(st - nr)); }
+  const FC_WIN = new Float32Array(FC_N).map((_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / FC_N));
+  function fineChroma(left, right) {
+    const n = left.length, nf = Math.max(1, Math.floor((n - FC_N) / FC_HOP) + 1), T = new Float32Array(nf * 12), Bs = new Float32Array(nf * 12);
+    const re = new Float64Array(FC_N), im = new Float64Array(FC_N), m = new Float32Array(FC_HI + 16);
+    for (let f = 0; f < nf; f++) {
+      const o = f * FC_HOP; for (let i = 0; i < FC_N; i++) { const j = o + i; re[i] = j < n ? (left[j] + right[j]) * 0.5 * FC_WIN[i] : 0; im[i] = 0; }
+      fft(re, im);
+      for (let k = FC_BLO - 8; k < FC_HI + 8; k++) m[k] = Math.sqrt(Math.hypot(re[k], im[k]));
+      let acc = 0; for (let k = FC_BLO - 8; k < FC_BLO + 8; k++) acc += m[k];
+      for (let k = FC_BLO; k < FC_HI; k++) {
+        const avg = acc / 16; acc += m[k + 8] - m[k - 8];
+        const v = m[k] - avg * 1.15; if (v <= 0 || m[k] < m[k - 1] || m[k] < m[k + 1]) continue; // local peaks above the floor
+        const w = v * FC_W[k], pc = FC_PC[k];
+        if (k < FC_BHI) Bs[f * 12 + pc] += w;
+        if (k >= FC_LO) T[f * 12 + pc] += w;
+      }
+    }
+    return { T, Bs, nf };
+  }
+
+  // Chords: the pitch classes of each beat matched to major, minor and diminished triads (with a pull towards the chords of
+  // the key and towards the bass note), smoothed so a chord doesn't flicker, grouped into bars, then the loop that repeats.
+  const CH_Q = { maj: [0, 4, 7], min: [0, 3, 7], dim: [0, 3, 6] };
+  const CH_TPL = {}; for (const q in CH_Q) for (let r = 0; r < 12; r++) { const t = new Array(12).fill(0); CH_Q[q].forEach((iv) => { t[(r + iv) % 12] = 1; }); CH_TPL[r + q] = t; }
+  function chordPrior(tok, key) {
+    const [root, q] = key.split(' '), r = NOTES.indexOf(root), T = q === 'minor' ? (r + 3) % 12 : r, c = parseInt(tok, 10), d = (c - T + 12) % 12, qq = tok.replace(/^\d+/, '');
+    if (qq === 'maj') return [0, 5, 7].includes(d) ? 0.1 : [2, 4, 9, 10].includes(d) ? 0.02 : -0.03;
+    if (qq === 'min') return [2, 4, 9].includes(d) ? 0.1 : d === 5 ? 0.01 : -0.03;
+    return d === 11 ? 0.03 : -1; // diminished only on the 7 of the key
+  }
+  function chordInfo(FC, beatT0, beatSec, downT, tempoConf, key) {
+    const dur = FC.nf / FC_FPS + FC_N / SR / 2, ok = tempoConf >= 0.15 && beatSec > 0.25 && beatSec < 1.6, bs = ok ? beatSec : 1;
+    let t = ok ? beatT0 : 0; while (t - bs > -bs * 0.5) t -= bs;
+    const beats = [];
+    for (; t + bs * 0.5 < dur; t += bs) {
+      const f0 = Math.max(0, Math.round((t - FC_N / SR / 2) * FC_FPS)), f1 = Math.min(FC.nf, Math.round((t + bs - FC_N / SR / 2) * FC_FPS));
+      const c = new Array(12).fill(0), b = new Array(12).fill(0); let e = 0;
+      for (let f = f0; f < Math.max(f1, f0 + 1) && f < FC.nf; f++) for (let i = 0; i < 12; i++) { c[i] += FC.T[f * 12 + i]; b[i] += FC.Bs[f * 12 + i]; }
+      for (let i = 0; i < 12; i++) e += c[i];
+      beats.push({ t: Math.max(0, t), c, b, e });
+    }
+    if (beats.length < 6) return null;
+    const toks = Object.keys(CH_TPL), eMed = pct(beats.map((x) => x.e), 0.5) || 1e-9, all = toks.concat('N');
+    const em = beats.map((x) => {
+      const o = {}, quiet = x.e < eMed * 0.1, bt = x.b.reduce((p, v) => p + v, 0);
+      for (const tk of toks) { const r = parseInt(tk, 10); o[tk] = quiet ? -1 : corr(x.c, CH_TPL[tk]) + chordPrior(tk, key) + (bt > 0 ? 0.25 * (x.b[r] / bt) : 0); }
+      o.N = quiet ? 1 : 0.1; return o;
+    });
+    const SW = 0.22; let prev = Object.fromEntries(all.map((tk) => [tk, em[0][tk]])); const back = [];
+    for (let i = 1; i < beats.length; i++) {
+      const cur = {}, bk = {}; let bT = null, bV = -1e9; for (const tk of all) if (prev[tk] > bV) { bV = prev[tk]; bT = tk; }
+      for (const tk of all) { const jump = bV - (tk === 'N' || bT === 'N' ? 0.08 : SW); if (prev[tk] >= jump) { cur[tk] = prev[tk] + em[i][tk]; bk[tk] = tk; } else { cur[tk] = jump + em[i][tk]; bk[tk] = bT; } }
+      back.push(bk); prev = cur;
+    }
+    let last = all.reduce((x, y) => (prev[y] > prev[x] ? y : x)); const path = [last];
+    for (let i = back.length - 1; i >= 0; i--) { last = back[i][last]; path.unshift(last); }
+    const margin = mean(beats.map((x, i) => { const pt = path[i]; if (pt === 'N') return 0; let sec = -9; for (const tk of toks) if (parseInt(tk, 10) !== parseInt(pt, 10) && em[i][tk] > sec) sec = em[i][tk]; return clamp((em[i][pt] - sec) / 0.2); }));
+    // where do bars start? the beat phase where chords change most often (ties: the kick's downbeat)
+    const kickP = (((Math.round((downT - beats[0].t) / bs)) % 4) + 4) % 4;
+    let phase = kickP, bestSc = -1e9;
+    for (let p = 0; p < 4; p++) { let sc = p === kickP ? 0.5 : 0; for (let i = 1; i < path.length; i++) if (path[i] !== path[i - 1]) { const r = (((i - p) % 4) + 4) % 4; sc += r === 0 ? 1 : r === 2 ? 0.3 : -0.6; } if (sc > bestSc) { bestSc = sc; phase = p; } }
+    const half = (i0) => { const cnt = new Map(); for (let i = i0; i < i0 + 2 && i < path.length; i++) if (path[i] !== 'N') cnt.set(path[i], (cnt.get(path[i]) || 0) + 1 + (i === i0 ? 0.1 : 0)); const top = [...cnt.entries()].sort((x, y) => y[1] - x[1])[0]; return top ? top[0] : 'N'; };
+    let bars = [], times = [];
+    if (phase >= 2) { const cnt = new Map(); for (let i = 0; i < phase; i++) if (path[i] !== 'N') cnt.set(path[i], (cnt.get(path[i]) || 0) + 1); const top = [...cnt.entries()].sort((x, y) => y[1] - x[1])[0]; if (top) { bars.push([top[0]]); times.push(beats[0].t); } }
+    for (let i = phase; i + 2 <= path.length; i += 4) { const h1 = half(i), h2 = i + 2 < path.length ? half(i + 2) : h1, u = [h1, h2].filter((x, j, a) => x !== 'N' && a.indexOf(x) === j); bars.push(u.length ? u : ['N']); times.push(beats[i].t); }
+    const tokB = (b) => b.join(' ');
+    let barSec = 4 * bs;
+    // a tempo read at double speed shows every chord twice: merge pairs of identical bars
+    const pairs = Math.floor(bars.length / 2);
+    if (ok && pairs >= 2 && bars.filter((b, i) => i % 2 === 0 && i + 1 < bars.length && tokB(b) === tokB(bars[i + 1])).length >= 0.85 * pairs) { bars = bars.filter((_, i) => i % 2 === 0); times = times.filter((_, i) => i % 2 === 0); barSec *= 2; }
+    // the loop: the shortest period that repeats about as well as the best one
+    const tb = bars.map(tokB), agreeAt = (L) => { let a = 0, n = 0; for (let i = 0; i + L < tb.length; i++) { if (tb[i] === 'N' && tb[i + L] === 'N') continue; n++; if (tb[i] === tb[i + L]) a++; } return n >= 2 ? a / n : 0; };
+    const cand = [1, 2, 3, 4, 6, 8].filter((L) => L + 2 <= tb.length).map((L) => ({ L, a: agreeAt(L) }));
+    const best = cand.reduce((x, y) => (y.a > x.a ? y : x), { L: 0, a: 0 });
+    let loopLen = 0, agree = 0;
+    for (const c of cand) if (c.a >= best.a - 0.08 && c.a >= 0.45) { loopLen = c.L; agree = c.a; break; }
+    let loop;
+    if (loopLen) {
+      loop = [];
+      for (let p = 0; p < loopLen; p++) { const cnt = new Map(); for (let i = p; i < tb.length; i += loopLen) if (tb[i] !== 'N') cnt.set(tb[i], (cnt.get(tb[i]) || 0) + 1); const top = [...cnt.entries()].sort((x, y) => y[1] - x[1])[0]; loop.push(top ? top[0].split(' ') : ['N']); }
+      if (loop.length === 4 && tokB(loop[0]) === tokB(loop[2]) && tokB(loop[1]) === tokB(loop[3])) loop = loop.slice(0, 2);
+    } else loop = bars.slice(0, Math.min(8, bars.length));
+    const used = bars.filter((b) => b[0] !== 'N').length / Math.max(1, bars.length);
+    const conf = clamp(margin * 1.5) * (loopLen ? 0.55 + 0.45 * agree : 0.5) * ramp(used, 0.3, 0.7);
+    return { bars, times, barSec, loop, loopLen, agree, conf };
+  }
+
+  function keyFromChroma(chroma, harm, bars) {
     const keys = [];
     for (let r = 0; r < 12; r++) { const rot = (p) => p.map((_, i) => p[(i - r + 12) % 12]); keys.push({ name: `${NOTES[r]} major`, v: corr(chroma, rot(MAJ)) }, { name: `${NOTES[r]} minor`, v: corr(chroma, rot(MIN)) }); }
+    // the chords heard also vote: a key whose own chords cover the song, and whose home chord comes up often, wins
+    const cb = (bars || []).filter((b) => b[0] !== 'N');
+    if (cb.length >= 3) for (const k of keys) {
+      const [root, q] = k.name.split(' '), r = NOTES.indexOf(root), home = q === 'minor' ? `${r}min` : `${r}maj`;
+      let dia = 0, n = 0, homeN = 0; for (const b of cb) { for (const t of b) { n++; if (chordPrior(t, k.name) >= 0.03) dia++; } if (b.includes(home)) homeN++; }
+      k.v += 0.6 * (dia / n) + 0.25 * (homeN / cb.length) + (cb[0].includes(home) ? 0.06 : 0) + (cb[cb.length - 1].includes(home) ? 0.04 : 0);
+    }
     keys.sort((a, b) => b.v - a.v);
-    return { key: keys[0].name, altKey: keys[1].name, keyConf: clamp((keys[0].v - 0.3) / 0.5) * clamp(0.4 + (keys[0].v - keys[1].v) * 8) * ramp(harm, 0.2, 0.5) };
+    return { key: keys[0].name, altKey: keys[1].name, keyConf: clamp((keys[0].v - (cb.length >= 3 ? 1 : 0.3)) / 0.5) * clamp(0.4 + (keys[0].v - keys[1].v) * 8) * ramp(harm, 0.2, 0.5) };
   }
 
   const SHORTN = Object.fromEntries(TONES.map((t) => [t.name, t.short]));
   function summary(r) {
     const keys = r.layers.filter((l) => l.kind === 'keys');
     const patch = keys.length && SHORTN[r.guess.primary.name] ? SHORTN[r.guess.primary.name] + (r.guess.layer ? ` + ${SHORTN[r.guess.layer.name]}` : '') : '';
-    return { bpm: r.music.bpm, patch, parts: r.layers.filter((l) => l.conf >= 0.4).map((l) => ({ kind: l.kind, name: l.kind === 'keys' ? (SHORTN[l.name] || 'Keys') : l.name.replace(/ \(.*\)$/, '').replace('Lead vocal', 'Vocal') })) };
+    return { bpm: r.music.bpm, patch, loop: r.music.chords && r.music.chords.conf >= 0.15 ? r.music.chords.loop : null, parts: r.layers.filter((l) => l.conf >= 0.4).map((l) => ({ kind: l.kind, name: l.kind === 'keys' ? (SHORTN[l.name] || 'Keys') : l.name.replace(/ \(.*\)$/, '').replace('Lead vocal', 'Vocal') })) };
   }
 
   // Long selections: analyse in ~30 s parts, then combine. Keeps memory flat and gives a section timeline.
@@ -582,7 +682,7 @@
     // key: pool chroma from every part
     const chroma = new Array(12).fill(0); let hw = 0;
     for (const p of parts) { const w = p.r.music.harm; hw += w; p.r.music.chroma.forEach((c, i) => { chroma[i] += c * w; }); }
-    const kk = keyFromChroma(chroma, hw / n);
+    const kk = keyFromChroma(chroma, hw / n, [].concat(...parts.map((p) => (p.r.music.chords ? p.r.music.chords.bars : []))));
     // clearest keys reading and clearest groove
     const kp = parts.filter(keyed).sort((a, b) => b.r.guess.confidence - a.r.guess.confidence)[0] || parts.reduce((a, b) => (b.r.guess.confidence > a.r.guess.confidence ? b : a));
     const drums = (p) => p.r.layers.filter((l) => l.kind === 'drums').length;
@@ -590,6 +690,17 @@
     const gm = gp.r.music;
     const music = { ...gm, bpm: Math.round(bpm * 2) / 2, tempoConf, altBpm: [Math.round(bpm / 2), Math.round(bpm * 2)], key: kk.key, keyConf: kk.keyConf, altKey: kk.altKey, chroma,
       segments: parts.map((p) => ({ t0: p.t0, t1: p.t1, bpm: p.r.music.bpm, start: p.r.music.start })), grooveFrom: [gp.t0, gp.t1] };
+    // chords: the loop heard in the most parts, and every bar of the song in order
+    const lk = (c) => { const t = c.loop.map((b) => b.join(' ')); return t.map((_, i) => t.slice(i).concat(t.slice(0, i)).join('|')).sort()[0]; }, byLoop = new Map(); // a loop and its rotations count as one
+    for (const p of parts) { const c = p.r.music.chords; if (!c || c.conf < 0.1) continue; const k = lk(c), e = byLoop.get(k) || { n: 0, c, t0: p.t0, t1: p.t1 }; e.n++; if (c.conf > e.c.conf) { e.c = c; e.t0 = p.t0; e.t1 = p.t1; } byLoop.set(k, e); }
+    const topLoop = [...byLoop.values()].sort((a, b) => b.n - a.n || b.c.conf - a.c.conf)[0];
+    if (topLoop) {
+      const bars = [], times = []; for (const p of parts) { const c = p.r.music.chords; if (!c) continue; c.bars.forEach((b, i) => { bars.push(b); times.push(p.t0 + c.times[i]); }); }
+      music.chords = { ...topLoop.c, bars, times, conf: clamp(topLoop.c.conf * (0.6 + 0.4 * topLoop.n / n)), heardIn: topLoop.n, of: n, from: [topLoop.t0, topLoop.t1] };
+      // start the loop where the song does
+      const lp = music.chords.loop, Lc = lp.length;
+      if (music.chords.loopLen && bars.length >= Lc) { let bR = 0, bM = -1; for (let r = 0; r < Lc; r++) { let m = 0; for (let i = 0; i < Math.min(bars.length, 2 * Lc); i++) if (bars[i].join(' ') === lp[(i + r) % Lc].join(' ')) m++; if (m > bM) { bM = m; bR = r; } } music.chords.loop = lp.slice(bR).concat(lp.slice(0, bR)); }
+    } else music.chords = null;
     // layers: strongest reading of each, with how much of the song it covers
     const by = new Map();
     for (const p of parts) for (const l of p.r.layers) { const k = l.name, e = by.get(k); if (!e) by.set(k, { ...l, count: 1 }); else { e.count++; if (l.conf > e.conf) { e.conf = l.conf; e.detail = l.detail; } } }
