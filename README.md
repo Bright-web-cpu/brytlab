@@ -8,12 +8,13 @@ Song analysis in the browser for producers and music directors. Open a song (up 
 
 - the keyboard patch from 24 tone types modelled on classic Korg, Yamaha and Nord sounds, including layers/duals such as concert grand + warm pad, and where to find that sound on Nord, Yamaha and Korg keyboards
 - matches against **My tones**: fingerprints of your own keyboard patches, recorded or uploaded, saved on your device and shareable with your band as a file
-- every layer it can hear: vocal, keys, bass type, kick, snare/clap, hi-hats
+- every layer it can hear: vocal, keys and bass type
 - tempo (BPM), the key in sharps and flats (such as E♭ or F♯) and the chord progression in numbers (1 5 6m 4), bar by bar
 - a song map of what plays in each 30-second part
 - a band sheet you can copy and share
 - Listen: hears a song playing on a speaker (microphone) or, in Chrome and Edge on a computer, in another browser tab, then analyses it (nothing is uploaded)
-- Remove vocals: plays the chosen part without the lead singer (cancels the centre of a stereo mix, keeps bass and kick) and saves it as a WAV file
+- Vocals only: plays and saves just the singing of the chosen part (keeps the centre of the stereo mix, drops drums and bass)
+- Choir parts: finds the sung notes and splits them by pitch into soprano, alto and tenor; play or save each part as the singers' voice, a clear guide tone or the guide over the song, with its notes and a piano roll
 - the song's name and artist, read from the title saved in the file (MP3, M4A, FLAC, OGG, WAV)
 - chords with lyrics: the chord numbers (or letters) written above the words, from timed lyrics found on [LRCLIB](https://lrclib.net) when the file has a title, or from lyrics you paste and time by tapping as each line starts; the line being sung lights up as the song plays
 
