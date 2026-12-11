@@ -1,0 +1,35 @@
+BrytLab AI vocals: third-party files in this folder
+====================================================
+
+htdemucs16.onnx.0 ... htdemucs16.onnx.4
+  The HT-Demucs v4 model (Demucs, by Meta / facebookresearch, https://github.com/facebookresearch/demucs),
+  as exported to ONNX in the npm package "demucs" 1.0.0 by Kevin Gibbons (https://github.com/bakkot/demucs-js),
+  with its float32 weights stored as float16 where that is exact (dev/stems/to_fp16.py; the output is
+  bit-identical), split into five parts.
+  Licence of the weights, from that package: "It is derived from a weights file provided by Meta, which is
+  made available for personal and research use only." BrytLab is free and non-commercial for this reason.
+  The Demucs code is MIT-licensed by Meta Platforms, Inc.
+
+stems-worker.js
+  Built from dev/stems/ (BrytLab's worker plus apply.js and dsp.js adapted from the npm package "demucs",
+  MIT licence, Copyright (c) 2014 Kevin Gibbons and contributors).
+
+ort.wasm.min.js, ort.webgpu.min.js, ort-wasm-simd-threaded*.mjs, ort-wasm-simd-threaded*.wasm
+  ONNX Runtime Web 1.31.1 (https://github.com/microsoft/onnxruntime), MIT licence,
+  Copyright (c) Microsoft Corporation.
+
+MIT licence text (for the code above):
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and
+to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of
+the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+IN THE SOFTWARE.

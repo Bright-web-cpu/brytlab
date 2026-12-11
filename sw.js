@@ -1,6 +1,9 @@
 /* BrytLab offline cache: the app opens from this cache when there is no connection (or a very slow one),
    and refreshes it whenever the network answers. Bump VERSION on each release. */
-const VERSION = 'brytlab-v29';
+const VERSION = 'brytlab-v30';
+// AI vocals: the model parts are saved by ai/stems-worker.js itself (cache brytlab-ai-model-1); the AI runtime files
+// are kept here across releases, so a new version of BrytLab doesn't download them again. Bump AI_RT when ai/ort* change.
+const AI_RT = 'brytlab-ai-rt-1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const PAGE = './index.html';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@500&family=Unbounded:wght@600;800&display=swap';
@@ -20,7 +23,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE).then(() => cacheFonts(c))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION && !k.startsWith('brytlab-ai-')).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 const fonts = (u) => u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
 const isHtml = (res) => res.ok && (res.headers.get('content-type') || '').includes('text/html');
@@ -42,10 +45,22 @@ self.addEventListener('fetch', (e) => {
     }));
     return;
   }
+  if (u.origin === self.location.origin && /\/ai\//.test(u.pathname)) {
+    if (/\.onnx\.\d+$/.test(u.pathname)) return; // model parts: the worker downloads and saves them
+    e.respondWith(caches.open(AI_RT).then(async (c) => {
+      const hit = await c.match(req);
+      const net = fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()); return res; });
+      if (hit) { if (/stems-worker\.js$/.test(u.pathname)) e.waitUntil(net.catch(() => {})); return hit; }
+      return net;
+    }));
+    return;
+  }
   if (u.origin === self.location.origin || fonts(u)) {
+    // Fonts always as CORS without cookies: the page is cross-origin isolated (for the AI), which refuses opaque replies.
+    const get = fonts(u) ? new Request(req.url, { mode: 'cors', credentials: 'omit' }) : req;
     e.respondWith(caches.open(VERSION).then(async (c) => {
       const hit = await c.match(req, { ignoreVary: true });
-      const net = fetch(req).then((res) => { if (res.ok || res.type === 'opaque') c.put(req, res.clone()); return res; });
+      const net = fetch(get).then((res) => { if (res.ok) c.put(req, res.clone()); return res; });
       if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
       return net;
     }));

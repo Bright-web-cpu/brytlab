@@ -13,7 +13,7 @@ Song analysis in the browser for producers and music directors. Open a song (up 
 - a song map of what plays in each 30-second part
 - a band sheet you can copy and share
 - Listen: hears a song playing on a speaker (microphone) or, in Chrome and Edge on a computer, in another browser tab, then analyses it (nothing is uploaded)
-- Vocals only: plays and saves just the singing of the chosen part (keeps the centre of the stereo mix, drops drums and bass)
+- Vocals only: plays and saves just the singing of the chosen part, separated from the band by **Demucs** (Meta's AI model) running on your device; asks once before a one-time download of about 110 MB, then works offline. A quick filter (centre of the stereo mix, no drums or bass) and vocals-only files from any stem splitter also work
 - Choir parts: finds the sung notes and splits them by pitch into soprano, alto and tenor; play or save each part as the singers' voice, a clear guide tone or the guide over the song, with its notes and a piano roll
 - the song's name and artist, read from the title saved in the file (MP3, M4A, FLAC, OGG, WAV)
 - chords with lyrics: the chord numbers (or letters) written above the words, from timed lyrics found on [LRCLIB](https://lrclib.net) when the file has a title, or from lyrics you paste and time by tapping as each line starts; the line being sung lights up as the song plays
@@ -29,7 +29,7 @@ Song analysis in the browser for producers and music directors. Open a song (up 
 | --- | --- |
 | <img src="screenshots/5-home-phone.png" alt="BrytLab on a phone" width="300"> | <img src="screenshots/6-results-phone.png" alt="Results on a phone" width="300"> |
 
-Everything runs locally in the browser (no server, no uploads). The site installs as an offline app (service worker in `sw.js`), and `index.html` also works on its own: download it and double-click.
+Everything runs locally in the browser (no server, no uploads), including the AI vocals. The site installs as an offline app (service worker in `sw.js`), and `index.html` also works on its own: download it and double-click.
 
 Results are informed guesses from signal analysis, not a fingerprint. Confirm by ear.
 
@@ -38,4 +38,5 @@ Results are informed guesses from signal analysis, not a fingerprint. Confirm by
 - `index.html`: the complete app (built file)
 - `template.html` + `analyzer.js`: sources; run `python3 build.py` to rebuild `index.html`
 - `test.js`: synthesized test mixes (`node test.js`)
+- `ai/`: the AI vocals (Demucs model in five parts, ONNX Runtime Web and `stems-worker.js`), downloaded only when someone asks for clean vocals; how it is built and the licences: `dev/stems/README.md` and `ai/NOTICE.txt`. The Demucs weights are for personal and research use only, so BrytLab stays free and non-commercial.
 - `dev/`: the tone library tools. `synth.js` makes reference performances of all 24 tones, `featpar.js` analyses them, `train.js` writes the reference fingerprints into `analyzer.js`, `check.js` scores held-out performances
