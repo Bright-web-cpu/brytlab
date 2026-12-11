@@ -244,7 +244,7 @@ footer a{color:var(--ink)}
 <div class="lsbox" id="lsBox" hidden>
   <div class="top"><b>Listen to a song</b><button id="lsClose" type="button">Close</button></div>
   <p class="sub" id="lsHow" style="margin:0"></p>
-  <div class="row2"><label class="sr" for="lsLen">How long to listen</label><select id="lsLen" class="sel"><option value="30" selected>Quick: 30 seconds</option><option value="60">1 minute</option><option value="300">Whole song (up to 5 min)</option></select><button id="lsTab" hidden>&#9679; Listen to a browser tab</button><button id="lsMic">&#9679; Listen with the microphone</button><span id="lsTime" class="mono"></span></div>
+  <div class="row2"><label class="sr" for="lsLen">How long to listen</label><select id="lsLen" class="sel"><option value="30" selected>Quick: 30 seconds</option><option value="60">1 minute</option><option value="600">Whole song (up to 10 min)</option></select><button id="lsTab" hidden>&#9679; Listen to a browser tab</button><button id="lsMic">&#9679; Listen with the microphone</button><span id="lsTime" class="mono"></span></div>
   <p id="lsMsg" class="match" role="status" style="margin:0" hidden></p>
 </div>
 <div class="read" aria-live="polite">
@@ -337,7 +337,7 @@ footer a{color:var(--ink)}
     <div id="where" class="where"></div>
     <h2 style="margin-top:20px">Getting a good read</h2>
     <ul class="tips">
-      <li><b>Select up to 5 minutes.</b> Long selections are split into parts; BrytLab picks the clearest part for the keys patch and builds a song map.</li>
+      <li><b>Select up to 10 minutes.</b> Long selections are split into parts; BrytLab picks the clearest part for the keys patch and builds a song map.</li>
       <li><b>Check by ear.</b> These are informed guesses. Busy mixes, heavy reverb and guitars blur them, and BrytLab can't tell which brand made a sound. Teach it your own patches under My tones.</li>
       <li><b>Half or double time.</b> If the tempo feels off, try the half or double value shown under it.</li>
     </ul>
@@ -375,7 +375,7 @@ footer a{color:var(--ink)}
     <details><summary>Which instruments does it detect?</summary><p>Lead vocal; 24 keyboard and synth tones (grand, upright, house and electric grand pianos, Rhodes, Wurlitzer, FM piano, clav, harpsichord, four organs, pads, synth strings, strings, choir, brass, synth brass, bells, plucks and leads) and their layers; and bass (plucked, 808 or sub). It also splits the singing into soprano, alto and tenor parts. Guitars are not identified yet.</p></details>
     <details><summary>My song won't open on my phone. What can I do?</summary><p>Open BrytLab in the phone's own browser (Chrome on Android, Safari on iPhone), not the browser inside WhatsApp, Facebook or Instagram. Then pick a song file: MP3, M4A, WAV or a video file such as MP4. On iPhone, MP3 or M4A work best. Songs inside Spotify, Apple Music, Boomplay or Audiomack are locked, so no website can open them; use a downloaded file instead.</p></details>
     <details><summary>Can BrytLab give me just the vocals, or each choir part?</summary><p>Yes. Choose the part of the song you want (up to 2 minutes) and press <b>Vocals only</b> to hear just the singing: BrytLab keeps what sits in the centre of the stereo mix and drops the drums and bass. Press <b>Save vocals</b> to keep it as a WAV file. Under <b>Vocals and choir parts</b>, press <b>Find the choir parts</b>: BrytLab finds the notes each voice sings and splits them by pitch into soprano, alto and tenor. Play or save each part as the singers' own voice, a clear guide tone, or the guide tone over the song, and read its notes. It works best on stereo song files and choir recordings, and it is a learning aid, not studio-quality separation, so check the notes by ear.</p></details>
-    <details><summary>Can BrytLab listen to a song that is playing?</summary><p>Yes. Press <b>Listen</b> and play the song on a speaker near your phone or computer: BrytLab hears it through the microphone, in real time, for 30 seconds or up to 5 minutes. Pause other music on the same device first. On a computer with Chrome or Edge you can also press <b>Listen to a browser tab</b> and pick the tab the song is playing in, with <b>Also share tab audio</b> switched on: the recording is clean and silent. Nothing is uploaded or saved, and it works offline. A song file still gives the most accurate results.</p></details>
+    <details><summary>Can BrytLab listen to a song that is playing?</summary><p>Yes. Press <b>Listen</b> and play the song on a speaker near your phone or computer: BrytLab hears it through the microphone, in real time, for 30 seconds or up to 10 minutes. Pause other music on the same device first. On a computer with Chrome or Edge you can also press <b>Listen to a browser tab</b> and pick the tab the song is playing in, with <b>Also share tab audio</b> switched on: the recording is clean and silent. Nothing is uploaded or saved, and it works offline. A song file still gives the most accurate results.</p></details>
     <details><summary>Can I see the chords above the lyrics?</summary><p>Yes. Open <b>Chords + lyrics</b> after the song is analysed. If the song file has its title and artist saved inside it, press <b>Find the lyrics online</b>: BrytLab looks for timed lyrics in LRCLIB, a free lyrics database, sending only the title, artist and length. Otherwise paste the words, press <b>Time the lines</b> and tap <b>Next line</b> (or the space bar) as each line starts. BrytLab then writes the chord numbers or letters above the words, adds the intro and music breaks, highlights the line being sung when you press Play, and adds it all to the band sheet. Your lyrics and timing are saved on your device for next time.</p></details>
     <details><summary>Can BrytLab tell me the name of a song?</summary><p>When a song file has its title and artist saved inside it, as most downloaded and bought songs do, BrytLab shows them above the results and on the band sheet. It reads them from the file on your device, so it works offline. It can't name a song heard through <b>Listen</b> or a file with no title saved in it.</p></details>
     <details><summary>Does it work offline?</summary><p>Yes. Open BrytLab once with internet and it saves itself on your device; after that it loads and analyses with no connection at all. Press <b>Install app</b> at the top to add it to your home screen or desktop (on iPhone: Share, then Add to Home Screen). You can also download the offline copy below.</p></details>
@@ -430,23 +430,40 @@ footer a{color:var(--ink)}
     return { R, I, frames, B };
   }
 
-  function median(buf, n) { // small-n median via insertion sort
-    for (let i = 1; i < n; i++) { const v = buf[i]; let j = i - 1; while (j >= 0 && buf[j] > v) { buf[j + 1] = buf[j]; j--; } buf[j + 1] = v; }
-    return buf[n >> 1];
+  // Median filters for harmonic/percussive separation, for bins k0..k1-1: T = median along time (17 frames),
+  // F = median along frequency (17 bins, window clipped to kMin..B-1). Sliding sorted windows give exactly the
+  // median of each window, several times faster, so long songs analyse quicker.
+  function hpMed(mag, frames, B, k0, k1, kMin, K = 17) {
+    const h = K >> 1, W = k1 - k0, T = new Float32Array(frames * W), F = new Float32Array(frames * W), S = new Float32Array(K);
+    let n = 0;
+    const ins = (v) => { let j = n - 1; while (j >= 0 && S[j] > v) { S[j + 1] = S[j]; j--; } S[j + 1] = v; n++; };
+    const del = (v) => { let j = 0; while (j < n - 1 && S[j] !== v) j++; for (; j < n - 1; j++) S[j] = S[j + 1]; n--; };
+    for (let k = k0; k < k1; k++) {
+      n = 0; for (let f = 0; f <= h && f < frames; f++) ins(mag[f * B + k]);
+      for (let f = 0; f < frames; f++) {
+        T[f * W + k - k0] = S[n >> 1];
+        if (f - h >= 0) del(mag[(f - h) * B + k]);
+        if (f + h + 1 < frames) ins(mag[(f + h + 1) * B + k]);
+      }
+    }
+    const s0 = Math.max(kMin, k0 - h), e = Math.min(B, k1 + h);
+    for (let f = 0; f < frames; f++) {
+      const o = f * B; n = 0; for (let k = s0; k <= s0 + h && k < e; k++) ins(mag[o + k]);
+      for (let k = s0; k < e; k++) {
+        if (k >= k0 && k < k1) F[f * W + k - k0] = S[n >> 1];
+        if (k - h >= s0) del(mag[o + k - h]);
+        if (k + h + 1 < e) ins(mag[o + k + h + 1]);
+      }
+    }
+    return { T, F, W, k0 };
   }
 
-  // Harmonic/percussive separation (median filtering). Returns harmonic magnitude in band LO..HI.
-  // Harmonic/percussive separation (median filtering) on magnitude in band LO..HI.
-  function hpss(mag, frames, B, K = 17) {
-    const W = HI - LO, h = K >> 1, buf = new Float32Array(K);
-    const out = new Float32Array(frames * W);
+  // Harmonic/percussive separation (median filtering): harmonic magnitude in band LO..HI.
+  function hpss(mag, frames, B, M) {
+    M = M || hpMed(mag, frames, B, LO, HI, 0);
+    const W = HI - LO, out = new Float32Array(frames * W), off = LO - M.k0;
     for (let f = 0; f < frames; f++) for (let k = 0; k < W; k++) {
-      let n = 0;
-      for (let d = -h; d <= h; d++) { const ff = f + d; if (ff >= 0 && ff < frames) buf[n++] = mag[ff * B + LO + k]; }
-      const Hm = median(buf, n);
-      n = 0;
-      for (let d = -h; d <= h; d++) { const kk = LO + k + d; if (kk >= 0 && kk < B) buf[n++] = mag[f * B + kk]; }
-      const Pm = median(buf, n), a = Hm * Hm, b = Pm * Pm;
+      const j = f * M.W + off + k, Hm = M.T[j], Pm = M.F[j], a = Hm * Hm, b = Pm * Pm;
       out[f * W + k] = a + b > 0 ? mag[f * B + LO + k] * a / (a + b) : 0;
     }
     return { H: out, W };
@@ -484,7 +501,9 @@ footer a{color:var(--ink)}
       mag[i] = Math.hypot(mr, mi); phs[i] = Math.atan2(mi, mr); sideP[i] = sr * sr + si * si;
       if (k >= LO && k < HI) { Lp[f] += SL.R[i] ** 2 + SL.I[i] ** 2; Rp[f] += SRt.R[i] ** 2 + SRt.I[i] ** 2; }
     }
-    const { H, W } = hpss(mag, frames, B); onProgress(0.7);
+    // One set of median filters serves the keys band and, later, the whole-mix layers.
+    const HP = opts.noLayers ? hpMed(mag, frames, B, LO, HI, 0) : hpMed(mag, frames, B, 1, B, 1);
+    const { H, W } = hpss(mag, frames, B, HP); onProgress(0.7);
     const hz = (k) => (LO + k) * SR / N;
 
     const E = new Float32Array(frames), Elo = new Float32Array(frames), Ehi = new Float32Array(frames), C = new Float32Array(frames);
@@ -617,13 +636,13 @@ footer a{color:var(--ink)}
     let guess = classify(features);
     if (opts.noLayers) return { features, guess };
     const FC = fineChroma(left, right);
-    let layers = mixLayers(mag, sideP, frames, B, guess, features, FC);
+    let layers = mixLayers(mag, sideP, frames, B, guess, features, FC, HP);
     const vocal = layers.find((l) => l.kind === 'voice');
     if (vocal && vocal.conf > 0.3) {
       // Vocals usually sit in the centre: read the keys again from the stereo sides only and keep the clearer reading.
       const sd = left.map((v, i) => (v - right[i]) / 2);
       const alt = analyze(sd, sd, () => {}, { noLayers: true });
-      if (alt.guess.confidence > guess.confidence) { const m = layers.music; guess = alt.guess; guess.fromSides = true; layers = mixLayers(mag, sideP, frames, B, guess, alt.features, FC); layers.music = layers.music || m; }
+      if (alt.guess.confidence > guess.confidence) { const m = layers.music; guess = alt.guess; guess.fromSides = true; layers = mixLayers(mag, sideP, frames, B, guess, alt.features, FC, HP); layers.music = layers.music || m; }
     }
     const music = layers.music;
     return { features, guess, layers: Array.from(layers), music, env: Array.from(E, (v) => v / Emax), onsets, fps: FPS };
@@ -800,15 +819,12 @@ footer a{color:var(--ink)}
   }
 
   // Whole-mix layer detection: drums, bass, lead voice, plus the keyboard result.
-  function mixLayers(mag, sideP, frames, B, guess, kf, FC) {
+  function mixLayers(mag, sideP, frames, B, guess, kf, FC, M) {
     const bin = (hz) => Math.max(1, Math.min(B - 1, Math.round(hz * N / SR)));
-    const K = 17, h = K >> 1, buf = new Float32Array(K);
+    M = M || hpMed(mag, frames, B, 1, B, 1);
     const Hm = new Float32Array(frames * B), Pm = new Float32Array(frames * B);
     for (let f = 0; f < frames; f++) for (let k = 1; k < B; k++) {
-      let n = 0; for (let d = -h; d <= h; d++) { const ff = f + d; if (ff >= 0 && ff < frames) buf[n++] = mag[ff * B + k]; }
-      const a = median(buf, n) ** 2; n = 0;
-      for (let d = -h; d <= h; d++) { const kk = k + d; if (kk >= 1 && kk < B) buf[n++] = mag[f * B + kk]; }
-      const b = median(buf, n) ** 2, m = mag[f * B + k], t = a + b || 1e-20;
+      const j = f * M.W + k - 1, a = M.T[j] ** 2, b = M.F[j] ** 2, m = mag[f * B + k], t = a + b || 1e-20;
       Hm[f * B + k] = m * a / t; Pm[f * B + k] = m * b / t;
     }
     const bandE = (M, lo, hi) => { const a = bin(lo), b = bin(hi), out = new Float32Array(frames); for (let f = 0; f < frames; f++) { let s = 0; for (let k = a; k < b; k++) s += M[f * B + k] ** 2; out[f] = s; } return out; };
@@ -1140,7 +1156,7 @@ footer a{color:var(--ink)}
 {
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const MAXSEL = 300, SR = ToneAnalyzer.SR;
+const MAXSEL = 600, SR = ToneAnalyzer.SR;
 const KC = { voice: '--voice', keys: '--keys', bass: '--bass', drums: '--drums' };
 const KN = { voice: 'Vocal', keys: 'Keys', bass: 'Bass', drums: 'Drums' };
 const ROWC = ['--drums', '--drums', '--drums', '--bass', '--keys'];
@@ -1349,7 +1365,7 @@ function setBuf(b, name, tags = null) {
   const d = buf.duration; sel = [0, Math.min(d, MAXSEL)];
   res = null; $('play').disabled = false; $('go').disabled = false; voxOn = false; vocRes = null; $('vox').disabled = false; voxUI(); vpShow(); updSel(); lyLoad();
   $('rBpm2').textContent = `${fmt(d)} song loaded`;
-  setStatus(d > MAXSEL ? 'The first 5 minutes are selected. Drag to choose another part, then press Analyse this part.' : 'The whole song is selected. Press Analyse this part, or drag to pick a part.', 0);
+  setStatus(d > MAXSEL ? 'The first 10 minutes are selected. Drag to choose another part, then press Analyse this part.' : 'The whole song is selected. Press Analyse this part, or drag to pick a part.', 0);
 }
 
 function stop() { try { src && src.stop(); } catch (e) {} src = null; cancelAnimationFrame(raf); $('play').innerHTML = '&#9654; Play'; document.querySelectorAll('[data-vp]').forEach((b) => { b.innerHTML = '&#9654; Play'; }); draw(); try { vpDraw(null); } catch (e) {} }
@@ -1709,8 +1725,9 @@ $('go').addEventListener('click', async () => {
     let w = null; try { w = getWorker(); } catch (e) { w = null; }
     if (w) {
       w.onmessage = (e) => { if (e.data.p !== undefined) setStatus(e.data.n ? `Analysing part ${e.data.i} of ${e.data.n}: layers, tempo, key and chords…` : 'Listening for layers, tempo, key and chords…', 0.08 + e.data.p * 0.88); else done(e.data.r); };
-      w.onerror = () => { worker = null; setTimeout(() => done(ToneAnalyzer.analyzeLong(l, r)), 30); };
-      w.postMessage({ l, r });
+      // Hand the audio to the worker instead of copying it: a 10-minute section is about 100 MB.
+      w.onerror = async () => { worker = null; try { const [l2, r2] = await renderSel(); setTimeout(() => done(ToneAnalyzer.analyzeLong(l2, r2)), 30); } catch (e) { $('go').disabled = false; setStatus('Analysis failed on this section. Try a shorter one.', 0); } };
+      try { w.postMessage({ l, r }, l.buffer === r.buffer ? [l.buffer] : [l.buffer, r.buffer]); } catch (e) { w.postMessage({ l, r }); }
     } else setTimeout(() => done(ToneAnalyzer.analyzeLong(l, r)), 30);
   } catch (e) { $('go').disabled = false; setStatus('Analysis failed on this section. Try a shorter one.', 0); }
 });

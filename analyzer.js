@@ -40,23 +40,40 @@
     return { R, I, frames, B };
   }
 
-  function median(buf, n) { // small-n median via insertion sort
-    for (let i = 1; i < n; i++) { const v = buf[i]; let j = i - 1; while (j >= 0 && buf[j] > v) { buf[j + 1] = buf[j]; j--; } buf[j + 1] = v; }
-    return buf[n >> 1];
+  // Median filters for harmonic/percussive separation, for bins k0..k1-1: T = median along time (17 frames),
+  // F = median along frequency (17 bins, window clipped to kMin..B-1). Sliding sorted windows give exactly the
+  // median of each window, several times faster, so long songs analyse quicker.
+  function hpMed(mag, frames, B, k0, k1, kMin, K = 17) {
+    const h = K >> 1, W = k1 - k0, T = new Float32Array(frames * W), F = new Float32Array(frames * W), S = new Float32Array(K);
+    let n = 0;
+    const ins = (v) => { let j = n - 1; while (j >= 0 && S[j] > v) { S[j + 1] = S[j]; j--; } S[j + 1] = v; n++; };
+    const del = (v) => { let j = 0; while (j < n - 1 && S[j] !== v) j++; for (; j < n - 1; j++) S[j] = S[j + 1]; n--; };
+    for (let k = k0; k < k1; k++) {
+      n = 0; for (let f = 0; f <= h && f < frames; f++) ins(mag[f * B + k]);
+      for (let f = 0; f < frames; f++) {
+        T[f * W + k - k0] = S[n >> 1];
+        if (f - h >= 0) del(mag[(f - h) * B + k]);
+        if (f + h + 1 < frames) ins(mag[(f + h + 1) * B + k]);
+      }
+    }
+    const s0 = Math.max(kMin, k0 - h), e = Math.min(B, k1 + h);
+    for (let f = 0; f < frames; f++) {
+      const o = f * B; n = 0; for (let k = s0; k <= s0 + h && k < e; k++) ins(mag[o + k]);
+      for (let k = s0; k < e; k++) {
+        if (k >= k0 && k < k1) F[f * W + k - k0] = S[n >> 1];
+        if (k - h >= s0) del(mag[o + k - h]);
+        if (k + h + 1 < e) ins(mag[o + k + h + 1]);
+      }
+    }
+    return { T, F, W, k0 };
   }
 
-  // Harmonic/percussive separation (median filtering). Returns harmonic magnitude in band LO..HI.
-  // Harmonic/percussive separation (median filtering) on magnitude in band LO..HI.
-  function hpss(mag, frames, B, K = 17) {
-    const W = HI - LO, h = K >> 1, buf = new Float32Array(K);
-    const out = new Float32Array(frames * W);
+  // Harmonic/percussive separation (median filtering): harmonic magnitude in band LO..HI.
+  function hpss(mag, frames, B, M) {
+    M = M || hpMed(mag, frames, B, LO, HI, 0);
+    const W = HI - LO, out = new Float32Array(frames * W), off = LO - M.k0;
     for (let f = 0; f < frames; f++) for (let k = 0; k < W; k++) {
-      let n = 0;
-      for (let d = -h; d <= h; d++) { const ff = f + d; if (ff >= 0 && ff < frames) buf[n++] = mag[ff * B + LO + k]; }
-      const Hm = median(buf, n);
-      n = 0;
-      for (let d = -h; d <= h; d++) { const kk = LO + k + d; if (kk >= 0 && kk < B) buf[n++] = mag[f * B + kk]; }
-      const Pm = median(buf, n), a = Hm * Hm, b = Pm * Pm;
+      const j = f * M.W + off + k, Hm = M.T[j], Pm = M.F[j], a = Hm * Hm, b = Pm * Pm;
       out[f * W + k] = a + b > 0 ? mag[f * B + LO + k] * a / (a + b) : 0;
     }
     return { H: out, W };
@@ -94,7 +111,9 @@
       mag[i] = Math.hypot(mr, mi); phs[i] = Math.atan2(mi, mr); sideP[i] = sr * sr + si * si;
       if (k >= LO && k < HI) { Lp[f] += SL.R[i] ** 2 + SL.I[i] ** 2; Rp[f] += SRt.R[i] ** 2 + SRt.I[i] ** 2; }
     }
-    const { H, W } = hpss(mag, frames, B); onProgress(0.7);
+    // One set of median filters serves the keys band and, later, the whole-mix layers.
+    const HP = opts.noLayers ? hpMed(mag, frames, B, LO, HI, 0) : hpMed(mag, frames, B, 1, B, 1);
+    const { H, W } = hpss(mag, frames, B, HP); onProgress(0.7);
     const hz = (k) => (LO + k) * SR / N;
 
     const E = new Float32Array(frames), Elo = new Float32Array(frames), Ehi = new Float32Array(frames), C = new Float32Array(frames);
@@ -227,13 +246,13 @@
     let guess = classify(features);
     if (opts.noLayers) return { features, guess };
     const FC = fineChroma(left, right);
-    let layers = mixLayers(mag, sideP, frames, B, guess, features, FC);
+    let layers = mixLayers(mag, sideP, frames, B, guess, features, FC, HP);
     const vocal = layers.find((l) => l.kind === 'voice');
     if (vocal && vocal.conf > 0.3) {
       // Vocals usually sit in the centre: read the keys again from the stereo sides only and keep the clearer reading.
       const sd = left.map((v, i) => (v - right[i]) / 2);
       const alt = analyze(sd, sd, () => {}, { noLayers: true });
-      if (alt.guess.confidence > guess.confidence) { const m = layers.music; guess = alt.guess; guess.fromSides = true; layers = mixLayers(mag, sideP, frames, B, guess, alt.features, FC); layers.music = layers.music || m; }
+      if (alt.guess.confidence > guess.confidence) { const m = layers.music; guess = alt.guess; guess.fromSides = true; layers = mixLayers(mag, sideP, frames, B, guess, alt.features, FC, HP); layers.music = layers.music || m; }
     }
     const music = layers.music;
     return { features, guess, layers: Array.from(layers), music, env: Array.from(E, (v) => v / Emax), onsets, fps: FPS };
@@ -410,15 +429,12 @@
   }
 
   // Whole-mix layer detection: drums, bass, lead voice, plus the keyboard result.
-  function mixLayers(mag, sideP, frames, B, guess, kf, FC) {
+  function mixLayers(mag, sideP, frames, B, guess, kf, FC, M) {
     const bin = (hz) => Math.max(1, Math.min(B - 1, Math.round(hz * N / SR)));
-    const K = 17, h = K >> 1, buf = new Float32Array(K);
+    M = M || hpMed(mag, frames, B, 1, B, 1);
     const Hm = new Float32Array(frames * B), Pm = new Float32Array(frames * B);
     for (let f = 0; f < frames; f++) for (let k = 1; k < B; k++) {
-      let n = 0; for (let d = -h; d <= h; d++) { const ff = f + d; if (ff >= 0 && ff < frames) buf[n++] = mag[ff * B + k]; }
-      const a = median(buf, n) ** 2; n = 0;
-      for (let d = -h; d <= h; d++) { const kk = k + d; if (kk >= 1 && kk < B) buf[n++] = mag[f * B + kk]; }
-      const b = median(buf, n) ** 2, m = mag[f * B + k], t = a + b || 1e-20;
+      const j = f * M.W + k - 1, a = M.T[j] ** 2, b = M.F[j] ** 2, m = mag[f * B + k], t = a + b || 1e-20;
       Hm[f * B + k] = m * a / t; Pm[f * B + k] = m * b / t;
     }
     const bandE = (M, lo, hi) => { const a = bin(lo), b = bin(hi), out = new Float32Array(frames); for (let f = 0; f < frames; f++) { let s = 0; for (let k = a; k < b; k++) s += M[f * B + k] ** 2; out[f] = s; } return out; };
