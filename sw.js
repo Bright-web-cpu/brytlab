@@ -1,6 +1,6 @@
 /* BrytLab offline cache: the app opens from this cache when there is no connection (or a very slow one),
    and refreshes it whenever the network answers. Bump VERSION on each release. */
-const VERSION = 'brytlab-v32';
+const VERSION = 'brytlab-v33';
 // AI vocals: the model parts are saved by ai/stems-worker.js itself (cache brytlab-ai-model-1); the AI runtime files
 // are kept here across releases, so a new version of BrytLab doesn't download them again. Bump AI_RT when ai/ort* change.
 const AI_RT = 'brytlab-ai-rt-1', SHARE = 'brytlab-share';
@@ -56,6 +56,7 @@ self.addEventListener('fetch', (e) => {
     }));
     return;
   }
+  if (u.origin === self.location.origin && /\/lrclib\//.test(u.pathname)) return; // lyrics search: always live from the network
   if (u.origin === self.location.origin && /\/ai\//.test(u.pathname)) {
     if (/\.onnx\.\d+$/.test(u.pathname)) return; // model parts: the worker downloads and saves them
     e.respondWith(caches.open(AI_RT).then(async (c) => {

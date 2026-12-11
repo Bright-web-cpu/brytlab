@@ -1,7 +1,7 @@
 {
   "name": "BrytLab",
   "short_name": "BrytLab",
-  "description": "Find a song's tempo, key, chords in numbers and keyboard sound, split the choir parts and share a band sheet. Works offline.",
+  "description": "Find a song's tempo, key, chords in numbers and keyboard sound, hear just the vocals and share a band sheet. Works offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

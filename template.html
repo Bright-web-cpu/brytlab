@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0d0f12">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BrytLab">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff5d5d'/%3E%3Cpath d='M6 17h3l2-7 3 13 3-16 3 12 2-5h4' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BrytLab","url":"https://brytlab.vercel.app/","image":"https://brytlab.vercel.app/og.png","description":"Free in-browser song analyser for producers and music directors. Finds the tempo (BPM), key, chord progression and keyboard sound of any song, hears every layer of the mix and writes a band sheet for your players.","applicationCategory":"MultimediaApplication","operatingSystem":"Any (runs in the browser on Windows, Mac, Android and iPhone)","browserRequirements":"Requires a modern web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["BPM (tempo) finder with half and double time","Song key finder in sharps and flats (such as E♭ or F♯), with the chords of the key","Chord progression in numbers (1 5 6m 4), bar by bar","Keyboard sound finder: 24 tone types with where to find them on Nord, Yamaha, Korg, Roland, Casio and Kurzweil keyboards, including layered (dual) patches","Layer detection: vocal, keys and bass","Vocals only with on-device AI (Demucs) and choir parts: soprano, alto and tenor split by pitch","Band sheet to share with musicians","Works offline and installs like an app"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BrytLab","url":"https://brytlab.vercel.app/","image":"https://brytlab.vercel.app/og.png","description":"Free in-browser song analyser for producers and music directors. Finds the tempo (BPM), key, chord progression and keyboard sound of any song, hears every layer of the mix and writes a band sheet for your players.","applicationCategory":"MultimediaApplication","operatingSystem":"Any (runs in the browser on Windows, Mac, Android and iPhone)","browserRequirements":"Requires a modern web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["BPM (tempo) finder with half and double time","Song key finder in sharps and flats (such as E♭ or F♯), with the chords of the key","Chord progression in numbers (1 5 6m 4), bar by bar","Keyboard sound finder: 24 tone types with where to find them on Nord, Yamaha, Korg, Roland, Casio and Kurzweil keyboards, including layered (dual) patches","Layer detection: vocal, keys and bass","Vocals only: the singing taken out of the band by on-device AI (Demucs)","Band sheet to share with musicians","Works offline and installs like an app"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@500&family=Unbounded:wght@600;800&display=swap" rel="stylesheet" crossorigin="anonymous" id="fontcss">
 <style>
@@ -88,9 +88,6 @@ h2{font-size:18px;margin:0 0 4px;line-height:1.25}.sub{color:var(--mute);font-si
 .lysheet{position:relative;margin-top:12px;max-height:460px;overflow:auto;white-space:pre;font-size:14px;line-height:1.35;background:var(--lane);border:1px solid var(--line);border-radius:10px;padding:8px}
 .lysheet .ln{padding:3px 8px;border-radius:6px}.lysheet .ch{color:var(--acc2);font-weight:600}.lysheet .mu .ch{color:var(--mute)}.lysheet .lb{font:700 13px Manrope,sans-serif;color:var(--mute);margin:10px 8px 2px;text-transform:uppercase;letter-spacing:.04em}.lysheet .on{background:rgba(255,93,93,.18)}
 @media(max-width:600px){.lysheet{font-size:12px}#lyTap{width:100%}}
-.vproll{display:block;width:100%;height:220px;margin-top:12px;background:var(--lane);border:1px solid var(--line);border-radius:10px}
-.vparts{margin-top:10px}.vp{display:grid;grid-template-columns:6px minmax(0,1fr) auto auto;gap:10px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.vp .sw{height:100%;min-height:36px;border-radius:3px}.vp small{display:block;color:var(--mute);font-size:13px}.vp .nts{display:block;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vp button{min-height:40px}
-@media(max-width:600px){.vp{grid-template-columns:6px minmax(0,1fr) auto}.vp .sw{grid-row:1/span 2}.vp button[data-vp]{grid-column:2}.vp .nts{white-space:normal}}
 .cbars{margin-top:12px;font-size:13px;line-height:1.7;color:var(--mute);white-space:pre-wrap}.cbars b{color:var(--ink);font-weight:600}
 #rChords.long{font-size:clamp(15px,1.6vw,20px)}
 .seq .c.q{border-color:#3a414a}
@@ -277,7 +274,7 @@ footer a{color:var(--ink)}
 <div class="status"><span id="status" role="status">Open or drop a song or video file (MP3, M4A, WAV, MP4 and more). Everything stays on your device and works offline.</span><div class="prog" aria-hidden="true"><i id="pbar"></i></div></div>
 
 <div class="tools" id="more">
-<div class="tabs" role="tablist" aria-label="Song tools" id="tabs"><button type="button" role="tab" id="tb-sheet" aria-controls="tp-sheet" aria-selected="true">Band sheet</button><button type="button" role="tab" id="tb-chords" aria-controls="tp-chords" aria-selected="false" tabindex="-1">Chords</button><button type="button" role="tab" id="tb-lyrics" aria-controls="tp-lyrics" aria-selected="false" tabindex="-1">Chords + lyrics</button><button type="button" role="tab" id="tb-choir" aria-controls="tp-choir" aria-selected="false" tabindex="-1">Choir parts</button><button type="button" role="tab" id="tb-keys" aria-controls="tp-keys" aria-selected="false" tabindex="-1">Keys sound</button><button type="button" role="tab" id="tb-layers" aria-controls="tp-layers" aria-selected="false" tabindex="-1">Layers</button><button type="button" role="tab" id="tb-tones" aria-controls="tp-tones" aria-selected="false" tabindex="-1">My tones</button></div>
+<div class="tabs" role="tablist" aria-label="Song tools" id="tabs"><button type="button" role="tab" id="tb-sheet" aria-controls="tp-sheet" aria-selected="true">Band sheet</button><button type="button" role="tab" id="tb-chords" aria-controls="tp-chords" aria-selected="false" tabindex="-1">Chords</button><button type="button" role="tab" id="tb-lyrics" aria-controls="tp-lyrics" aria-selected="false" tabindex="-1">Chords + lyrics</button><button type="button" role="tab" id="tb-keys" aria-controls="tp-keys" aria-selected="false" tabindex="-1">Keys sound</button><button type="button" role="tab" id="tb-layers" aria-controls="tp-layers" aria-selected="false" tabindex="-1">Layers</button><button type="button" role="tab" id="tb-tones" aria-controls="tp-tones" aria-selected="false" tabindex="-1">My tones</button></div>
 <div class="grid tp" role="tabpanel" id="tp-sheet" aria-labelledby="tb-sheet" tabindex="0">
   <section class="card s12">
     <h2>Band sheet</h2>
@@ -308,20 +305,6 @@ footer a{color:var(--ink)}
       <label for="lyAs" style="font-size:14px;color:var(--mute);margin-left:auto">Chords as</label><select id="lyAs" class="sel"><option value="n">Numbers (1 4 5)</option><option value="l">Letters (C F G)</option></select></div>
     <div class="lysheet mono" id="lyOut" tabindex="0" aria-label="Chords with lyrics" hidden></div>
     <p class="sub" id="lySrc" style="margin:8px 0 0;font-size:13px"></p>
-  </section>
-</div>
-<div class="grid tp" role="tabpanel" id="tp-choir" aria-labelledby="tb-choir" tabindex="0" hidden>
-  <section class="card s12" id="vpCard">
-    <h2>Vocals and choir parts</h2>
-    <p class="sub">BrytLab takes the singing out of the band, finds the notes each voice sings and splits them by pitch into soprano, alto and tenor. Up to 2 minutes at a time: drag on the waveform to pick the part.</p>
-    <div class="row2" style="margin:0 0 6px"><label for="vpHow" style="font-size:14px;color:var(--mute)">Take the singing out with</label><select id="vpHow" class="sel"><option value="ai">AI: clean singing, no instruments</option><option value="quick">Quick filter: instant, some instruments stay</option><option value="stem">Nothing: my file is vocals only</option></select></div>
-    <p class="sub" id="vpHowNote" style="font-size:13px;margin:0 0 12px"></p>
-    <div class="row2"><button id="vpGo" class="primary" disabled>Find the choir parts</button><label for="vpSound" style="font-size:14px;color:var(--mute)">Hear</label><select id="vpSound" class="sel"><option value="voice">Their voice</option><option value="guide">Clear guide tone</option><option value="song">Guide tone with the song</option></select><span id="vpMsg" class="empty" style="font-size:14px" role="status"></span></div>
-    <div id="vpOut" hidden>
-      <canvas id="vpRoll" class="vproll" aria-label="The notes of each part over time"></canvas>
-      <div id="vpParts" class="vparts"></div>
-      <p class="sub" style="margin:10px 0 0;font-size:13px">Parts are split by pitch, so when a soloist sings alone they show under the part nearest their notes. Check the notes by ear before rehearsal.</p>
-    </div>
   </section>
 </div>
 <div class="grid tp" role="tabpanel" id="tp-keys" aria-labelledby="tb-keys" tabindex="0" hidden>
@@ -390,12 +373,12 @@ footer a{color:var(--ink)}
     <details><summary>How do I find the BPM and key of a song?</summary><p>Press <b>Choose a song</b> and pick an MP3, M4A, WAV or video file. In a few seconds BrytLab shows the tempo in BPM, the key (such as E♭ or F♯), the chord progression in numbers (such as 1 5 6m 4) and the keyboard sound, and writes a band sheet you can share. To check another part, such as the chorus, drag on the waveform and press <b>Analyse this part</b>.</p></details>
     <details><summary>How accurate is it?</summary><p>Tempo, key and the drum pattern are usually reliable on clear sections. Naming the keyboard sound is an informed guess from how the notes strike, fade and spread in stereo, so always confirm by ear. Busy mixes, heavy reverb, vocals and guitars can blur the result.</p></details>
     <details><summary>Can it name the exact keyboard or preset?</summary><p>It names one of 24 tone types modelled on classic Korg, Yamaha and Nord sounds (for example a Wurlitzer, a DX7-style FM piano or a B3 organ on fast rotary) and shows where to find that kind of sound on Nord, Yamaha, Korg, Roland, Casio and Kurzweil keyboards. Pick yours under <b>My keyboard</b> to see just that brand. It can't tell which brand made a recording. For exact patch names, teach BrytLab your own patches under <b>My tones</b>: it then looks for them in every song.</p></details>
-    <details><summary>Which instruments does it detect?</summary><p>Lead vocal; 24 keyboard and synth tones (grand, upright, house and electric grand pianos, Rhodes, Wurlitzer, FM piano, clav, harpsichord, four organs, pads, synth strings, strings, choir, brass, synth brass, bells, plucks and leads) and their layers; and bass (plucked, 808 or sub). It also splits the singing into soprano, alto and tenor parts. Guitars are not identified yet.</p></details>
+    <details><summary>Which instruments does it detect?</summary><p>Lead vocal; 24 keyboard and synth tones (grand, upright, house and electric grand pianos, Rhodes, Wurlitzer, FM piano, clav, harpsichord, four organs, pads, synth strings, strings, choir, brass, synth brass, bells, plucks and leads) and their layers; and bass (plucked, 808 or sub). Guitars are not identified yet.</p></details>
     <details><summary>My song won't open on my phone. What can I do?</summary><p>Open BrytLab in the phone's own browser (Chrome on Android, Safari on iPhone), not the browser inside WhatsApp, Facebook or Instagram. Then pick a song file: MP3, M4A or WAV. On Android, press <b>Choose a song</b> and pick it in Files (or File Manager), under Audio, Music, Downloads or WhatsApp Audio. Once BrytLab is installed, you can also share a song to it: in Files or WhatsApp, press Share, then BrytLab. On iPhone, MP3 or M4A work best, and on iPhone or a computer a video file such as MP4 works too. Songs inside Spotify, Apple Music, Boomplay or Audiomack are locked, so no website can open them; use a downloaded file instead.</p></details>
-    <details><summary>Can BrytLab give me just the vocals, or each choir part?</summary><p>Yes. Choose the part of the song you want (up to 2 minutes) and press <b>Vocals only</b> to hear just the singing, or <b>Save vocals</b> to keep it as a WAV file. Under <b>Vocals and choir parts</b>, press <b>Find the choir parts</b>: BrytLab finds the notes each voice sings and splits them by pitch into soprano, alto and tenor. Play or save each part as the singers' own voice, a clear guide tone, or the guide tone over the song, and read its notes. Parts are split by pitch, so check the notes by ear before rehearsal.</p></details>
-    <details><summary>How does BrytLab take the instruments out of the singing?</summary><p>With <b>Demucs</b>, an AI model made by Meta that separates vocals from the band. It runs on your phone or computer, so your song is never uploaded. The first time, BrytLab asks before it downloads the model (about 110 MB, once); after that it works offline. A 1-minute part takes about 1 to 3 minutes on a computer and longer on a phone; it is faster in browsers that can use the graphics card. The model is free for personal, non-commercial use. You can also pick the <b>Quick filter</b>, which works at once but lets keys and pads in the middle of the mix through, or open a vocals-only file made by a stem splitter and choose <b>Nothing: my file is vocals only</b>.</p></details>
+    <details><summary>Can BrytLab give me just the vocals?</summary><p>Yes. Choose the part of the song you want (up to 2 minutes) and press <b>Vocals only</b> to hear just the singing, or <b>Save vocals</b> to keep it as a WAV file. Drag on the waveform to pick a verse or chorus.</p></details>
+    <details><summary>How does BrytLab take the instruments out of the singing?</summary><p>With <b>Demucs</b>, an AI model made by Meta that separates vocals from the band. It runs on your phone or computer, so your song is never uploaded. The first time, BrytLab asks before it downloads the model (about 110 MB, once); after that it works offline. A 1-minute part takes about 1 to 3 minutes on a computer and longer on a phone; it is faster in browsers that can use the graphics card. The model is free for personal, non-commercial use. If you say no to the download, or the AI can't run on your device, BrytLab uses its quick filter: it works at once, but keys and pads in the middle of the mix can stay in.</p></details>
     <details><summary>Can BrytLab listen to a song that is playing?</summary><p>Yes. Press <b>Listen</b> and play the song on a speaker near your phone or computer: BrytLab hears it through the microphone, in real time, for 30 seconds or up to 10 minutes. Pause other music on the same device first. On a computer with Chrome or Edge you can also press <b>Listen to a browser tab</b> and pick the tab the song is playing in, with <b>Also share tab audio</b> switched on: the recording is clean and silent. Nothing is uploaded or saved, and it works offline. A song file still gives the most accurate results.</p></details>
-    <details><summary>Can I see the chords above the lyrics?</summary><p>Yes. Open <b>Chords + lyrics</b> after the song is analysed. If the song file has its title and artist saved inside it, press <b>Find the lyrics online</b>: BrytLab looks for timed lyrics in LRCLIB, a free lyrics database, sending only the title, artist and length. Otherwise paste the words, press <b>Time the lines</b> and tap <b>Next line</b> (or the space bar) as each line starts. BrytLab then writes the chord numbers or letters above the words, adds the intro and music breaks, highlights the line being sung when you press Play, and adds it all to the band sheet. Your lyrics and timing are saved on your device for next time.</p></details>
+    <details><summary>Can I see the chords above the lyrics?</summary><p>Yes. Open <b>Chords + lyrics</b> after the song is analysed. If the song file has its title and artist saved inside it, press <b>Find the lyrics online</b>: BrytLab looks for timed lyrics in LRCLIB, a free lyrics database. The search goes through BrytLab's own site and sends only the title, artist and length. Otherwise paste the words, press <b>Time the lines</b> and tap <b>Next line</b> (or the space bar) as each line starts. BrytLab then writes the chord numbers or letters above the words, adds the intro and music breaks, highlights the line being sung when you press Play, and adds it all to the band sheet. Your lyrics and timing are saved on your device for next time.</p></details>
     <details><summary>Can BrytLab tell me the name of a song?</summary><p>When a song file has its title and artist saved inside it, as most downloaded and bought songs do, BrytLab shows them above the results and on the band sheet. It reads them from the file on your device, so it works offline. It can't name a song heard through <b>Listen</b> or a file with no title saved in it.</p></details>
     <details><summary>Does it work offline?</summary><p>Yes. Open BrytLab once with internet and it saves itself on your device; after that it loads and analyses with no connection at all. Press <b>Install app</b> at the top to add it to your home screen or desktop (on iPhone: Share, then Add to Home Screen). You can also download the offline copy below.</p></details>
   </div>
@@ -637,13 +620,13 @@ function setBuf(b, name, tags = null) {
   for (let i = 0; i < bins; i++) { let m = 0; for (let j = i * step; j < (i + 1) * step && j < ch.length; j += 8) m = Math.max(m, Math.abs(ch[j]), Math.abs(ch2[j])); peaks[i] = m; mx = Math.max(mx, m); }
   peaks = peaks.map((v) => v / (mx || 1));
   const d = buf.duration; sel = [0, Math.min(d, MAXSEL)];
-  res = null; $('play').disabled = false; $('go').disabled = false; voxOn = false; vocRes = null; $('vox').disabled = false; voxUI(); vpShow(); updSel(); lyLoad();
+  res = null; $('play').disabled = false; $('go').disabled = false; voxOn = false; vocRes = null; $('vox').disabled = false; voxUI(); updSel(); lyLoad();
   $('rBpm2').textContent = `${fmt(d)} song loaded`;
   setStatus(d > MAXSEL ? 'The first 10 minutes are selected. Drag to choose another part, then press Analyse this part.' : 'The whole song is selected. Press Analyse this part, or drag to pick a part.', 0);
 }
 
-function stop() { try { src && src.stop(); } catch (e) {} src = null; cancelAnimationFrame(raf); $('play').innerHTML = '&#9654; Play'; document.querySelectorAll('[data-vp]').forEach((b) => { b.innerHTML = '&#9654; Play'; }); draw(); try { vpDraw(null); } catch (e) {} }
-function tick() { if (!src) return; draw(); try { lyTick(nowT()); vpDraw(nowT()); } catch (e) {} raf = requestAnimationFrame(tick); }
+function stop() { try { src && src.stop(); } catch (e) {} src = null; cancelAnimationFrame(raf); $('play').innerHTML = '&#9654; Play'; draw(); }
+function tick() { if (!src) return; draw(); try { lyTick(nowT()); } catch (e) {} raf = requestAnimationFrame(tick); }
 $('play').addEventListener('click', async () => {
   if (!buf) return; if (src) { stop(); if (ly.timing) lyStop(); return; }
   let b = buf, at = sel[0], len = sel[1] - sel[0];
@@ -652,11 +635,10 @@ $('play').addEventListener('click', async () => {
   catch (e) { setStatus('Playback was blocked by the browser.'); }
 });
 
-// ---------- Vocals only and choir parts: keep what sits in the centre of the mix, drop drums and bass, then split the singing by pitch ----------
-// Vocals only + choir parts. Pure function, no closures (runs in a Worker via toString()).
-// L, R: the selected part at sr (24 kHz). Returns the vocals (stereo) and up to three parts split by pitch.
-// clean: the input is already just the vocals (from the AI model), so skip the centre mask and the drum filter.
-function vocCore(L, R, sr, prog, clean) {
+// ---------- Vocals only, quick filter: keep what sits in the centre of the mix, drop drums and bass ----------
+// Pure function, no closures (runs in a Worker via toString()). Used when the AI model is not.
+// L, R: the selected part at sr (24 kHz). Returns the vocals (stereo) and whether the recording has one channel.
+function vocCore(L, R, sr, prog) {
   prog = prog || function () {};
   const N = 4096, H = 512, half = N / 2, n = L.length, binHz = sr / N, NB = half + 1;
   const K5 = Math.min(half, Math.round(5000 / binHz)), kLo = Math.round(105 / binHz), kLo2 = Math.round(175 / binHz);
@@ -693,7 +675,6 @@ function vocCore(L, R, sr, prog, clean) {
       sL[k] = A * sL[k] + (1 - A) * pl; sR[k] = A * sR[k] + (1 - A) * pr; sX[k] = A * sX[k] + (1 - A) * (lr * rr + li * ri);
       const sim = 2 * sX[k] / (sL[k] + sR[k] + 1e-12);
       let m = (sim - T0) / (T1 - T0); m = m < 0 ? 0 : m > 1 ? 1 : m; m = m * m * (3 - 2 * m);
-      if (clean) m = 1;
       C[f * NB + k] = Math.round(m * 255);
       const mr = (lr + rr) / 2, mi = (li + ri) / 2, sr2 = (lr - rr) / 2, si = (li - ri) / 2;
       mid += mr * mr + mi * mi; side += sr2 * sr2 + si * si;
@@ -701,7 +682,7 @@ function vocCore(L, R, sr, prog, clean) {
     }
     if ((f & 63) === 0) prog(0.3 * f / frames);
   }
-  const mono = !clean && side < mid * 1e-4;
+  const mono = side < mid * 1e-4;
   // Harmonic / percussive split on the centre (median across time vs across frequency), so drums drop out.
   const Hm = new Uint8Array(frames * K5), tmp = new Float32Array(9), hv = new Float32Array(frames * K5);
   const med9 = (a, cnt) => { for (let i = 1; i < cnt; i++) { const x = a[i]; let j = i - 1; while (j >= 0 && a[j] > x) { a[j + 1] = a[j]; j--; } a[j + 1] = x; } return a[cnt >> 1]; };
@@ -709,178 +690,42 @@ function vocCore(L, R, sr, prog, clean) {
   prog(0.42);
   for (let f = 0; f < frames; f++) {
     const o = f * K5;
-    for (let k = 0; k < K5; k++) { let c = 0; for (let d = -4; d <= 4; d++) { const g = k + d; if (g >= 0 && g < K5) tmp[c++] = V[o + g]; } const p = med9(tmp, c), h = hv[o + k]; Hm[o + k] = clean ? 255 : Math.round(255 * h * h / (h * h + p * p + 1e-20)); }
+    for (let k = 0; k < K5; k++) { let c = 0; for (let d = -4; d <= 4; d++) { const g = k + d; if (g >= 0 && g < K5) tmp[c++] = V[o + g]; } const p = med9(tmp, c), h = hv[o + k]; Hm[o + k] = Math.round(255 * h * h / (h * h + p * p + 1e-20)); }
   }
   prog(0.5);
-  // Sung notes per frame: spectral peaks, then up to 3 pitches by harmonic sums, removing each voice's harmonics in turn.
-  const E = new Float32Array(frames), P = new Float32Array(K5), PIT = new Float32Array(frames * 3), PSC = new Float32Array(frames * 3);
-  for (let f = 0; f < frames; f++) { let e = 0; const o = f * K5; for (let k = kLo; k < K5; k++) { const x = V[o + k] * Hm[o + k] / 255; e += x * x; } E[f] = e; }
-  const Es = Array.from(E).sort((a, b) => a - b), E95 = Es[Math.floor(Es.length * 0.95)] || 0;
-  const pf = new Float32Array(64), pa = new Float32Array(64), ra = new Float32Array(64);
-  for (let f = 0; f < frames; f++) {
-    if (!(E[f] > E95 * 0.004)) continue;
-    const o = f * K5; let mx = 0;
-    for (let k = 0; k < K5; k++) { P[k] = V[o + k] * Hm[o + k] / 255; if (P[k] > mx) mx = P[k]; }
-    let np = 0;
-    for (let k = kLo + 1; k < K5 - 1 && np < 64; k++) {
-      const b = P[k]; if (!(b > P[k - 1] && b >= P[k + 1] && b > mx * 0.03)) continue;
-      const a = Math.log(P[k - 1] + 1e-12), c = Math.log(P[k + 1] + 1e-12), bb = Math.log(b + 1e-12), den = a - 2 * bb + c;
-      const d = den < 0 ? 0.5 * (a - c) / den : 0;
-      pf[np] = (k + d) * binHz; pa[np] = b; np++;
-    }
-    for (let i = 0; i < np; i++) ra[i] = pa[i];
-    const chosen = [];
-    let first = 0;
-    for (let v = 0; v < 3; v++) {
-      let best = -1, bs = 0;
-      for (let c = 0; c < np; c++) {
-        const f0 = pf[c]; if (f0 < 100 || f0 > 1150 || ra[c] < mx * 0.02) continue;
-        if (chosen.some((x) => Math.abs(12 * Math.log2(f0 / x)) < 0.8)) continue;
-        let s = 0;
-        for (let h = 1; h <= 12 && h * f0 < 5000; h++) {
-          const t = h * f0, tol = 0.03 * t + binHz * 0.6; let bestA = 0;
-          for (let i = 0; i < np; i++) if (Math.abs(pf[i] - t) < tol && ra[i] > bestA) bestA = ra[i];
-          s += Math.pow(0.86, h - 1) * bestA;
-        }
-        if (s > bs) { bs = s; best = c; }
-      }
-      if (best < 0) break;
-      if (v === 0) first = bs; else if (bs < first * 0.3) break;
-      let f0 = pf[best];
-      const near = (t) => { const tol = 0.03 * t + binHz * 0.6; let bi = -1; for (let i = 0; i < np; i++) if (Math.abs(pf[i] - t) < tol && (bi < 0 || ra[i] > ra[bi])) bi = i; return bi; };
-      // octave check: a voice an octave lower shows its own odd harmonics (1, 3, 5) between this one's
-      { const lo = near(f0 / 2), h3 = near(1.5 * f0); if (f0 / 2 >= 100 && lo >= 0 && h3 >= 0 && ra[lo] > ra[best] * 0.5 && ra[h3] > ra[best] * 0.15) f0 = pf[lo]; }
-      chosen.push(f0);
-      // take away what this voice explains: each harmonic down to the level its neighbours suggest,
-      // so a second voice an octave higher (sharing the even harmonics) still stands out
-      const hs = []; for (let h = 1; h <= 14 && h * f0 < 5000; h++) { const i = near(h * f0); hs.push(i); }
-      const amp = hs.map((i) => (i >= 0 ? ra[i] : 0));
-      for (let h = 0; h < hs.length; h++) {
-        const i = hs[h]; if (i < 0) continue;
-        const nb = [amp[h - 1], amp[h + 1]].filter((x) => x !== undefined);
-        const expct = h === 0 ? amp[0] : Math.min(amp[h], nb.length ? Math.max(...nb) * 1.3 : amp[h]);
-        ra[i] = Math.max(0, ra[i] - expct);
-      }
-      PIT[f * 3 + v] = 69 + 12 * Math.log2(f0 / 440); PSC[f * 3 + v] = bs;
-    }
-  }
-  prog(0.6);
-  // Voices by register: higher pitch, higher part; follow each part's recent pitch.
-  const NV = 3, ctr = [72, 65, 58], TR = [new Float32Array(frames), new Float32Array(frames), new Float32Array(frames)];
-  const combos = { 1: [[0], [1], [2]], 2: [[0, 1], [0, 2], [1, 2]], 3: [[0, 1, 2]] };
-  for (let f = 0; f < frames; f++) {
-    const ps = []; for (let v = 0; v < 3; v++) if (PIT[f * 3 + v] > 0) ps.push(PIT[f * 3 + v]);
-    if (!ps.length) continue; ps.sort((a, b) => b - a);
-    let bc = null, cost = 1e9;
-    for (const cb of combos[ps.length]) { let c = 0; cb.forEach((vi, i) => { c += Math.abs(ps[i] - ctr[vi]); }); if (c < cost) { cost = c; bc = cb; } }
-    bc.forEach((vi, i) => { TR[vi][f] = ps[i]; ctr[vi] += 0.04 * (ps[i] - ctr[vi]); });
-    if (ctr[0] < ctr[1] + 3) ctr[0] = ctr[1] + 3; if (ctr[1] < ctr[2] + 3) ctr[2] = ctr[1] - 3;
-  }
-  // Clean each track: fill short gaps, drop very short bits, smooth.
-  for (const t of TR) {
-    for (let f = 1; f < frames - 1; f++) if (!t[f]) { let g = f; while (g < frames && !t[g] && g - f < 4) g++; if (g < frames && t[g] && t[f - 1] && g - f <= 3 && Math.abs(t[g] - t[f - 1]) < 1) { for (let q = f; q < g; q++) t[q] = t[f - 1] + (t[g] - t[f - 1]) * (q - f + 1) / (g - f + 1); f = g; } }
-    for (let f = 0; f < frames;) { if (!t[f]) { f++; continue; } let g = f; while (g < frames && t[g]) g++; if (g - f < 6) for (let q = f; q < g; q++) t[q] = 0; f = g; }
-    const c = t.slice(); for (let f = 2; f < frames - 2; f++) if (t[f]) { const a = [c[f - 2], c[f - 1], c[f], c[f + 1], c[f + 2]].filter((x) => x > 0).sort((x, y) => x - y); t[f] = a[a.length >> 1]; }
-  }
-  // Notes per part (semitones, with a little hysteresis).
-  const notes = TR.map((t) => {
-    const out = []; let cur = 0, start = 0, cand = 0, cnt = 0;
-    for (let f = 0; f <= frames; f++) {
-      const p = f < frames ? t[f] : 0;
-      if (!p) { if (cur) out.push({ t0: start * H / sr, t1: f * H / sr, midi: cur }); cur = 0; continue; }
-      const q = Math.round(p);
-      if (!cur) { cur = q; start = f; cnt = 0; continue; }
-      if (q !== cur && Math.abs(p - cur) > 0.6) { if (q === cand) cnt++; else { cand = q; cnt = 1; } if (cnt >= 3) { out.push({ t0: start * H / sr, t1: (f - 2) * H / sr, midi: cur }); cur = q; start = f - 2; cnt = 0; } } else cnt = 0;
-    }
-    const m = []; for (const x of out) { const l = m[m.length - 1]; if (l && l.midi === x.midi && x.t0 - l.t1 <= 0.15) l.t1 = x.t1; else m.push({ ...x }); }
-    return m.filter((x) => x.t1 - x.t0 >= 0.12);
-  });
-  prog(0.65);
-  // Pass 2: rebuild the vocals (stereo) and each part's voice (harmonic comb on the vocals), overlap-add.
-  const vL = new Float32Array(n), vR = new Float32Array(n), pv = [new Float32Array(n), new Float32Array(n), new Float32Array(n)];
-  const g = new Float32Array(NB), W = [new Float32Array(K5), new Float32Array(K5), new Float32Array(K5)];
-  const mr = new Float64Array(NB), mi = new Float64Array(NB), sc = 0.25 / N;
-  const re2 = new Float64Array(N), im2 = new Float64Array(N);
+  // Pass 2: rebuild the vocals (stereo), overlap-add.
+  const vL = new Float32Array(n), vR = new Float32Array(n), g = new Float32Array(NB), sc = 0.25 / N;
   for (let f = 0; f < frames; f++) {
     load(f);
     const oc = f * NB, o5 = f * K5;
     for (let k = 0; k < NB; k++) g[k] = (C[oc + k] / 255) * band[k] * (k < K5 ? Hm[o5 + k] / 255 : 0.7);
-    for (let k = 0; k < NB; k++) { const k2 = (N - k) % N, ar = re[k], ai = im[k], br = re[k2], bi = im[k2]; mr[k] = (ar + br) / 2 * 0.5 + (ai + bi) / 2 * 0.5; mi[k] = (ai - bi) / 2 * 0.5 + (br - ar) / 2 * 0.5; }
-    // vocals, stereo
     for (let k = 0; k <= half; k++) { const k2 = (N - k) % N; re[k] *= g[k]; im[k] *= g[k]; if (k2 !== k) { re[k2] *= g[k]; im[k2] *= g[k]; } }
     for (let i = 0; i < N; i++) im[i] = -im[i];
     fft(re, im);
     const pos = f * H - half;
     for (let i = 0; i < N; i++) { const j = pos + i; if (j >= 0 && j < n) { vL[j] += re[i] * w[i] * sc; vR[j] -= im[i] * w[i] * sc; } }
-    // parts: comb weights around each part's harmonics, shared where parts overlap
-    let any = false;
-    for (let v = 0; v < NV; v++) {
-      const Wv = W[v]; Wv.fill(0); const p = TR[v][f]; if (!p) continue; any = true;
-      const f0 = 440 * Math.pow(2, (p - 69) / 12);
-      for (let h = 1; h * f0 < 5000; h++) { const c = h * f0 / binHz, wd = 1.6 + 0.012 * c; for (let k = Math.max(0, Math.floor(c - wd)); k <= Math.min(K5 - 1, Math.ceil(c + wd)); k++) { const x = 1 - Math.abs(k - c) / wd; if (x > Wv[k]) Wv[k] = x; } }
-    }
-    if (!any) continue;
-    for (let pair = 0; pair < 2; pair++) {
-      const va = pair === 0 ? 0 : 2, vb = pair === 0 ? 1 : -1;
-      if (!TR[va][f] && (vb < 0 || !TR[vb][f])) continue;
-      re2.fill(0); im2.fill(0);
-      for (let k = 0; k < K5; k++) {
-        const tot = W[0][k] + W[1][k] + W[2][k]; if (!tot) continue;
-        const sh = 1 / Math.max(1, tot), gk = g[k];
-        const xa = W[va][k] * sh * gk, xb = vb >= 0 ? W[vb][k] * sh * gk : 0;
-        // z = a + j b, Z(k) = A(k) + j B(k), Z(N-k) = conj(A(k)) + j conj(B(k))
-        const Ar = mr[k] * xa, Ai = mi[k] * xa, Br = mr[k] * xb, Bi = mi[k] * xb;
-        re2[k] = Ar - Bi; im2[k] = Ai + Br;
-        if (k) { re2[N - k] = Ar + Bi; im2[N - k] = -Ai + Br; }
-      }
-      for (let i = 0; i < N; i++) im2[i] = -im2[i];
-      fft(re2, im2);
-      const oa = pv[va], ob = vb >= 0 ? pv[vb] : null;
-      for (let i = 0; i < N; i++) { const j = pos + i; if (j >= 0 && j < n) { oa[j] += re2[i] * w[i] * sc * 2; if (ob) ob[j] -= im2[i] * w[i] * sc * 2; } }
-    }
-    if ((f & 63) === 0) prog(0.65 + 0.3 * f / frames);
+    if ((f & 63) === 0) prog(0.5 + 0.5 * f / frames);
   }
-  // Clear guide tone for each part, following its notes.
-  const guide = notes.map((ns) => {
-    const out = new Float32Array(n); let ph = 0;
-    for (const x of ns) {
-      const a = Math.floor(x.t0 * sr), b = Math.min(n, Math.floor(x.t1 * sr)), fr = 440 * Math.pow(2, (x.midi - 69) / 12), ramp = Math.floor(0.015 * sr);
-      for (let i = a; i < b; i++) {
-        ph += 2 * Math.PI * fr / sr; if (ph > 2 * Math.PI * 64) ph -= 2 * Math.PI * 64;
-        const env = Math.min(1, (i - a) / ramp, (b - i) / ramp);
-        out[i] = 0.22 * env * (Math.sin(ph) + 0.45 * Math.sin(2 * ph) + 0.22 * Math.sin(3 * ph) + 0.1 * Math.sin(4 * ph));
-      }
-    }
-    return out;
-  });
   prog(1);
-  const tracks = TR.map((t) => t);
-  return { vL, vR, voices: pv, guide, notes, tracks, hop: H / sr, mono };
+  return { vL, vR, mono };
 }
 const voxInFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
-const VOC_SR = 24000, VOC_MAX = 120, PARTS = [['Soprano', '--voice'], ['Alto', '--keys'], ['Tenor', '--bass']];
+const VOC_SR = 24000, VOC_MAX = 120;
 let vocRes = null;
 function voxUI() {
-  $('vox').setAttribute('aria-pressed', String(voxOn)); $('vox').textContent = voxOn ? 'Vocals only: on' : 'Vocals only';
-  const ready = vocRes && vocRes.buf === buf && vocRes.key === vocKey(), ai = voxJob && voxJob.ai;
+  const ai = !!(voxJob && voxJob.ai), ready = vocRes && vocRes.buf === buf && vocRes.key === voxSelKey();
+  $('vox').setAttribute('aria-pressed', String(voxOn)); $('vox').textContent = ai ? 'Stop the AI' : voxOn ? 'Vocals only: on' : 'Vocals only';
+  $('vox').disabled = !buf || (!!voxJob && !ai);
   $('voxSave').hidden = !(voxOn && ready) || voxInFrame;
-  $('vpGo').disabled = !buf || (!!voxJob && !ai); $('vpGo').textContent = ai ? 'Stop the AI' : ready ? 'Find the parts again' : 'Find the choir parts';
-  $('vpHow').disabled = !!voxJob;
 }
 function voxMsg(t) { setStatus(t, 0); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 6000); }
 const voxSelKey = () => `${sel[0].toFixed(3)}-${sel[1].toFixed(3)}`;
-const vocKey = () => `${voxSelKey()}|${$('vpHow').value}`;
 // AI vocals (Demucs by Meta, run with ONNX Runtime Web in ai/stems-worker.js). Not in the embedded copy, which can't load it.
 const AI_OK = !voxInFrame && typeof WebAssembly === 'object' && typeof Worker === 'function' && 'caches' in window && location.protocol !== 'file:';
-const AI_CACHE = 'brytlab-ai-model-1', AI_PARTS = 5, AI_SR = 44100, HOW_KEY = 'brytlab.vocHow.v1';
+const AI_CACHE = 'brytlab-ai-model-1', AI_PARTS = 5, AI_SR = 44100;
+let vocQuick = false; // said no to the AI download, or the AI can't run here: quick filter for the rest of this visit
 async function aiCached() {
   try { if (!(await caches.has(AI_CACHE))) return false; const ks = await (await caches.open(AI_CACHE)).keys(); return ks.filter((r) => /htdemucs16\.onnx\.\d$/.test(r.url)).length >= AI_PARTS; } catch (e) { return false; }
-}
-async function howNote() {
-  const v = $('vpHow').value, n = $('vpHowNote');
-  if (v === 'quick') n.textContent = 'Works at once, but keys, organ or pads in the middle of the mix can stay in the parts.';
-  else if (v === 'stem') n.textContent = 'Open a vocals-only file made by a stem splitter (for example SplitMySong), then find the parts. BrytLab uses the singing as it is.';
-  else { n.textContent = 'Demucs, an AI model by Meta, runs on this device. One download of about 110 MB, then it works offline.'; if (await aiCached() && $('vpHow').value === 'ai') n.textContent = 'Demucs, an AI model by Meta, runs on this device. The model is saved here, so it works offline.'; }
 }
 function aiAsk() {
   return new Promise((ok) => {
@@ -890,11 +735,11 @@ function aiAsk() {
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
   });
 }
-function setHow(v) { $('vpHow').value = v; try { localStorage.setItem(HOW_KEY, v); } catch (e) {} howNote(); }
 const left = (s) => (s < 90 ? `${Math.max(5, Math.round(s / 5) * 5)} seconds` : `${Math.round(s / 60)} minutes`);
 const took = (s) => (s < 60 ? `${Math.round(s)} seconds` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`);
 function aiRun(L, R, job) {
   return new Promise((ok, bad) => {
+    if (job.stopped) { const e = new Error('stopped'); e.stopped = true; bad(e); return; }
     let w; try { w = new Worker('ai/stems-worker.js'); } catch (e) { bad(e); return; }
     let tRun = 0, dl = false;
     const end = () => { w.terminate(); job.cancel = null; };
@@ -923,63 +768,62 @@ async function resampleTo(chs, from, to) {
   const off = new OAC(2, Math.max(1, Math.ceil((n * to) / from)), to), s = off.createBufferSource(); s.buffer = b; s.connect(off.destination); s.start(0);
   const r = await off.startRendering(); return [r.getChannelData(0).slice(), r.getChannelData(1).slice()];
 }
-function runVoc(L, R, sr, prog, clean) {
+function runVoc(L, R, sr, prog) {
   return new Promise((ok) => {
-    const local = () => setTimeout(() => ok(vocCore(L, R, sr, prog, clean)), 30);
+    const local = () => setTimeout(() => ok(vocCore(L, R, sr, prog)), 30);
     let w = null;
-    try { w = new Worker(URL.createObjectURL(new Blob([vocCore.toString() + '\nonmessage=(e)=>{const o=vocCore(e.data.L,e.data.R,e.data.sr,(p)=>postMessage({p}),e.data.clean);postMessage({o},[o.vL.buffer,o.vR.buffer].concat(o.voices.map((x)=>x.buffer),o.guide.map((x)=>x.buffer),o.tracks.map((x)=>x.buffer)));};'], { type: 'text/javascript' }))); } catch (e) { w = null; }
+    try { w = new Worker(URL.createObjectURL(new Blob([vocCore.toString() + '\nonmessage=(e)=>{const o=vocCore(e.data.L,e.data.R,e.data.sr,(p)=>postMessage({p}));postMessage({o},[o.vL.buffer,o.vR.buffer]);};'], { type: 'text/javascript' }))); } catch (e) { w = null; }
     if (!w) return local();
     w.onmessage = (e) => { if (e.data.p !== undefined) prog(e.data.p); else { w.terminate(); ok(e.data.o); } };
     w.onerror = () => { w.terminate(); local(); };
-    w.postMessage({ L, R, sr, clean });
+    w.postMessage({ L, R, sr });
   });
 }
 async function vocGet() {
   const sk = voxSelKey();
-  if (vocRes && vocRes.buf === buf && vocRes.key === vocKey()) return vocRes;
+  if (vocRes && vocRes.buf === buf && vocRes.key === sk) return vocRes;
   if (voxJob && voxJob.sk === sk && voxJob.buf === buf) return voxJob.p;
   const job = { sk, buf }; voxJob = job; voxUI();
   job.p = (async () => {
-    const start = sel[0], len = Math.min(sel[1] - sel[0], VOC_MAX), cut = sel[1] - sel[0] > VOC_MAX ? ' for the first 2 minutes of the selection' : '';
-    let how = $('vpHow').value;
-    if (how === 'ai' && !AI_OK) setHow(how = 'quick');
-    if (how === 'ai' && !(await aiCached()) && !(await aiAsk())) setHow(how = 'quick');
-    const msg = how === 'stem' ? 'Finding the notes in your vocals file…' : 'Taking the singing out of the band…';
-    setStatus(msg, 0.03);
-    const [L, R] = await renderPart(start, len, VOC_SR), mix = new Float32Array(L.length);
-    for (let i = 0; i < L.length; i++) mix[i] = 0.5 * (L[i] + R[i]);
+    const start = sel[0], len = Math.min(sel[1] - sel[0], VOC_MAX), cut = sel[1] - sel[0] > VOC_MAX ? ' for the first 2 minutes of the selection' : '', msg = 'Taking the singing out of the band…';
+    let how = AI_OK && !vocQuick ? 'ai' : 'quick';
+    if (how === 'ai' && !(await aiCached()) && !(await aiAsk())) { vocQuick = true; how = 'quick'; }
+    if (buf !== job.buf) return null;
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-    const mk = (chs, sr) => { const b = ctx.createBuffer(chs.length, chs[0].length, sr || VOC_SR); chs.forEach((c, i) => b.copyToChannel(c, i)); return b; };
-    let ai = null, done = '';
+    const mk = (chs, sr) => { const b = ctx.createBuffer(chs.length, chs[0].length, sr); chs.forEach((c, i) => b.copyToChannel(c, i)); return b; };
     if (how === 'ai') {
-      job.ai = true; voxUI();
+      job.ai = true; voxUI(); setStatus(msg, 0.02);
       const t0 = performance.now();
       try {
         const [aL, aR] = await renderPart(start, len, AI_SR);
-        ai = await aiRun(aL, aR, job);
-        done = `Done${cut}. The AI took out the instruments in ${took((performance.now() - t0) / 1000)}.`; howNote();
+        const ai = await aiRun(aL, aR, job);
+        if (buf !== job.buf) return null;
+        vocRes = { key: sk, how, buf, start, len, vocals: mk([ai.L, ai.R], AI_SR) };
+        setStatus(`Done${cut}. The AI took out the instruments in ${took((performance.now() - t0) / 1000)}.`, 1);
+        return vocRes;
       } catch (e) {
         if (e.stopped || buf !== job.buf) { setStatus('Stopped. Nothing was changed.', 0); return null; }
-        if (/download|fetch|network|load failed/i.test(e.message)) { voxMsg('The AI model could not download. Check your connection and try again; this time BrytLab used the quick filter.'); how = 'quick'; }
-        else { voxMsg('The AI could not run on this device, so BrytLab used the quick filter.'); setHow(how = 'quick'); }
-      }
-      job.ai = false; voxUI();
+        if (/download|fetch|network|load failed/i.test(e.message)) voxMsg('The AI model could not download, so BrytLab used the quick filter this time. Check your connection and pick the part again to retry.');
+        else { voxMsg('The AI could not run on this device, so BrytLab used the quick filter.'); vocQuick = true; }
+        how = 'quick';
+      } finally { job.ai = false; voxUI(); }
     }
-    const clean = how !== 'quick', pm = ai ? 'Finding the choir parts…' : msg, p0 = ai ? 0.85 : 0.05;
-    const [vL, vR] = ai ? await resampleTo([ai.L, ai.R], AI_SR, VOC_SR) : [L, R];
-    const o = await runVoc(vL, vR, VOC_SR, (p) => setStatus(pm, p0 + p * (0.98 - p0)), clean);
+    setStatus(msg, 0.03);
+    const [L, R] = await renderPart(start, len, VOC_SR);
+    const o = await runVoc(L, R, VOC_SR, (p) => setStatus(msg, 0.05 + p * 0.93));
     if (buf !== job.buf) return null;
-    vocRes = { key: `${sk}|${how}`, how, buf, start, len, vocals: ai ? mk([ai.L, ai.R], AI_SR) : mk([o.vL, o.vR]), voices: o.voices.map((v) => mk([v])), guides: o.guide.map((g) => mk([g])), withSong: [], mix, notes: o.notes, tracks: o.tracks, hop: o.hop, mono: o.mono };
-    setStatus(done || (how === 'stem' ? `Done${cut}. Parts found from your vocals file.` : o.mono ? 'Done. This recording has one channel, so some of the band may still be heard with the singing.' : `Done${cut}. Drums and bass are taken out; keys that sit in the centre may still be faint.`), 1);
+    vocRes = { key: sk, how, buf, start, len, vocals: mk([o.vL, o.vR], VOC_SR) };
+    setStatus(o.mono ? 'Done. This recording has one channel, so some of the band may still be heard with the singing.' : `Done${cut}. Drums and bass are taken out; keys that sit in the centre may still be faint.`, 1);
     return vocRes;
   })();
   try { return await job.p; } catch (e) { setStatus('BrytLab could not separate the singing in this part. Try a shorter part.', 0); return null; } finally { if (voxJob === job) voxJob = null; voxUI(); }
 }
 async function voxGet() { const r = await vocGet(); return r ? r.vocals : null; }
 $('vox').addEventListener('click', async () => {
-  if (!buf) return; stop();
+  if (voxJob && voxJob.ai) { voxJob.stopped = true; if (voxJob.cancel) voxJob.cancel(); return; }
+  if (!buf || voxJob) return; stop();
   voxOn = !voxOn; voxUI();
-  if (voxOn) { $('vox').disabled = true; const b = await voxGet(); $('vox').disabled = false; if (!b) { voxOn = false; voxUI(); return; } vpShow(); }
+  if (voxOn) { const b = await voxGet(); if (!b) { voxOn = false; voxUI(); return; } }
   $('play').click();
 });
 const fileBase = () => (fileName || 'song').replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 80);
@@ -990,68 +834,6 @@ function saveWav(b, name) {
   setTimeout(() => URL.revokeObjectURL(url), 4000); setStatus('Saved to your downloads as a WAV file.', 1);
 }
 $('voxSave').addEventListener('click', async () => { const r = await vocGet(); if (r) saveWav(r.vocals, `${fileBase()} (vocals only, ${selName(r.start, r.start + r.len)}).wav`); });
-// Choir parts card
-const noteNm = (m) => { const pc = ((m % 12) + 12) % 12, fl = res && res.music && FLAT_MAJOR.has(homeOf(res.music.key)); return (fl ? FLATS : SHARPS)[pc] + (Math.floor(m / 12) - 1); };
-function vpPartBuf(i) {
-  const r = vocRes, how = $('vpSound').value;
-  if (how === 'voice') return r.voices[i];
-  if (how === 'guide') return r.guides[i];
-  if (!r.withSong[i]) { const g = r.guides[i].getChannelData(0), out = new Float32Array(g.length); for (let k = 0; k < g.length; k++) out[k] = g[k] + 0.4 * r.mix[k]; const b = ctx.createBuffer(1, out.length, VOC_SR); b.copyToChannel(out, 0); r.withSong[i] = b; }
-  return r.withSong[i];
-}
-function vpShow() {
-  const r = vocRes; if (!r || r.buf !== buf) { $('vpOut').hidden = true; return; }
-  $('vpOut').hidden = false;
-  $('vpParts').innerHTML = PARTS.map(([nm, c], i) => {
-    const ns = r.notes[i];
-    if (!ns.length) return `<div class="vp"><span class="sw" style="background:var(${c})"></span><div><b>${nm}</b><small>Not heard in this part</small></div></div>`;
-    const lo = Math.min(...ns.map((x) => x.midi)), hi = Math.max(...ns.map((x) => x.midi));
-    const seq = ns.slice(0, 24).map((x) => noteNm(x.midi)).join(' ') + (ns.length > 24 ? ' …' : '');
-    return `<div class="vp"><span class="sw" style="background:var(${c})"></span><div><b>${nm}</b><small>${noteNm(lo)} to ${noteNm(hi)} · ${ns.length} note${ns.length === 1 ? '' : 's'}</small><span class="nts mono">${seq}</span></div><button data-vp="${i}">&#9654; Play</button><button data-vps="${i}"${voxInFrame ? ' hidden' : ''}>Save</button></div>`;
-  }).join('');
-  $('vpMsg').textContent = `Parts from ${fmt(r.start)} to ${fmt(r.start + r.len)}.${r.mono ? ' One-channel recording: some of the band may be mixed in.' : ''}`;
-  vpDraw(null);
-  if (res && !$('sheet').classList.contains('empty')) $('sheet').textContent = sheet(res);
-}
-function vpDraw(t) {
-  const r = vocRes, cv = $('vpRoll'); if (!r || $('vpOut').hidden) return;
-  const W = cv.clientWidth, H = cv.clientHeight, dpr = devicePixelRatio || 1; if (!W) return;
-  if (cv.width !== Math.round(W * dpr)) { cv.width = W * dpr; cv.height = H * dpr; }
-  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  const all = r.notes.flat(); if (!all.length) { g.fillStyle = css('--mute'); g.font = '14px Manrope, sans-serif'; g.fillText('No clear sung notes in this part', 12, H / 2); return; }
-  const lo = Math.min(...all.map((x) => x.midi)) - 2, hi = Math.max(...all.map((x) => x.midi)) + 2, LW = 40, rowH = (H - 8) / (hi - lo + 1);
-  const X = (s) => LW + (s / r.len) * (W - LW - 6), Y = (m) => 4 + (hi - m) * rowH;
-  g.font = '11px "JetBrains Mono", monospace';
-  for (let m = lo; m <= hi; m++) { const pc = ((m % 12) + 12) % 12; if ([1, 3, 6, 8, 10].includes(pc)) { g.fillStyle = 'rgba(255,255,255,.025)'; g.fillRect(LW, Y(m), W - LW, rowH); } if (pc === 0 || pc === 4 || pc === 7) { g.fillStyle = css('--mute'); g.fillText(noteNm(m), 2, Y(m) + rowH / 2 + 4); g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(LW, Y(m) + rowH - 1, W - LW, 1); } }
-  PARTS.forEach(([, c], i) => { g.fillStyle = css(c); for (const x of r.notes[i]) { const x0 = X(x.t0), x1 = Math.max(x0 + 2, X(x.t1) - 1); g.fillRect(x0, Y(x.midi) + rowH * 0.15, x1 - x0, Math.max(2, rowH * 0.7)); } });
-  if (t !== null && t !== undefined) { const s = t - r.start; if (s >= 0 && s <= r.len) { g.fillStyle = css('--ink'); g.fillRect(X(s), 0, 2, H); } }
-}
-$('vpGo').addEventListener('click', async () => {
-  if (voxJob && voxJob.ai) { if (voxJob.cancel) voxJob.cancel(); return; }
-  if (!buf) return; stop();
-  if (sel[1] - sel[0] > VOC_MAX) $('vpMsg').textContent = 'Using the first 2 minutes of the selection. Drag on the waveform to pick a shorter part.';
-  const r = await vocGet(); if (r) vpShow();
-});
-$('vpParts').addEventListener('click', async (e) => {
-  const p = e.target.closest('[data-vp]'), s = e.target.closest('[data-vps]'); if (!vocRes) return;
-  if (s) { const i = +s.dataset.vps, how = $('vpSound').value; saveWav(vpPartBuf(i), `${fileBase()} (${PARTS[i][0].toLowerCase()}, ${how === 'voice' ? 'voice' : how === 'guide' ? 'guide tone' : 'guide with song'}, ${selName(vocRes.start, vocRes.start + vocRes.len)}).wav`); return; }
-  if (!p) return;
-  const i = +p.dataset.vp, was = src && src._vp === i; stop(); if (was) return;
-  try {
-    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
-    const me = ctx.createBufferSource(); me.buffer = vpPartBuf(i); me.connect(ctx.destination); me._vp = i; src = me;
-    me.onended = () => { if (src === me) stop(); };
-    me.start(0); playT0 = ctx.currentTime; playFrom = vocRes.start; $('play').innerHTML = '&#9632; Stop'; p.innerHTML = '&#9632; Stop'; tick();
-  } catch (err) { setStatus('Playback was blocked by the browser.'); }
-});
-$('vpSound').addEventListener('change', () => stop());
-(() => {
-  const s = $('vpHow'); let v = null;
-  if (!AI_OK) s.querySelector('[value="ai"]').remove();
-  try { v = localStorage.getItem(HOW_KEY); } catch (e) {}
-  s.value = v && s.querySelector(`[value="${v}"]`) ? v : AI_OK ? 'ai' : 'quick'; howNote();
-  s.addEventListener('change', () => { setHow(s.value); if (voxOn) { stop(); voxOn = false; } voxUI(); });
-})();
 function wav16(b) {
   const ch = b.numberOfChannels, n = b.length, sr = b.sampleRate, dv = new DataView(new ArrayBuffer(44 + n * ch * 2)), cs = [];
   for (let c = 0; c < ch; c++) cs.push(b.getChannelData(c));
@@ -1334,25 +1116,40 @@ function parseLrc(s) {
   lines.sort((a, b) => a.t - b.t);
   return { text: lines.map((x) => x.text).join('\n'), t: lines.map((x) => x.t), gaps: gaps.sort((a, b) => a - b) };
 }
+// LRCLIB lookups. On brytlab.vercel.app they go through BrytLab's own address first (vercel.json passes /lrclib/ on to
+// lrclib.net), so a network, DNS or blocker that stops lrclib.net still works; then straight to lrclib.net.
+const LY_ROUTES = /\.vercel\.app$/.test(location.hostname) ? ['./lrclib/', 'https://lrclib.net/api/'] : ['https://lrclib.net/api/'];
+async function lrclib(path) {
+  let last = null;
+  for (const base of LY_ROUTES) {
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 15000);
+    try {
+      const r = await fetch(base + path, { headers: { 'Lrclib-Client': 'BrytLab (https://brytlab.vercel.app)' }, signal: ac.signal, cache: 'no-store' });
+      const json = /json/.test(r.headers.get('content-type') || '');
+      if (r.ok && json) return await r.json();
+      if (r.status === 404 && json) return null; // LRCLIB has no such song
+      last = new Error(`HTTP ${r.status}`);
+    } catch (e) { last = e; } finally { clearTimeout(tm); }
+  }
+  throw last || new Error('no route');
+}
 $('lyFind').addEventListener('click', async () => {
   const t = songTag; if (!t || !buf) return;
   const msg = (s) => { $('lyMsg').textContent = s; };
-  if (!navigator.onLine) { msg('Finding lyrics needs the internet. You can paste them instead.'); return; }
   const btn = $('lyFind'); btn.disabled = true; msg('Looking for the lyrics…');
-  const H = { headers: { 'Lrclib-Client': 'BrytLab (https://brytlab.vercel.app)' } }, d = Math.round(buf.duration);
+  const d = Math.round(buf.duration);
   const q = (o) => Object.entries(o).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
   try {
-    let hit = null;
-    const r = await fetch(`https://lrclib.net/api/get?${q({ track_name: t.title, artist_name: t.artist, duration: d })}`, H);
-    if (r.ok) hit = await r.json();
+    let hit = await lrclib(`get?${q({ track_name: t.title, artist_name: t.artist, duration: d })}`);
     if (!hit || (!hit.syncedLyrics && !hit.plainLyrics && !hit.instrumental)) {
-      const r2 = await fetch(`https://lrclib.net/api/search?${q({ track_name: t.title, artist_name: t.artist })}`, H);
-      const list = r2.ok ? await r2.json() : [];
-      const ok = (Array.isArray(list) ? list : []).filter((x) => x && (x.syncedLyrics || x.plainLyrics));
       const near = (x) => Math.abs((x.duration || 0) - buf.duration);
-      hit = ok.filter((x) => x.syncedLyrics && near(x) <= 10).sort((a, b) => near(a) - near(b))[0] || ok.sort((a, b) => near(a) - near(b))[0] || hit;
+      const pick = (list) => { const ok = (Array.isArray(list) ? list : []).filter((x) => x && (x.syncedLyrics || x.plainLyrics)); return ok.filter((x) => x.syncedLyrics && near(x) <= 10).sort((a, b) => near(a) - near(b))[0] || ok.sort((a, b) => near(a) - near(b))[0] || null; };
+      let found = pick(await lrclib(`search?${q({ track_name: t.title, artist_name: t.artist })}`));
+      // looser search: the title without extras such as (Live) or feat., with the main artist
+      if (!found) { const title = t.title.replace(/\s*[([].*?[)\]]\s*/g, ' ').replace(/\s+(feat\.?|ft\.?|featuring)\s.*$/i, '').trim(), artist = t.artist.split(/\s*(?:,|&|\bx\b|\bfeat\.?|\bft\.?)\s*/i)[0].trim(); if (title) found = pick(await lrclib(`search?${q({ q: `${title} ${artist}`.trim() })}`)); }
+      hit = found || hit;
     }
-    if (!hit || (!hit.syncedLyrics && !hit.plainLyrics)) { msg(hit && hit.instrumental ? 'This song is listed online as instrumental, with no lyrics.' : 'No lyrics found online for this song. Paste them in the box and press Time the lines.'); return; }
+  if (!hit || (!hit.syncedLyrics && !hit.plainLyrics)) { msg(hit && hit.instrumental ? 'This song is listed online as instrumental, with no lyrics.' : 'No lyrics found online for this song. Paste them in the box and press Time the lines.'); return; }
     if (hit.syncedLyrics) {
       const p = parseLrc(hit.syncedLyrics); ly = { ...ly, text: p.text, t: p.t, gaps: p.gaps, off: 0, src: 'lrclib' };
       const diff = Math.round((hit.duration || buf.duration) - buf.duration);
@@ -1362,7 +1159,7 @@ $('lyFind').addEventListener('click', async () => {
       msg('Found the words but not their timing. Press Time the lines and tap as each line starts.');
     }
     $('lyText').value = ly.text; lySave(); lyRender();
-  } catch (e) { msg("Couldn't reach the lyrics database. Check the internet, or paste the lyrics instead."); }
+  } catch (e) { msg(navigator.onLine ? "The lyrics database didn't answer. Press Find the lyrics online to try again, or paste the lyrics instead." : 'This device seems to be offline. Connect to the internet and try again, or paste the lyrics instead.'); }
   finally { btn.disabled = false; lyUI(); }
 });
 function show(out) {
@@ -1447,7 +1244,6 @@ function sheet({ guess: g, layers, music: m, sections, keysFrom, mine }) {
   if (!keys.length && !bass && !vox) L.push('No clear parts detected in this section.');
   if (sections && sections.length > 1) { L.push('', 'SONG MAP'); sections.forEach((s) => L.push(`${(fmt(resSel[0] + s.t0) + '-' + fmt(resSel[0] + s.t1)).padEnd(12)} ${(s.loop ? progLine(s.loop, m.key) : '-').padEnd(16)} ${(s.patch || 'no clear keys').padEnd(24)} ${s.parts.filter((p) => p.kind !== 'keys').map((p) => p.name).join(', ')}`)); }
   if (ch && ch.bars.length > ch.loop.length) { L.push('', 'BAR BY BAR'); const all = barsNum(ch.bars, m.key); for (let i = 0; i < Math.min(all.length, 64); i += 4) L.push(`${fmt(resSel[0] + ch.times[i]).padStart(5)}  ${barLine(all.slice(i, i + 4))}`); }
-  if (vocRes && vocRes.buf === buf && vocRes.notes.some((x) => x.length)) { L.push('', `CHOIR PARTS (${fmt(vocRes.start)}-${fmt(vocRes.start + vocRes.len)})`); PARTS.forEach(([nm], i) => { const ns = vocRes.notes[i]; if (!ns.length) return; const lo = Math.min(...ns.map((x) => x.midi)), hi = Math.max(...ns.map((x) => x.midi)); L.push(`${(nm + ':').padEnd(9)}${noteNm(lo)} to ${noteNm(hi)}: ${ns.slice(0, 20).map((x) => noteNm(x.midi)).join(' ')}${ns.length > 20 ? ' …' : ''}`); }); }
   L.push(...lySheetLines());
   L.push('', 'Made with BrytLab. Informed guesses: confirm by ear before rehearsal.');
   return L.join('\n');
@@ -1464,14 +1260,14 @@ $('qShare').addEventListener('click', async () => {
   catch (e) { if (e && e.name !== 'AbortError') copySheet($('qMsg')); }
 });
 // ---------- song tools: one tab at a time, so every tool is one tap away ----------
-const TABS = ['sheet', 'chords', 'lyrics', 'choir', 'keys', 'layers', 'tones'];
+const TABS = ['sheet', 'chords', 'lyrics', 'keys', 'layers', 'tones'];
 function showTab(k, focus) {
   if (!TABS.includes(k)) k = 'sheet';
   for (const t of TABS) { const on = t === k, b = $('tb-' + t); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; $('tp-' + t).hidden = !on; }
   const b = $('tb-' + k), row = $('tabs'); if (focus) b.focus();
   row.scrollLeft = Math.max(0, b.offsetLeft - row.offsetLeft - (row.clientWidth - b.offsetWidth) / 2);
   store.set('brytlab.tab', k);
-  if (k === 'choir') vpDraw(null); else if (k === 'lyrics') lyRender();
+  if (k === 'lyrics') lyRender();
 }
 $('tabs').addEventListener('click', (e) => {
   const b = e.target.closest('[role=tab]'); if (!b) return;

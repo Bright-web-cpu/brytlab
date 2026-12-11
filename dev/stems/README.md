@@ -1,6 +1,6 @@
 # AI vocals (Demucs in the browser)
 
-BrytLab's **Vocals only** and **choir parts** use HT-Demucs v4 (Meta) to take the singing out of the band,
+BrytLab's **Vocals only** uses HT-Demucs v4 (Meta) to take the singing out of the band,
 on the user's device, with ONNX Runtime Web. Licences: see `../../ai/NOTICE.txt`.
 
 How the files in `ai/` are made:

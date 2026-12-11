@@ -13,8 +13,7 @@ Song analysis in the browser for producers and music directors. Open a song (up 
 - a song map of what plays in each 30-second part
 - a band sheet you can copy and share
 - Listen: hears a song playing on a speaker (microphone) or, in Chrome and Edge on a computer, in another browser tab, then analyses it (nothing is uploaded)
-- Vocals only: plays and saves just the singing of the chosen part, separated from the band by **Demucs** (Meta's AI model) running on your device; asks once before a one-time download of about 110 MB, then works offline. A quick filter (centre of the stereo mix, no drums or bass) and vocals-only files from any stem splitter also work
-- Choir parts: finds the sung notes and splits them by pitch into soprano, alto and tenor; play or save each part as the singers' voice, a clear guide tone or the guide over the song, with its notes and a piano roll
+- Vocals only: plays and saves just the singing of the chosen part, separated from the band by **Demucs** (Meta's AI model) running on your device; asks once before a one-time download of about 110 MB, then works offline. If you say no to the download, a quick filter (centre of the stereo mix, no drums or bass) is used instead
 - the song's name and artist, read from the title saved in the file (MP3, M4A, FLAC, OGG, WAV)
 - chords with lyrics: the chord numbers (or letters) written above the words, from timed lyrics found on [LRCLIB](https://lrclib.net) when the file has a title, or from lyrics you paste and time by tapping as each line starts; the line being sung lights up as the song plays
 
