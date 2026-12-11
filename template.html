@@ -947,11 +947,44 @@ async function renderSel() {
   const r = await off.startRendering();
   return [r.getChannelData(0), r.numberOfChannels > 1 ? r.getChannelData(1) : r.getChannelData(0)];
 }
-function getWorker() {
-  if (worker) return worker;
-  const code = $('an').textContent + '\nonmessage=(e)=>{const r=ToneAnalyzer.analyzeLong(e.data.l,e.data.r,(p,i,n)=>postMessage({p,i,n}));postMessage({r});};';
-  worker = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
-  return worker;
+// Analysis workers. Long sections are cut into ~30 s parts that run on several processor cores at once;
+// fewer at a time on phones and low-memory devices, since each part needs 50 to 100 MB while it runs.
+const POOL = (() => {
+  const cores = navigator.hardwareConcurrency || 2, phone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || '')), mem = navigator.deviceMemory || (phone ? 4 : 8);
+  return Math.max(1, Math.min(cores - 1, mem <= 2 ? 1 : phone ? (mem >= 8 ? 3 : 2) : mem <= 4 ? 2 : 6));
+})();
+let pool = [];
+function getPool(k) {
+  if (!pool.length && worker) pool.push(worker);
+  const code = $('an').textContent + '\nonmessage=(e)=>{const d=e.data;if(d.part!==undefined){const r=ToneAnalyzer.analyze(d.l,d.r,(p)=>postMessage({part:d.part,p}));postMessage({part:d.part,r});return;}const r=ToneAnalyzer.analyzeLong(d.l,d.r,(p,i,n)=>postMessage({p,i,n}));postMessage({r});};';
+  const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+  while (pool.length < k) pool.push(new Worker(url));
+  URL.revokeObjectURL(url); worker = pool[0];
+  return pool.slice(0, k);
+}
+function getWorker() { return worker || getPool(1)[0]; }
+function dropPool() { pool.forEach((w) => { try { w.terminate(); } catch (e) {} }); pool = []; worker = null; }
+// Every part of a long section on its own worker, a few at a time; the parts are merged exactly as one worker would.
+function runParts(l, r, onProg) {
+  return new Promise((resolve, reject) => {
+    const sp = ToneAnalyzer.splitParts(l.length), n = sp.length, ws = getPool(Math.min(POOL, n)), out = new Array(n), got = new Float64Array(n);
+    let next = 0, fin = 0, dead = false;
+    const report = () => onProg(fin, n, ws.length, got.reduce((a, b) => a + b, 0) / n);
+    const send = (w) => {
+      if (next >= n) return; const i = next++, [a, b] = sp[i], pl = l.slice(a, b), pr = r.slice(a, b);
+      w.postMessage({ part: i, l: pl, r: pr }, [pl.buffer, pr.buffer]);
+    };
+    ws.forEach((w) => {
+      w.onmessage = (e) => {
+        const d = e.data; if (dead || d.part === undefined) return;
+        if (!d.r) { got[d.part] = Math.min(0.99, d.p); report(); return; }
+        out[d.part] = { t0: sp[d.part][0] / SR, t1: sp[d.part][1] / SR, r: d.r }; got[d.part] = 1; fin++; report();
+        if (fin === n) { try { resolve(ToneAnalyzer.mergeParts(out)); } catch (err) { reject(err); } } else send(w);
+      };
+      w.onerror = (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); if (!dead) { dead = true; reject(ev); } };
+      send(w);
+    });
+  });
 }
 $('go').addEventListener('click', async () => {
   if (!buf) return; $('go').disabled = true;
@@ -959,6 +992,7 @@ $('go').addEventListener('click', async () => {
   try {
     const [l, r] = await renderSel(), mySel = sel.slice();
     const done = (out) => { out.layers = (out.layers || []).filter((l) => l.kind !== 'drums'); (out.sections || []).forEach((x) => { if (x.parts) x.parts = x.parts.filter((p) => p.kind !== 'drums'); }); $('go').disabled = false; res = out; resSel = mySel; show(out); draw(); setStatus('Done. Select another part of the song to compare, for example the intro and the chorus.', 1); };
+    const one = () => {
     let w = null; try { w = getWorker(); } catch (e) { w = null; }
     if (w) {
       w.onmessage = (e) => { if (e.data.p !== undefined) setStatus(e.data.n ? `Analysing part ${e.data.i} of ${e.data.n}: layers, tempo, key and chords…` : 'Listening for layers, tempo, key and chords…', 0.08 + e.data.p * 0.88); else done(e.data.r); };
@@ -966,6 +1000,12 @@ $('go').addEventListener('click', async () => {
       w.onerror = async () => { worker = null; try { const [l2, r2] = await renderSel(); setTimeout(() => done(ToneAnalyzer.analyzeLong(l2, r2)), 30); } catch (e) { $('go').disabled = false; setStatus('Analysis failed on this section. Try a shorter one.', 0); } };
       try { w.postMessage({ l, r }, l.buffer === r.buffer ? [l.buffer] : [l.buffer, r.buffer]); } catch (e) { w.postMessage({ l, r }); }
     } else setTimeout(() => done(ToneAnalyzer.analyzeLong(l, r)), 30);
+    };
+    let multi = false; try { multi = POOL > 1 && ToneAnalyzer.splitParts(l.length).length > 1 && !!getPool(1).length; } catch (e) { multi = false; }
+    if (!multi) { one(); return; }
+    runParts(l, r, (fin, n, k, p) => setStatus(`Analysing ${n} parts, ${k} at a time (${fin} done): layers, tempo, key and chords…`, 0.08 + p * 0.88))
+      .then(done)
+      .catch(() => { dropPool(); setStatus('Analysing one part at a time…', 0.08); one(); });
   } catch (e) { $('go').disabled = false; setStatus('Analysis failed on this section. Try a shorter one.', 0); }
 });
 

@@ -39,6 +39,23 @@
     }
     return { R, I, frames, B };
   }
+  // Two real signals of the same length through one complex FFT per frame (x as the real part, y as the imaginary part),
+  // then pulled apart: about half the work of two separate STFTs.
+  function stft2(x, y) {
+    const frames = Math.max(1, Math.floor((x.length - N) / HOP) + 1), B = N / 2;
+    const XR = new Float32Array(frames * B), XI = new Float32Array(frames * B), YR = new Float32Array(frames * B), YI = new Float32Array(frames * B);
+    const re = new Float64Array(N), im = new Float64Array(N);
+    for (let f = 0; f < frames; f++) {
+      const o = f * HOP;
+      for (let i = 0; i < N; i++) { re[i] = (x[o + i] || 0) * win[i]; im[i] = (y[o + i] || 0) * win[i]; }
+      fft(re, im);
+      for (let k = 0; k < B; k++) {
+        const j = k ? N - k : 0, i = f * B + k;
+        XR[i] = (re[k] + re[j]) / 2; XI[i] = (im[k] - im[j]) / 2; YR[i] = (im[k] + im[j]) / 2; YI[i] = (re[j] - re[k]) / 2;
+      }
+    }
+    return [{ R: XR, I: XI, frames, B }, { R: YR, I: YI, frames, B }];
+  }
 
   // Median filters for harmonic/percussive separation, for bins k0..k1-1: T = median along time (17 frames),
   // F = median along frequency (17 bins, window clipped to kMin..B-1). Sliding sorted windows give exactly the
@@ -101,14 +118,14 @@
 
   function analyze(left, right, onProgress = () => {}, opts = {}) {
     right = right || left;
-    const SL = stft(left); onProgress(0.2);
-    const SRt = stft(right); onProgress(0.4);
+    const same = right === left || (right.buffer === left.buffer && right.byteOffset === left.byteOffset && right.length === left.length);
+    const [SL, SRt] = same ? ((S) => [S, S])(stft(left)) : stft2(left, right); onProgress(0.4);
     const { frames, B } = SL;
     const mag = new Float32Array(frames * B), sideP = new Float32Array(frames * B), phs = new Float32Array(frames * B);
     const Lp = new Float32Array(frames), Rp = new Float32Array(frames);
     for (let f = 0; f < frames; f++) for (let k = 0; k < B; k++) {
       const i = f * B + k, mr = (SL.R[i] + SRt.R[i]) / 2, mi = (SL.I[i] + SRt.I[i]) / 2, sr = (SL.R[i] - SRt.R[i]) / 2, si = (SL.I[i] - SRt.I[i]) / 2;
-      mag[i] = Math.hypot(mr, mi); phs[i] = Math.atan2(mi, mr); sideP[i] = sr * sr + si * si;
+      mag[i] = Math.sqrt(mr * mr + mi * mi); phs[i] = Math.atan2(mi, mr); sideP[i] = sr * sr + si * si;
       if (k >= LO && k < HI) { Lp[f] += SL.R[i] ** 2 + SL.I[i] ** 2; Rp[f] += SRt.R[i] ** 2 + SRt.I[i] ** 2; }
     }
     // One set of median filters serves the keys band and, later, the whole-mix layers.
@@ -598,7 +615,7 @@
     for (let f = 0; f < nf; f++) {
       const o = f * FC_HOP; for (let i = 0; i < FC_N; i++) { const j = o + i; re[i] = j < n ? (left[j] + right[j]) * 0.5 * FC_WIN[i] : 0; im[i] = 0; }
       fft(re, im);
-      for (let k = FC_BLO - 8; k < FC_HI + 8; k++) m[k] = Math.sqrt(Math.hypot(re[k], im[k]));
+      for (let k = FC_BLO - 8; k < FC_HI + 8; k++) m[k] = Math.sqrt(Math.sqrt(re[k] * re[k] + im[k] * im[k]));
       let acc = 0; for (let k = FC_BLO - 8; k < FC_BLO + 8; k++) acc += m[k];
       for (let k = FC_BLO; k < FC_HI; k++) {
         const avg = acc / 16; acc += m[k + 8] - m[k - 8];
@@ -708,13 +725,19 @@
       r.sections = [{ t0: 0, t1, ...summary(r) }]; r.music.segments = [{ t0: 0, t1, bpm: r.music.bpm, start: r.music.start }];
       delete r.env; delete r.onsets; return r;
     }
-    const n = Math.round(len / (30 * SR)), seg = Math.ceil(len / n), parts = [];
-    for (let i = 0; i < n; i++) {
-      const a = i * seg, b = Math.min(len, a + seg);
+    const sp = splitParts(len), n = sp.length, parts = [];
+    sp.forEach(([a, b], i) => {
       const r = analyze(left.subarray(a, b), right.subarray(a, b), (p) => onProgress((i + p) / n, i + 1, n));
       parts.push({ t0: a / SR, t1: b / SR, r });
-    }
+    });
     return merge(parts);
+  }
+  // Where a long selection is cut: equal parts of about 30 s. The page uses this to analyse parts on several cores at once.
+  function splitParts(len) {
+    if (len <= 40 * SR) return [[0, len]];
+    const n = Math.round(len / (30 * SR)), seg = Math.ceil(len / n), out = [];
+    for (let i = 0; i < n; i++) { const a = i * seg; out.push([a, Math.min(len, a + seg)]); }
+    return out;
   }
   function merge(parts) {
     const n = parts.length, keyed = (p) => p.r.layers.some((l) => l.kind === 'keys');
@@ -758,6 +781,6 @@
     return { features: kp.r.features, guess: kp.r.guess, keysFrom: [kp.t0, kp.t1], layers, music, sections: parts.map((p) => ({ t0: p.t0, t1: p.t1, ...summary(p.r) })) };
   }
 
-  const api = { analyze, analyzeLong, classify, toneVector, toneDist, matchMine, TONES, FAMS, SR };
+  const api = { analyze, analyzeLong, splitParts, mergeParts: merge, classify, toneVector, toneDist, matchMine, TONES, FAMS, SR };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ToneAnalyzer = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1,6 +1,6 @@
 /* BrytLab offline cache: the app opens from this cache when there is no connection (or a very slow one),
    and refreshes it whenever the network answers. Bump VERSION on each release. */
-const VERSION = 'brytlab-v28';
+const VERSION = 'brytlab-v29';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const PAGE = './index.html';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@500&family=Unbounded:wght@600;800&display=swap';
