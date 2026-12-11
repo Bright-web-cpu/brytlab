@@ -25,7 +25,7 @@
    COLOUR and TYPE: graphite UI, teal waveform, coral selection and actions, one hue per layer kind; Manrope UI, JetBrains Mono for readouts.
    LAYOUT: app bar, readout strip, track view, then panels: layers, chord progression, keys patch, band sheet. */
 :root{color-scheme:dark;--bg:#0d0f12;--bar:#15181c;--pan:#15181c;--pan2:#1d2127;
---ink:#eef0f2;--mute:#9aa3ae;--line:#272c33;--acc:#ff5d5d;--acc2:#ffb547;--wave:#5fd4c4;--lane:#101317;
+--ink:#eef0f2;--mute:#9aa3ae;--line:#272c33;--acc:#ff5d5d;--accb:#d9363e;--acc2:#ffb547;--wave:#5fd4c4;--lane:#101317;
 --voice:#ff8fb1;--keys:#ffb547;--bass:#8f9cff;--drums:#4fd1c5}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -40,7 +40,14 @@ header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0}
 button,.btn{font:600 15px Manrope,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;position:relative}
 button:hover,.btn:hover{border-color:var(--mute)}
 button:focus-visible,.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
-.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.primary{background:var(--accb);border-color:var(--accb);color:#fff}
+.skip{position:absolute;left:-9999px;top:0;z-index:100;background:var(--ink);color:#0d0f12;padding:10px 14px;border-radius:10px;font-weight:700}.skip:focus{left:12px;top:12px}
+a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tools{scroll-margin-top:var(--navh,64px)}
+.tabs{position:sticky;top:var(--navh,64px);z-index:5;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 0;margin:4px 0 6px;background:var(--bg)}.tabs::-webkit-scrollbar{display:none}
+.tabs [role=tab]{flex:0 0 auto;border-radius:999px;font-size:15px;padding:0 16px;background:var(--pan)}
+.tabs [role=tab][aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#0d0f12}
+.tp{scroll-margin-top:calc(var(--navh,64px) + 70px)}
 button:disabled{opacity:.45;cursor:not-allowed}
 .btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .read{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bar);border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -110,13 +117,11 @@ ol{padding-left:1.2em;margin:0}ol li{margin:5px 0;font-size:15px}
 @media(max-width:700px){.teach{grid-template-columns:1fr 1fr}.teach input{grid-column:1/-1}}
 .mini{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;margin:16px 0 0;color:#c4cad2;font-weight:600;font-size:15px}.mini li{display:flex;align-items:center;gap:8px}.mini b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(255,93,93,.16);color:var(--acc);font-size:13px}
 .quick{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0;display:grid;gap:12px}.qparts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}#qParts{display:contents}
-details.more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:800;font-size:16px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--pan);margin:0 0 14px}
 .lsrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 0;color:var(--mute);font-size:15px}.lsrow button{min-height:42px}
 .lsbox{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px;display:grid;gap:10px}
 .lsbox .top{display:flex;align-items:center;gap:10px}.lsbox .top b{font-size:18px;margin-right:auto}
-#vox[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
-#lsMic.on,#lsTab.on{background:var(--acc);border-color:var(--acc);color:#fff}#lsTime{font-size:14px;color:var(--mute)}
-details.more>summary::-webkit-details-marker{display:none}details.more>summary::after{content:"+";color:var(--acc);font-size:24px;line-height:1}details.more[open]>summary::after{content:"\2013"}
+#vox[aria-pressed="true"]{background:var(--accb);border-color:var(--accb);color:#fff}
+#lsMic.on,#lsTab.on{background:var(--accb);border-color:var(--accb);color:#fff}#lsTime{font-size:14px;color:var(--mute)}
 .tips{list-style:none;padding:0;margin:0}.tips li{padding:8px 0;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}.tips b{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}}
 @media(max-width:900px){.s7,.s5{grid-column:span 12}.read{grid-template-columns:repeat(3,minmax(0,1fr))}.read>div:nth-child(3){border-right:0}.read>div:nth-child(-n+3){border-bottom:1px solid var(--line)}}
@@ -130,7 +135,7 @@ html{scroll-behavior:smooth;scroll-padding-top:76px}
 .nav .in{max-width:1240px;margin:0 auto;padding:10px max(4vw,16px);display:flex;align-items:center;gap:18px}
 .nav .logo{margin-right:auto;font-family:Unbounded,Manrope,sans-serif;font-size:19px}
 .nav a{color:var(--mute);text-decoration:none;font-weight:600;font-size:15px}.nav a:hover{color:var(--ink)}
-.nav .cta{color:#fff;background:var(--acc);padding:10px 16px;border-radius:999px}
+.nav .cta{color:#fff;background:var(--accb);padding:10px 16px;border-radius:999px}
 .nav .inst{min-height:40px;border-radius:999px;padding:0 14px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18);font-size:14px}
 .nav .cta,.nav .inst{white-space:nowrap}@media(max-width:480px){.nav .in{gap:10px}.nav .logo{font-size:17px}.nav .cta{padding:9px 13px;font-size:14px}.nav .inst{padding:0 11px;font-size:13px;min-height:38px}.nav .hm{display:none}}
 dialog.howto{max-width:420px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:18px;background:var(--pan);color:var(--ink);padding:22px 22px 18px}
@@ -197,6 +202,7 @@ footer a{color:var(--ink)}
 </style>
 </head>
 <body>
+<a class="skip" href="#lab">Skip to the lab</a>
 <nav class="nav"><div class="in">
   <a class="logo" href="#top" style="color:var(--ink)"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#ff5d5d"/><path d="M6 17h3l2-7 3 13 3-16 3 12 2-5h4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>BrytLab</a>
   <a class="hide" href="#faq">FAQ</a>
@@ -207,6 +213,7 @@ footer a{color:var(--ink)}
   <a class="cta" href="#lab">Open <span class="hm">the </span>lab</a>
 </div></nav>
 
+<main id="main">
 <section class="hero" id="top"><div class="in">
   <div>
     <span class="pill"><i></i>Free for producers and music directors</span>
@@ -235,6 +242,7 @@ footer a{color:var(--ink)}
 <header>
   <span class="fname" id="fname" style="margin-right:auto">No song open</span>
   <label class="btn">Open song<input type="file" id="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac,.mp4,.mov,.webm"></label>
+  <button id="lsLab" type="button">&#9679; Listen</button>
   <button id="play" disabled>&#9654; Play</button>
   <button id="vox" aria-pressed="false" disabled>Vocals only</button>
   <button id="voxSave" hidden>Save vocals</button>
@@ -258,46 +266,36 @@ footer a{color:var(--ink)}
 
 <div class="quick" id="quick" hidden>
   <div class="qparts"><span class="empty">Heard:</span> <span id="qParts"></span></div>
-  <div class="row2"><button id="qCopy" class="primary">Copy band sheet</button><button id="qShare" hidden>Share</button><button id="qLy">Chords + lyrics</button><button id="qVp">Choir parts</button><button id="qMore">See all details</button><span id="qMsg" class="empty" style="font-size:14px" role="status"></span></div>
+  <div class="row2"><button id="qCopy" class="primary">Copy band sheet</button><button id="qShare" hidden>Share</button><span id="qMsg" class="empty" style="font-size:14px" role="status"></span></div>
 </div>
 
 <div class="tracks" id="drop">
   <div class="heads"><div>Time</div><div class="t"><i></i>Song<span class="empty" style="font-size:12px;font-weight:400">Stereo mix</span></div><div>Bars</div></div>
-  <div class="fig" id="fig" aria-label="Song waveform. Drag to select the section to analyse."><canvas id="wave"></canvas></div>
+  <div class="fig" id="fig" tabindex="0" role="group" aria-label="Song waveform. Drag to choose the part to analyse. With the keyboard: left and right arrows move the part, up and down make it longer or shorter, Enter analyses it."><canvas id="wave"></canvas></div>
 </div>
 <div class="selbar"><button id="go" class="primary" disabled>Analyse this part</button><span class="empty" style="font-size:14px">Drag on the waveform to choose a part, such as the chorus.</span></div>
-<div class="status"><span id="status">Open or drop a song or video file (MP3, M4A, WAV, MP4 and more). Everything stays on your device and works offline.</span><div class="prog"><i id="pbar"></i></div></div>
+<div class="status"><span id="status" role="status">Open or drop a song or video file (MP3, M4A, WAV, MP4 and more). Everything stays on your device and works offline.</span><div class="prog" aria-hidden="true"><i id="pbar"></i></div></div>
 
-<details class="more" id="more"><summary>All details: layers, chord progression, chords with lyrics, choir parts, keys sound, band sheet, song map and my tones</summary>
-<div class="grid">
+<div class="tools" id="more">
+<div class="tabs" role="tablist" aria-label="Song tools" id="tabs"><button type="button" role="tab" id="tb-sheet" aria-controls="tp-sheet" aria-selected="true">Band sheet</button><button type="button" role="tab" id="tb-chords" aria-controls="tp-chords" aria-selected="false" tabindex="-1">Chords</button><button type="button" role="tab" id="tb-lyrics" aria-controls="tp-lyrics" aria-selected="false" tabindex="-1">Chords + lyrics</button><button type="button" role="tab" id="tb-choir" aria-controls="tp-choir" aria-selected="false" tabindex="-1">Choir parts</button><button type="button" role="tab" id="tb-keys" aria-controls="tp-keys" aria-selected="false" tabindex="-1">Keys sound</button><button type="button" role="tab" id="tb-layers" aria-controls="tp-layers" aria-selected="false" tabindex="-1">Layers</button><button type="button" role="tab" id="tb-tones" aria-controls="tp-tones" aria-selected="false" tabindex="-1">My tones</button></div>
+<div class="grid tp" role="tabpanel" id="tp-sheet" aria-labelledby="tb-sheet" tabindex="0">
   <section class="card s12">
-    <h2>Layers in this section</h2>
-    <p class="sub">Each part BrytLab can hear, with how sure it is.</p>
-    <div id="layers" class="empty">Vocal, keyboard and synth sounds and their layers, and the bass appear here after analysis. Guitars aren't identified yet.</div>
+    <h2>Band sheet</h2>
+    <p class="sub">Hand this to your players: tempo, key, the chords in numbers, and every part and its sound.</p>
+    <pre id="sheet" class="empty" tabindex="0" aria-label="Band sheet">Analyse a section to build the band sheet.</pre>
+    <div class="row2"><button id="copy" disabled>Copy band sheet</button><button id="dl" disabled>Save as .txt</button><span id="copied" class="empty" style="font-size:14px"></span></div>
   </section>
-
-  <section class="card s12" id="secCard" hidden>
-    <h2>Song map</h2>
-    <p class="sub">What plays in each part of the selection. Use it to plan intros, drops and who comes in when.</p>
-    <div id="secs"></div>
-  </section>
-
-  <section class="card s7">
+</div>
+<div class="grid tp" role="tabpanel" id="tp-chords" aria-labelledby="tb-chords" tabindex="0" hidden>
+  <section class="card s12">
     <h2>Chord progression</h2>
     <p class="sub" id="chSub">The chords that repeat, written in numbers. They appear here after analysis.</p>
     <div class="cprog" id="prog"></div>
     <p class="sub" id="chKey" style="margin:12px 0 0"></p>
     <div class="cbars mono" id="chBars"></div>
   </section>
-
-  <section class="card s5">
-    <h2>Keys patch</h2>
-    <p class="sub">The keyboard sound, including duals, from 24 tone types.</p>
-    <div class="patch"><div class="p1" id="pMode">Waiting for analysis</div><div class="p2" id="pName">&mdash;</div><div class="p1" id="pConf"></div></div>
-    <div class="rows" id="rank"></div>
-    <ul class="why" id="why"></ul>
-  </section>
-
+</div>
+<div class="grid tp" role="tabpanel" id="tp-lyrics" aria-labelledby="tb-lyrics" tabindex="0" hidden>
   <section class="card s12" id="lyCard">
     <h2>Chords with lyrics</h2>
     <p class="sub">The chords written above the words, for singers and players. When the song file has a title, BrytLab can find timed lyrics online. Or paste the words, press <b>Time the lines</b> and tap as each line starts while the song plays.</p>
@@ -308,10 +306,11 @@ footer a{color:var(--ink)}
     <div class="row2"><button id="lyStart" disabled>Time the lines</button><button id="lyTap" class="primary big" hidden>Next line</button><button id="lyBack" hidden>Back one line</button><button id="lyEnd" hidden>Finish</button>
       <span class="row2" id="lyShift" hidden><button id="lyEarly">&#9664; 0.5 s earlier</button><button id="lyLate">0.5 s later &#9654;</button></span>
       <label for="lyAs" style="font-size:14px;color:var(--mute);margin-left:auto">Chords as</label><select id="lyAs" class="sel"><option value="n">Numbers (1 4 5)</option><option value="l">Letters (C F G)</option></select></div>
-    <div class="lysheet mono" id="lyOut" hidden></div>
+    <div class="lysheet mono" id="lyOut" tabindex="0" aria-label="Chords with lyrics" hidden></div>
     <p class="sub" id="lySrc" style="margin:8px 0 0;font-size:13px"></p>
   </section>
-
+</div>
+<div class="grid tp" role="tabpanel" id="tp-choir" aria-labelledby="tb-choir" tabindex="0" hidden>
   <section class="card s12" id="vpCard">
     <h2>Vocals and choir parts</h2>
     <p class="sub">BrytLab takes the singing out of the band, finds the notes each voice sings and splits them by pitch into soprano, alto and tenor. Up to 2 minutes at a time: drag on the waveform to pick the part.</p>
@@ -324,15 +323,17 @@ footer a{color:var(--ink)}
       <p class="sub" style="margin:10px 0 0;font-size:13px">Parts are split by pitch, so when a soloist sings alone they show under the part nearest their notes. Check the notes by ear before rehearsal.</p>
     </div>
   </section>
-
-  <section class="card s7">
-    <h2>Band sheet</h2>
-    <p class="sub">Hand this to your players: tempo, key, the chords in numbers, and every part and its sound.</p>
-    <pre id="sheet" class="empty">Analyse a section to build the band sheet.</pre>
-    <div class="row2"><button id="copy" disabled>Copy band sheet</button><button id="dl" disabled>Save as .txt</button><span id="copied" class="empty" style="font-size:14px"></span></div>
+</div>
+<div class="grid tp" role="tabpanel" id="tp-keys" aria-labelledby="tb-keys" tabindex="0" hidden>
+  <section class="card s5">
+    <h2>Keys patch</h2>
+    <p class="sub">The keyboard sound, including duals, from 24 tone types.</p>
+    <div class="patch"><div class="p1" id="pMode">Waiting for analysis</div><div class="p2" id="pName">&mdash;</div><div class="p1" id="pConf"></div></div>
+    <div class="rows" id="rank"></div>
+    <ul class="why" id="why"></ul>
   </section>
 
-  <section class="card s5">
+  <section class="card s7">
     <h2>Recreate the keys</h2>
     <p class="sub">A starting setup for your own keyboard.</p>
     <div class="row2" style="margin:0 0 12px"><label for="myBrand" style="font-size:14px;color:var(--mute)">My keyboard</label><select id="myBrand" class="sel"><option value="">All brands</option><option>Nord</option><option>Yamaha</option><option>Korg</option><option>Roland</option><option>Casio</option><option>Kurzweil</option></select></div>
@@ -345,7 +346,21 @@ footer a{color:var(--ink)}
       <li><b>Half or double time.</b> If the tempo feels off, try the half or double value shown under it.</li>
     </ul>
   </section>
+</div>
+<div class="grid tp" role="tabpanel" id="tp-layers" aria-labelledby="tb-layers" tabindex="0" hidden>
+  <section class="card s12">
+    <h2>Layers in this section</h2>
+    <p class="sub">Each part BrytLab can hear, with how sure it is.</p>
+    <div id="layers" class="empty">Vocal, keyboard and synth sounds and their layers, and the bass appear here after analysis. Guitars aren't identified yet.</div>
+  </section>
 
+  <section class="card s12" id="secCard" hidden>
+    <h2>Song map</h2>
+    <p class="sub">What plays in each part of the selection. Use it to plan intros, drops and who comes in when.</p>
+    <div id="secs"></div>
+  </section>
+</div>
+<div class="grid tp" role="tabpanel" id="tp-tones" aria-labelledby="tb-tones" tabindex="0" hidden>
   <section class="card s12 mine" id="mine">
     <h2>My tones</h2>
     <p class="sub">Teach BrytLab the patches on your own keyboard. Play one patch on its own for about 10 seconds (some chords and single notes), or upload a recording of it. Its fingerprint is saved on this device, works offline, and BrytLab looks for it in every song you analyse.</p>
@@ -361,7 +376,7 @@ footer a{color:var(--ink)}
     <div class="row2" style="margin-top:12px"><button id="tExport" disabled>Share my tones (file)</button><label class="btn" for="tImport">Import tones</label><input id="tImport" type="file" accept=".json,application/json" hidden><span class="empty" style="font-size:13px">Send the file to your band so everyone has the same library.</span></div>
   </section>
 </div>
-</details>
+</div>
 </div></section>
 
 
@@ -385,6 +400,8 @@ footer a{color:var(--ink)}
     <details><summary>Does it work offline?</summary><p>Yes. Open BrytLab once with internet and it saves itself on your device; after that it loads and analyses with no connection at all. Press <b>Install app</b> at the top to add it to your home screen or desktop (on iPhone: Share, then Add to Home Screen). You can also download the offline copy below.</p></details>
   </div>
 </div></section>
+
+</main>
 
 <footer><div class="in">
   <span class="logo" style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#ff5d5d"/><path d="M6 17h3l2-7 3 13 3-16 3 12 2-5h4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>BrytLab</span>
@@ -455,6 +472,19 @@ let dragging = null;
 const tAt = (e) => { const r = fig.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * buf.duration; };
 fig.addEventListener('pointerdown', (e) => { if (!buf) return; fig.setPointerCapture(e.pointerId); const t = tAt(e); dragging = t; sel = [t, Math.min(buf.duration, t + 0.1)]; updSel(); });
 fig.addEventListener('pointermove', (e) => { if (dragging === null) return; const t = tAt(e); let a = Math.min(dragging, t), b = Math.max(dragging, t); if (b - a > MAXSEL) { if (t > dragging) b = a + MAXSEL; else a = b - MAXSEL; } sel = [a, b]; updSel(); });
+// Keyboard: left and right move the part, up and down make it longer or shorter, Enter analyses it.
+fig.addEventListener('keydown', (e) => {
+  if (!buf) return; const d = buf.duration, len = sel[1] - sel[0], st = e.shiftKey ? 10 : 2; let a = sel[0], b = sel[1];
+  if (e.key === 'ArrowLeft') { a = Math.max(0, a - st); b = a + len; }
+  else if (e.key === 'ArrowRight') { b = Math.min(d, b + st); a = b - len; }
+  else if (e.key === 'ArrowUp') b = Math.min(d, a + MAXSEL, b + st);
+  else if (e.key === 'ArrowDown') b = Math.max(a + 3, b - st);
+  else if (e.key === 'Home') { a = 0; b = Math.min(d, len); }
+  else if (e.key === 'End') { b = d; a = Math.max(0, d - len); }
+  else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!$('go').disabled) $('go').click(); return; }
+  else return;
+  e.preventDefault(); sel = [a, b]; updSel();
+});
 fig.addEventListener('pointerup', () => { if (dragging === null) return; dragging = null; if (sel[1] - sel[0] < 3) { const c = sel[0]; sel = [Math.max(0, c - 10), Math.min(buf.duration, c + 10)]; } updSel(); });
 
 const drop = $('drop');
@@ -1424,7 +1454,7 @@ function sheet({ guess: g, layers, music: m, sections, keysFrom, mine }) {
 }
 async function copySheet(msg) {
   try { await navigator.clipboard.writeText($('sheet').textContent); msg.textContent = 'Copied. Paste it into your band chat.'; }
-  catch (e) { $('more').open = true; const r = document.createRange(); r.selectNodeContents($('sheet')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = 'Copy was blocked: the sheet is selected, press Ctrl+C or Cmd+C.'; }
+  catch (e) { showTab('sheet'); const r = document.createRange(); r.selectNodeContents($('sheet')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = 'Copy was blocked: the sheet is selected, press Ctrl+C or Cmd+C.'; }
 }
 $('copy').addEventListener('click', () => copySheet($('copied')));
 $('qCopy').addEventListener('click', () => copySheet($('qMsg')));
@@ -1433,9 +1463,30 @@ $('qShare').addEventListener('click', async () => {
   try { await navigator.share({ title: 'BrytLab band sheet', text: $('sheet').textContent }); $('qMsg').textContent = ''; }
   catch (e) { if (e && e.name !== 'AbortError') copySheet($('qMsg')); }
 });
-$('qVp').addEventListener('click', () => { const d = $('more'); d.open = true; $('vpCard').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
-$('qLy').addEventListener('click', () => { const d = $('more'); d.open = true; $('lyCard').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
-$('qMore').addEventListener('click', () => { const d = $('more'); d.open = true; d.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+// ---------- song tools: one tab at a time, so every tool is one tap away ----------
+const TABS = ['sheet', 'chords', 'lyrics', 'choir', 'keys', 'layers', 'tones'];
+function showTab(k, focus) {
+  if (!TABS.includes(k)) k = 'sheet';
+  for (const t of TABS) { const on = t === k, b = $('tb-' + t); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; $('tp-' + t).hidden = !on; }
+  const b = $('tb-' + k), row = $('tabs'); if (focus) b.focus();
+  row.scrollLeft = Math.max(0, b.offsetLeft - row.offsetLeft - (row.clientWidth - b.offsetWidth) / 2);
+  store.set('brytlab.tab', k);
+  if (k === 'choir') vpDraw(null); else if (k === 'lyrics') lyRender();
+}
+$('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('[role=tab]'); if (!b) return;
+  const stuck = $('tabs').getBoundingClientRect().top <= (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navh')) || 64) + 2;
+  showTab(b.id.slice(3)); if (stuck) $('more').scrollIntoView({ block: 'start' });
+});
+$('tabs').addEventListener('keydown', (e) => {
+  const i = TABS.indexOf((document.activeElement.id || '').slice(3)); if (i < 0) return;
+  const j = { ArrowRight: (i + 1) % TABS.length, ArrowLeft: (i + TABS.length - 1) % TABS.length, Home: 0, End: TABS.length - 1 }[e.key];
+  if (j !== undefined) { e.preventDefault(); showTab(TABS[j], true); }
+});
+showTab(store.get('brytlab.tab', 'sheet'));
+// The tabs stick under the top bar while you scroll a long tool.
+const navH = () => document.documentElement.style.setProperty('--navh', `${(document.querySelector('.nav') || {}).offsetHeight || 64}px`);
+navH(); addEventListener('resize', navH);
 function quick({ layers }) {
   const seen = new Set(), chips = [];
   layers.filter((l) => l.conf >= 0.35).forEach((l) => { const n = l.kind === 'keys' && SHORT[l.name] ? SHORT[l.name] : l.name; if (seen.has(n)) return; seen.add(n); chips.push(`<span class="chip" style="color:var(${KC[l.kind]})">${esc(n)}</span>`); });
@@ -1527,6 +1578,7 @@ async function lsListen(mode) {
   } };
 }
 $('lsHero').addEventListener('click', () => { goLab(); openListen(true); });
+$('lsLab').addEventListener('click', () => openListen(true));
 $('lsTab').addEventListener('click', () => lsListen('tab'));
 $('lsMic').addEventListener('click', () => lsListen('mic'));
 $('lsClose').addEventListener('click', () => { if (lsRec) lsRec.finish('cancel'); lsMsg(''); $('lsBox').hidden = true; });
@@ -1734,8 +1786,8 @@ listMine();
       if (fl && bad) { const n = fl.cloneNode(); n.removeAttribute('id'); fl.after(n); }
       if (firstTime || document.getElementById('updToast')) return;
       const d = document.createElement('div'); d.className = 'toast'; d.id = 'updToast'; d.setAttribute('role', 'status');
-      d.innerHTML = 'A new version of BrytLab is ready. <button type="button" style="min-height:34px;margin-left:8px">Reload</button>';
-      d.querySelector('button').addEventListener('click', () => location.reload());
+      d.innerHTML = 'A new version of BrytLab is ready. <button type="button" style="min-height:34px;margin-left:8px">Reload</button><button type="button" style="min-height:34px;margin-left:6px">Later</button>';
+      const [rl, later] = d.querySelectorAll('button'); rl.addEventListener('click', () => location.reload()); later.addEventListener('click', () => d.remove());
       document.body.appendChild(d);
     });
     let deferred = null;
