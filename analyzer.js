@@ -257,7 +257,7 @@
   function toneDist(a, b) { let d = 0; for (let i = 0; i < TW.length; i++) d += TW[i] * ((a[i] || 0) - (b[i] || 0)) ** 2; return Math.sqrt(d / TWS); }
 
   // ---------- Tone library ----------
-  // Each tone: where to find it on Nord, Yamaha and Korg keyboards (category level, not an exact preset).
+  // Each tone: where to find it on Nord, Yamaha, Korg, Roland, Casio and Kurzweil keyboards (category level, not an exact preset).
   const FAMS = { piano: 'Acoustic and electric grand', ep: 'Electric piano', clav: 'Clav and harpsichord', organ: 'Organ', pad: 'Pad', ens: 'Strings and choir', brass: 'Brass', bells: 'Bells and mallets', synth: 'Synth pluck and lead' };
   const T = (id, name, short, fam, sustained, desc, nord, yamaha, korg) => ({ id, name, short, fam, famName: FAMS[fam], sustained, desc, brands: { Nord: nord, Yamaha: yamaha, Korg: korg } });
   const TONES = [
@@ -286,6 +286,35 @@
     T('pluck', 'Pluck synth', 'Pluck', 'synth', false, 'A short, bright synth pluck, often with delay.', 'Synth section, pluck patch', 'Synth pluck', 'Synth pluck'),
     T('synth_lead', 'Synth lead', 'Lead', 'synth', true, 'A single-note synth lead line.', 'Synth section, lead patch', 'Synth lead', 'Lead category'),
   ];
+  // Roland, Casio and Kurzweil: [Roland, Casio, Kurzweil], named after each maker's own sound categories
+  // (Roland FANTOM/JUNO/JUPITER categories, Casio tone groups, Kurzweil PC4 categories). Category level, not an exact preset.
+  const MORE = {
+    concert_grand: ['Ac.Piano category, a concert grand', 'PIANO group, GRAND PIANO (CONCERT on Privia)', 'Piano category, a concert grand'],
+    bright_grand: ['Pop Piano category', 'PIANO group, a bright grand (BRIGHT or MODERN)', 'Piano category, a bright pop grand'],
+    upright: ['Ac.Piano category, an upright piano', 'PIANO group, a mellow or upright piano', 'Piano category, an upright piano'],
+    house_piano: ['Pop Piano category, a bright dance piano', 'PIANO group, a bright dance piano', 'Piano category, a bright dance piano'],
+    electric_grand: ['Ac.Piano or E.Grand category, an electric grand', 'PIANO group, ELEC.GRAND PIANO', 'Piano or E. Piano category, an electric grand'],
+    rhodes: ['E.Piano1 category (vintage tine e-piano)', "E.PIANO group, ELEC.PIANO 1 (60'S E.PIANO on Privia)", 'E. Piano category, a tine (Rhodes-style) e-piano'],
+    wurlitzer: ['E.Piano1 category (reed, Wurly-style e-piano)', 'E.PIANO group, a reed (Wurly-style) e-piano if your model has one', 'E. Piano category, a reed (Wurly-style) e-piano'],
+    fm_ep: ['E.Piano2 category (FM e-piano)', 'E.PIANO group, FM E.PIANO', 'E. Piano category, an FM e-piano (VAST FM)'],
+    clavinet: ['Clav category', 'E.PIANO group, CLAVI', 'Clav category'],
+    harpsichord: ['Harpsichord category', 'PIANO group, HARPSICHORD', 'Clav category, a harpsichord'],
+    drawbar_organ: ['E.Organ category (tonewheel organ), rotary slow', 'ORGAN group, DRAWBAR or ROTARY ORGAN, rotary slow', 'Organ category, KB3 organ, Leslie slow'],
+    gospel_organ: ['E.Organ category (tonewheel organ), drawbars out, rotary fast', 'ORGAN group, ROTARY ORGAN, rotary fast', 'Organ category, KB3 organ, drawbars out, Leslie fast'],
+    combo_organ: ['E.Organ category, a transistor (combo) organ', 'ORGAN group, a 60s combo organ if your model has one', 'Organ category, a Vox or Farfisa style organ'],
+    pipe_organ: ['Pipe Organ category', 'ORGAN group, PIPE ORGAN', 'Organ category, a pipe organ'],
+    warm_pad: ['Synth Pad/Str category, a soft pad', 'SYNTH group, WARM PAD', 'Strings/Pad category, a warm pad'],
+    bright_pad: ['Synth Pad/Str or Synth Bellpad category, a bright pad', 'SYNTH group, a bright pad (BRIGHT SAW PAD or similar)', 'Strings/Pad category, a bright synth pad'],
+    synth_strings: ['Synth Pad/Str category, synth strings', 'STRINGS group, SYNTH-STRINGS', 'Strings/Pad category, synth strings'],
+    strings: ['Ensemble Strings category', 'STRINGS group, STRING ENSEMBLE or STEREO STRINGS', 'Strings/Pad category, orchestral strings'],
+    choir: ['Vox/Choir category', 'STRINGS group, CHOIR AAHS', 'Strings/Pad category, a choir or voices pad'],
+    brass: ['Ensemble Brass category', 'BRASS group, BRASS or STEREO BRASS', 'Brass/Wind category, a brass section'],
+    synth_brass: ['Synth Brass category', 'BRASS group, SYNTH-BRASS', 'Synth or Brass/Wind category, synth brass'],
+    bells: ['Bell, Mallet or Celesta category', 'E.PIANO group, VIBRAPHONE or CELESTA', 'Drum/Perc or Misc category, bells and mallets'],
+    pluck: ['Synth PolyKey or Synth Seq/Pop category, a pluck', 'SYNTH group, a pluck (PLUCK LEAD or similar)', 'Synth category, a pluck'],
+    synth_lead: ['Synth Lead category', 'SYNTH group, SQUARE LEAD or SAW LEAD', 'Synth category, a lead'],
+  };
+  for (const t of TONES) { const m = MORE[t.id]; Object.assign(t.brands, { Roland: m[0], Casio: m[1], Kurzweil: m[2] }); }
   const TONE = Object.fromEntries(TONES.map((t) => [t.id, t]));
   // Reference fingerprints, measured from synthesized performances of each tone (dev/train.js writes this block).
   /*PROTOS*/const PROTOS = {

@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0d0f12">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BrytLab">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff5d5d'/%3E%3Cpath d='M6 17h3l2-7 3 13 3-16 3 12 2-5h4' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BrytLab","url":"https://brytlab.vercel.app/","image":"https://brytlab.vercel.app/og.png","description":"Free in-browser song analyser for producers and music directors. Finds the tempo (BPM), key, chord progression and keyboard sound of any song, hears every layer of the mix and writes a band sheet for your players.","applicationCategory":"MultimediaApplication","operatingSystem":"Any (runs in the browser on Windows, Mac, Android and iPhone)","browserRequirements":"Requires a modern web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["BPM (tempo) finder with half and double time","Song key finder in sharps and flats (such as E♭ or F♯), with the chords of the key","Chord progression in numbers (1 5 6m 4), bar by bar","Keyboard sound finder: 24 Korg, Yamaha and Nord style tones, including layered (dual) patches","Layer detection: vocal, keys and bass","Vocals only and choir parts: soprano, alto and tenor split by pitch","Band sheet to share with musicians","Works offline and installs like an app"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"BrytLab","url":"https://brytlab.vercel.app/","image":"https://brytlab.vercel.app/og.png","description":"Free in-browser song analyser for producers and music directors. Finds the tempo (BPM), key, chord progression and keyboard sound of any song, hears every layer of the mix and writes a band sheet for your players.","applicationCategory":"MultimediaApplication","operatingSystem":"Any (runs in the browser on Windows, Mac, Android and iPhone)","browserRequirements":"Requires a modern web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["BPM (tempo) finder with half and double time","Song key finder in sharps and flats (such as E♭ or F♯), with the chords of the key","Chord progression in numbers (1 5 6m 4), bar by bar","Keyboard sound finder: 24 tone types with where to find them on Nord, Yamaha, Korg, Roland, Casio and Kurzweil keyboards, including layered (dual) patches","Layer detection: vocal, keys and bass","Vocals only and choir parts: soprano, alto and tenor split by pitch","Band sheet to share with musicians","Works offline and installs like an app"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@500&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -332,7 +332,7 @@ footer a{color:var(--ink)}
   <section class="card s5">
     <h2>Recreate the keys</h2>
     <p class="sub">A starting setup for your own keyboard.</p>
-    <div class="row2" style="margin:0 0 12px"><label for="myBrand" style="font-size:14px;color:var(--mute)">My keyboard</label><select id="myBrand" class="sel"><option value="">Nord, Yamaha and Korg</option><option>Nord</option><option>Yamaha</option><option>Korg</option></select></div>
+    <div class="row2" style="margin:0 0 12px"><label for="myBrand" style="font-size:14px;color:var(--mute)">My keyboard</label><select id="myBrand" class="sel"><option value="">All brands</option><option>Nord</option><option>Yamaha</option><option>Korg</option><option>Roland</option><option>Casio</option><option>Kurzweil</option></select></div>
     <div id="recipe" class="empty">Appears after analysis.</div>
     <div id="where" class="where"></div>
     <h2 style="margin-top:20px">Getting a good read</h2>
@@ -371,7 +371,7 @@ footer a{color:var(--ink)}
   <div class="faq">
     <details><summary>How do I find the BPM and key of a song?</summary><p>Press <b>Choose a song</b> and pick an MP3, M4A, WAV or video file. In a few seconds BrytLab shows the tempo in BPM, the key (such as E♭ or F♯), the chord progression in numbers (such as 1 5 6m 4) and the keyboard sound, and writes a band sheet you can share. To check another part, such as the chorus, drag on the waveform and press <b>Analyse this part</b>.</p></details>
     <details><summary>How accurate is it?</summary><p>Tempo, key and the drum pattern are usually reliable on clear sections. Naming the keyboard sound is an informed guess from how the notes strike, fade and spread in stereo, so always confirm by ear. Busy mixes, heavy reverb, vocals and guitars can blur the result.</p></details>
-    <details><summary>Can it name the exact keyboard or preset?</summary><p>It names one of 24 tone types modelled on classic Korg, Yamaha and Nord sounds (for example a Wurlitzer, a DX7-style FM piano or a B3 organ on fast rotary) and shows where to find that kind of sound on Nord, Yamaha and Korg keyboards. It can't tell which brand made a recording. For exact patch names, teach BrytLab your own patches under <b>My tones</b>: it then looks for them in every song.</p></details>
+    <details><summary>Can it name the exact keyboard or preset?</summary><p>It names one of 24 tone types modelled on classic Korg, Yamaha and Nord sounds (for example a Wurlitzer, a DX7-style FM piano or a B3 organ on fast rotary) and shows where to find that kind of sound on Nord, Yamaha, Korg, Roland, Casio and Kurzweil keyboards. Pick yours under <b>My keyboard</b> to see just that brand. It can't tell which brand made a recording. For exact patch names, teach BrytLab your own patches under <b>My tones</b>: it then looks for them in every song.</p></details>
     <details><summary>Which instruments does it detect?</summary><p>Lead vocal; 24 keyboard and synth tones (grand, upright, house and electric grand pianos, Rhodes, Wurlitzer, FM piano, clav, harpsichord, four organs, pads, synth strings, strings, choir, brass, synth brass, bells, plucks and leads) and their layers; and bass (plucked, 808 or sub). It also splits the singing into soprano, alto and tenor parts. Guitars are not identified yet.</p></details>
     <details><summary>My song won't open on my phone. What can I do?</summary><p>Open BrytLab in the phone's own browser (Chrome on Android, Safari on iPhone), not the browser inside WhatsApp, Facebook or Instagram. Then pick a song file: MP3, M4A, WAV or a video file such as MP4. On iPhone, MP3 or M4A work best. Songs inside Spotify, Apple Music, Boomplay or Audiomack are locked, so no website can open them; use a downloaded file instead.</p></details>
     <details><summary>Can BrytLab give me just the vocals, or each choir part?</summary><p>Yes. Choose the part of the song you want (up to 2 minutes) and press <b>Vocals only</b> to hear just the singing: BrytLab keeps what sits in the centre of the stereo mix and drops the drums and bass. Press <b>Save vocals</b> to keep it as a WAV file. Under <b>Vocals and choir parts</b>, press <b>Find the choir parts</b>: BrytLab finds the notes each voice sings and splits them by pitch into soprano, alto and tenor. Play or save each part as the singers' own voice, a clear guide tone, or the guide tone over the song, and read its notes. It works best on stereo song files and choir recordings, and it is a learning aid, not studio-quality separation, so check the notes by ear.</p></details>
@@ -647,7 +647,7 @@ footer a{color:var(--ink)}
   function toneDist(a, b) { let d = 0; for (let i = 0; i < TW.length; i++) d += TW[i] * ((a[i] || 0) - (b[i] || 0)) ** 2; return Math.sqrt(d / TWS); }
 
   // ---------- Tone library ----------
-  // Each tone: where to find it on Nord, Yamaha and Korg keyboards (category level, not an exact preset).
+  // Each tone: where to find it on Nord, Yamaha, Korg, Roland, Casio and Kurzweil keyboards (category level, not an exact preset).
   const FAMS = { piano: 'Acoustic and electric grand', ep: 'Electric piano', clav: 'Clav and harpsichord', organ: 'Organ', pad: 'Pad', ens: 'Strings and choir', brass: 'Brass', bells: 'Bells and mallets', synth: 'Synth pluck and lead' };
   const T = (id, name, short, fam, sustained, desc, nord, yamaha, korg) => ({ id, name, short, fam, famName: FAMS[fam], sustained, desc, brands: { Nord: nord, Yamaha: yamaha, Korg: korg } });
   const TONES = [
@@ -676,6 +676,35 @@ footer a{color:var(--ink)}
     T('pluck', 'Pluck synth', 'Pluck', 'synth', false, 'A short, bright synth pluck, often with delay.', 'Synth section, pluck patch', 'Synth pluck', 'Synth pluck'),
     T('synth_lead', 'Synth lead', 'Lead', 'synth', true, 'A single-note synth lead line.', 'Synth section, lead patch', 'Synth lead', 'Lead category'),
   ];
+  // Roland, Casio and Kurzweil: [Roland, Casio, Kurzweil], named after each maker's own sound categories
+  // (Roland FANTOM/JUNO/JUPITER categories, Casio tone groups, Kurzweil PC4 categories). Category level, not an exact preset.
+  const MORE = {
+    concert_grand: ['Ac.Piano category, a concert grand', 'PIANO group, GRAND PIANO (CONCERT on Privia)', 'Piano category, a concert grand'],
+    bright_grand: ['Pop Piano category', 'PIANO group, a bright grand (BRIGHT or MODERN)', 'Piano category, a bright pop grand'],
+    upright: ['Ac.Piano category, an upright piano', 'PIANO group, a mellow or upright piano', 'Piano category, an upright piano'],
+    house_piano: ['Pop Piano category, a bright dance piano', 'PIANO group, a bright dance piano', 'Piano category, a bright dance piano'],
+    electric_grand: ['Ac.Piano or E.Grand category, an electric grand', 'PIANO group, ELEC.GRAND PIANO', 'Piano or E. Piano category, an electric grand'],
+    rhodes: ['E.Piano1 category (vintage tine e-piano)', "E.PIANO group, ELEC.PIANO 1 (60'S E.PIANO on Privia)", 'E. Piano category, a tine (Rhodes-style) e-piano'],
+    wurlitzer: ['E.Piano1 category (reed, Wurly-style e-piano)', 'E.PIANO group, a reed (Wurly-style) e-piano if your model has one', 'E. Piano category, a reed (Wurly-style) e-piano'],
+    fm_ep: ['E.Piano2 category (FM e-piano)', 'E.PIANO group, FM E.PIANO', 'E. Piano category, an FM e-piano (VAST FM)'],
+    clavinet: ['Clav category', 'E.PIANO group, CLAVI', 'Clav category'],
+    harpsichord: ['Harpsichord category', 'PIANO group, HARPSICHORD', 'Clav category, a harpsichord'],
+    drawbar_organ: ['E.Organ category (tonewheel organ), rotary slow', 'ORGAN group, DRAWBAR or ROTARY ORGAN, rotary slow', 'Organ category, KB3 organ, Leslie slow'],
+    gospel_organ: ['E.Organ category (tonewheel organ), drawbars out, rotary fast', 'ORGAN group, ROTARY ORGAN, rotary fast', 'Organ category, KB3 organ, drawbars out, Leslie fast'],
+    combo_organ: ['E.Organ category, a transistor (combo) organ', 'ORGAN group, a 60s combo organ if your model has one', 'Organ category, a Vox or Farfisa style organ'],
+    pipe_organ: ['Pipe Organ category', 'ORGAN group, PIPE ORGAN', 'Organ category, a pipe organ'],
+    warm_pad: ['Synth Pad/Str category, a soft pad', 'SYNTH group, WARM PAD', 'Strings/Pad category, a warm pad'],
+    bright_pad: ['Synth Pad/Str or Synth Bellpad category, a bright pad', 'SYNTH group, a bright pad (BRIGHT SAW PAD or similar)', 'Strings/Pad category, a bright synth pad'],
+    synth_strings: ['Synth Pad/Str category, synth strings', 'STRINGS group, SYNTH-STRINGS', 'Strings/Pad category, synth strings'],
+    strings: ['Ensemble Strings category', 'STRINGS group, STRING ENSEMBLE or STEREO STRINGS', 'Strings/Pad category, orchestral strings'],
+    choir: ['Vox/Choir category', 'STRINGS group, CHOIR AAHS', 'Strings/Pad category, a choir or voices pad'],
+    brass: ['Ensemble Brass category', 'BRASS group, BRASS or STEREO BRASS', 'Brass/Wind category, a brass section'],
+    synth_brass: ['Synth Brass category', 'BRASS group, SYNTH-BRASS', 'Synth or Brass/Wind category, synth brass'],
+    bells: ['Bell, Mallet or Celesta category', 'E.PIANO group, VIBRAPHONE or CELESTA', 'Drum/Perc or Misc category, bells and mallets'],
+    pluck: ['Synth PolyKey or Synth Seq/Pop category, a pluck', 'SYNTH group, a pluck (PLUCK LEAD or similar)', 'Synth category, a pluck'],
+    synth_lead: ['Synth Lead category', 'SYNTH group, SQUARE LEAD or SAW LEAD', 'Synth category, a lead'],
+  };
+  for (const t of TONES) { const m = MORE[t.id]; Object.assign(t.brands, { Roland: m[0], Casio: m[1], Kurzweil: m[2] }); }
   const TONE = Object.fromEntries(TONES.map((t) => [t.id, t]));
   // Reference fingerprints, measured from synthesized performances of each tone (dev/train.js writes this block).
   /*PROTOS*/const PROTOS = {
@@ -1687,7 +1716,7 @@ $('go').addEventListener('click', async () => {
 });
 
 const TONES = ToneAnalyzer.TONES, TONE = Object.fromEntries(TONES.map((t) => [t.name, t])), SHORT = Object.fromEntries(TONES.map((t) => [t.name, t.short]));
-const BRANDS = ['Nord', 'Yamaha', 'Korg'];
+const BRANDS = ['Nord', 'Yamaha', 'Korg', 'Roland', 'Casio', 'Kurzweil'];
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
 const myBrand = () => $('myBrand').value;
 const findIt = (t) => (t ? (myBrand() ? [[myBrand(), t.brands[myBrand()]]] : BRANDS.map((b) => [b, t.brands[b]])) : []);
