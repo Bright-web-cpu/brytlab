@@ -39,3 +39,8 @@ Results are informed guesses from signal analysis, not a fingerprint. Confirm by
 - `test.js`: synthesized test mixes (`node test.js`)
 - `ai/`: the AI vocals (Demucs model in five parts, ONNX Runtime Web and `stems-worker.js`), downloaded only when someone asks for clean vocals; how it is built and the licences: `dev/stems/README.md` and `ai/NOTICE.txt`. The Demucs weights are for personal and research use only, so BrytLab stays free and non-commercial.
 - `dev/`: the tone library tools. `synth.js` makes reference performances of all 24 tones, `featpar.js` analyses them, `train.js` writes the reference fingerprints into `analyzer.js`, `check.js` scores held-out performances
+
+## Chords
+
+- **Chord AI on the device** (`ai/chords/`): madmom's CNN chord recogniser (Korzeniowski and Widmer 2016) ported to JavaScript (`chordnet.js`, inlined by `build.py`). Weights `chords-v1.bin` (float16, 2 MB) are CC BY-NC-SA 4.0, so BrytLab must stay non-commercial. Re-export with `dev/chords-export.py` in a Python env with madmom 0.16.1.
+- **Exact chords (Moises engine)**: `api/chords.js` is a Vercel function that forwards to Music.AI. Set `MUSICAI_API_KEY` and `MUSICAI_WORKFLOW` (slug of a workflow made from the "Transcribe chords" template) in Vercel's environment variables; the button only shows when both are set.

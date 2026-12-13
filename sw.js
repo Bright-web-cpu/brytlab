@@ -57,6 +57,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (u.origin === self.location.origin && /\/lrclib\//.test(u.pathname)) return; // lyrics search: always live from the network
+  if (u.origin === self.location.origin && /\/api\//.test(u.pathname)) return; // Exact chords (Music.AI bridge): always live
   if (u.origin === self.location.origin && /\/ai\//.test(u.pathname)) {
     if (/\.onnx\.\d+$/.test(u.pathname)) return; // model parts: the worker downloads and saves them
     e.respondWith(caches.open(AI_RT).then(async (c) => {

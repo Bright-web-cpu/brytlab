@@ -1,0 +1,35 @@
+All files in this repository are distributed under the following license:
+
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+
+The short version of this license:
+
+You are free to:
+
+  Share: copy and redistribute the material in any medium or format
+  Adapt: remix, transform, and build upon the material
+
+Under the following terms:
+
+  Attribution:   You must give appropriate credit, provide a link to the
+                 license, and indicate if changes were made.
+  NonCommercial: You must not use the material for commercial purposes.
+  ShareAlike:    If you remix, transform, or build upon the material, you must
+                 distribute your contributions under the same license as the
+                 original.
+
+All legal details can be found here:
+http://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+If you want to include any of these files (or a variation or modification
+thereof) or technology which utilises them in a commercial product, please
+contact Gerhard Widmer at http://www.cp.jku.at/people/widmer/.
+
+----
+chords-v1.bin and chords-v1.json are the chord recognition models of madmom 0.16.1
+(models/chords/2016/chords_cnnfeat.pkl and chords_cnncrf.pkl, by Filip Korzeniowski and the
+Institute of Computational Perception, JKU Linz, https://github.com/CPJKU/madmom), converted
+for BrytLab: batch normalisation folded into the convolutions, kernels flipped, stored as
+float16, with the log filterbank weights added. They are shared under the same licence
+(CC BY-NC-SA 4.0), for non-commercial use only. chordnet.js reimplements madmom's
+CNNChordFeatureProcessor and CRFChordRecognitionProcessor in JavaScript.

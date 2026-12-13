@@ -290,6 +290,7 @@ footer a{color:var(--ink)}
     <div class="cprog" id="prog"></div>
     <p class="sub" id="chKey" style="margin:12px 0 0"></p>
     <div class="cbars mono" id="chBars"></div>
+    <p class="sub" id="cnMsg" style="margin:10px 0 0" role="status"></p>
     <div class="row2" id="exRow" style="margin-top:14px" hidden><button id="exact" class="primary" disabled>Exact chords (Moises engine)</button><span id="exMsg" class="empty" style="font-size:14px" role="status"></span></div>
   </section>
 </div>
@@ -379,6 +380,7 @@ footer a{color:var(--ink)}
     <details><summary>Can BrytLab give me just the vocals?</summary><p>Yes. Choose the part of the song you want (up to 2 minutes) and press <b>Vocals only</b> to hear just the singing, or <b>Save vocals</b> to keep it as a WAV file. Drag on the waveform to pick a verse or chorus.</p></details>
     <details><summary>How does BrytLab take the instruments out of the singing?</summary><p>With <b>Demucs</b>, an AI model made by Meta that separates vocals from the band. It runs on your phone or computer, so your song is never uploaded. The first time, BrytLab asks before it downloads the model (about 110 MB, once); after that it works offline. A 1-minute part takes about 1 to 3 minutes on a computer and longer on a phone; it is faster in browsers that can use the graphics card. The model is free for personal, non-commercial use. If you say no to the download, or the AI can't run on your device, BrytLab uses its quick filter: it works at once, but keys and pads in the middle of the mix can stay in.</p></details>
     <details><summary>Can BrytLab listen to a song that is playing?</summary><p>Yes. Press <b>Listen</b> and play the song on a speaker near your phone or computer: BrytLab hears it through the microphone, in real time, for 30 seconds or up to 10 minutes. Pause other music on the same device first. On a computer with Chrome or Edge you can also press <b>Listen to a browser tab</b> and pick the tab the song is playing in, with <b>Also share tab audio</b> switched on: the recording is clean and silent. Nothing is uploaded or saved, and it works offline. A song file still gives the most accurate results.</p></details>
+    <details><summary>How does BrytLab find the chords?</summary><p>After each analysis, BrytLab's chord AI listens to the part again on your device and writes the chords in numbers. It is a published chord-recognition network (madmom, by Filip Korzeniowski and JKU Linz, free for non-commercial use), downloaded once (2 MB), then it works offline. On brytlab.vercel.app you can also press <b>Exact chords (Moises engine)</b> in the Chords tab: only then is the analysed part sent to Music.AI, the company behind Moises, and its chords replace BrytLab's. Results are kept on your device, so the same part is never sent twice.</p></details>
     <details><summary>Can I see the chords above the lyrics?</summary><p>Yes. Open <b>Chords + lyrics</b> after the song is analysed. If the song file has its title and artist saved inside it, press <b>Find the lyrics online</b>: BrytLab looks for timed lyrics in LRCLIB, a free lyrics database. The search goes through BrytLab's own site and sends only the title, artist and length. Otherwise paste the words, press <b>Time the lines</b> and tap <b>Next line</b> (or the space bar) as each line starts. BrytLab then writes the chord numbers or letters above the words, adds the intro and music breaks, highlights the line being sung when you press Play, and adds it all to the band sheet. Your lyrics and timing are saved on your device for next time.</p></details>
     <details><summary>Can BrytLab tell me the name of a song?</summary><p>When a song file has its title and artist saved inside it, as most downloaded and bought songs do, BrytLab shows them above the results and on the band sheet. It reads them from the file on your device, so it works offline. It can't name a song heard through <b>Listen</b> or a file with no title saved in it.</p></details>
     <details><summary>Does it work offline?</summary><p>Yes. Open BrytLab once with internet and it saves itself on your device; after that it loads and analyses with no connection at all. Press <b>Install app</b> at the top to add it to your home screen or desktop (on iPhone: Share, then Add to Home Screen). You can also download the offline copy below.</p></details>
@@ -394,6 +396,7 @@ footer a{color:var(--ink)}
 </div></footer>
 
 <script id="an">/*ANALYZER*/</script>
+<script id="cn">/*CHORDNET*/</script>
 <script>
 {
 const $ = (id) => document.getElementById(id);
@@ -621,7 +624,7 @@ function setBuf(b, name, tags = null) {
   for (let i = 0; i < bins; i++) { let m = 0; for (let j = i * step; j < (i + 1) * step && j < ch.length; j += 8) m = Math.max(m, Math.abs(ch[j]), Math.abs(ch2[j])); peaks[i] = m; mx = Math.max(mx, m); }
   peaks = peaks.map((v) => v / (mx || 1));
   const d = buf.duration; sel = [0, Math.min(d, MAXSEL)];
-  res = null; $('play').disabled = false; $('go').disabled = false; voxOn = false; vocRes = null; $('vox').disabled = false; voxUI(); updSel(); lyLoad(); exMsg(''); exUI();
+  res = null; $('play').disabled = false; $('go').disabled = false; voxOn = false; vocRes = null; $('vox').disabled = false; voxUI(); updSel(); lyLoad(); exMsg(''); exUI(); cnStop(); $('cnMsg').textContent = '';
   $('rBpm2').textContent = `${fmt(d)} song loaded`;
   setStatus(d > MAXSEL ? 'The first 10 minutes are selected. Drag to choose another part, then press Analyse this part.' : 'The whole song is selected. Press Analyse this part, or drag to pick a part.', 0);
 }
@@ -895,7 +898,7 @@ $('go').addEventListener('click', async () => {
   setStatus('Preparing the section…', 0.06);
   try {
     const [l, r] = await renderSel(), mySel = sel.slice();
-    const done = (out) => { out.layers = (out.layers || []).filter((l) => l.kind !== 'drums'); (out.sections || []).forEach((x) => { if (x.parts) x.parts = x.parts.filter((p) => p.kind !== 'drums'); }); $('go').disabled = false; res = out; resSel = mySel; exMsg(''); show(out); draw(); setStatus('Done. Select another part of the song to compare, for example the intro and the chorus.', 1); };
+    const done = (out) => { out.layers = (out.layers || []).filter((l) => l.kind !== 'drums'); (out.sections || []).forEach((x) => { if (x.parts) x.parts = x.parts.filter((p) => p.kind !== 'drums'); }); $('go').disabled = false; res = out; resSel = mySel; exMsg(''); show(out); cnRun(out, mySel); draw(); setStatus('Done. Select another part of the song to compare, for example the intro and the chorus.', 1); };
     const one = () => {
     let w = null; try { w = getWorker(); } catch (e) { w = null; }
     if (w) {
@@ -951,7 +954,7 @@ function renderChords(ch, m) {
   const minor = keyOf(m.key).minor, home = homeName(m.key);
   $('chKey').textContent = keyNums(m.key).length ? `Chords in the key: ${keyNums(m.key).join(' · ')}` : '';
   if (!ch) { $('chSub').textContent = 'BrytLab could not hear clear chords here. Try a part where the keys or guitar play chords, without a long drum break.'; $('prog').innerHTML = ''; $('chBars').innerHTML = ''; return; }
-  $('chSub').textContent = `Key ${home}, so the numbers count from ${home} (1 = ${home}).${minor ? ` The song's home chord is 6m (${chordLetter(((homeOf(m.key) + 9) % 12) + 'min', m.key)}).` : ''} ${ch.loopLen ? `This repeats every ${ch.loop.length} bar${ch.loop.length === 1 ? '' : 's'}` : 'No clear repeat, so these are the first bars'}${ch.heardIn && ch.of > 1 ? `, heard in ${ch.heardIn} of ${ch.of} parts` : ''}. ${ch.src === 'moises' ? 'Chords from Music.AI (Moises engine).' : level(ch.conf)[0].toUpperCase() + level(ch.conf).slice(1) + '.'}`;
+  $('chSub').textContent = `Key ${home}, so the numbers count from ${home} (1 = ${home}).${minor ? ` The song's home chord is 6m (${chordLetter(((homeOf(m.key) + 9) % 12) + 'min', m.key)}).` : ''} ${ch.loopLen ? `This repeats every ${ch.loop.length} bar${ch.loop.length === 1 ? '' : 's'}` : 'No clear repeat, so these are the first bars'}${ch.heardIn && ch.of > 1 ? `, heard in ${ch.heardIn} of ${ch.of} parts` : ''}. ${ch.src === 'moises' ? 'Chords from Music.AI (Moises engine).' : ch.src === 'ai' ? 'Chords from BrytLab\'s chord AI, worked out on this device.' : level(ch.conf)[0].toUpperCase() + level(ch.conf).slice(1) + '.'}`;
   const nums = barsNum(ch.loop, m.key), lets = barsLetter(ch.loop, m.key);
   $('prog').innerHTML = nums.map((n, i) => `<div class="cb"><b>${esc(n)}</b><small>${esc(lets[i])}</small></div>`).join('');
   const all = barsNum(ch.bars, m.key), rows = [];
@@ -983,11 +986,20 @@ function exKey(k, fallback) {
   return `${NOTES[r]} ${/^(minor|min|m)$/i.test(m[3] || '') ? 'minor' : 'major'}`;
 }
 // The chord list on BrytLab's bar grid: up to two chords a bar, then the loop that repeats (as the analyser does it).
-function exApply(list, key) {
+function exApply(list, key, src = 'moises', conf = 0.95) {
   const m = res.music, old = m.chords, len = resSel[1] - resSel[0];
-  const barSec = old && old.barSec ? old.barSec : 4 * 60 / (m.bpm || 120);
-  let t0 = old && old.times && old.times.length ? old.times[0] : 0; while (t0 - barSec > -0.25 * barSec) t0 -= barSec;
   const seg = list.map((c) => ({ s: c.start, e: Math.max(c.end, c.start), tok: exTok(c.chord) })).filter((c) => c.e > c.s);
+  // the bar grid: the analyser's, unless the chord changes clearly fit another bar length or start (the AI's times are exact)
+  const b0 = old && old.barSec ? old.barSec : 4 * 60 / (m.bpm || 120), g0 = old && old.times && old.times.length ? old.times[0] : 0;
+  const ch = []; for (let i = 1; i < seg.length; i++) if (seg[i].tok !== seg[i - 1].tok && seg[i].tok !== 'N' && seg[i].e - seg[i].s >= 0.4) ch.push(seg[i].s);
+  let barSec = b0, t0 = g0;
+  if (ch.length >= 3) {
+    const fit = (bs, ph) => { let h = 0; for (const t of ch) { const d = (((t - ph) % bs) + bs) % bs; if (Math.min(d, bs - d) < 0.12 * bs) h++; else if (Math.abs(d - bs / 2) < 0.08 * bs) h += 0.25; } return h / ch.length; };
+    const phases = ch.slice(0, 32), bestPh = (bs) => { let p = g0, v = fit(bs, g0), w = v + 0.1; for (const ph of phases) { const f = fit(bs, ph); if (f > w + 1e-9) { v = w = f; p = ph; } } return { p, v }; };
+    const own = bestPh(b0); t0 = own.p;
+    if (own.v < 0.8) { let best = own.v + 0.15; for (const k of [1.5, 0.75, 2, 0.5]) { const bs = b0 * k; if (bs < 1 || bs > 8) continue; const c = bestPh(bs); if (c.v > best + 1e-9) { best = c.v; barSec = bs; t0 = c.p; } } }
+  }
+  while (t0 - barSec > -0.25 * barSec) t0 -= barSec;
   const top = (a, b) => { const w = new Map(); for (const c of seg) { const o = Math.min(b, c.e) - Math.max(a, c.s); if (o > 0 && c.tok !== 'N') w.set(c.tok, (w.get(c.tok) || 0) + o); } const x = [...w.entries()].sort((p, q) => q[1] - p[1])[0]; return x && x[1] >= 0.2 * (b - a) ? x[0] : 'N'; };
   const bars = [], times = [];
   for (let t = Math.max(t0, -barSec / 2); t < len - barSec * 0.25; t += barSec) { const a = Math.max(0, t), h1 = top(a, t + barSec / 2), h2 = top(t + barSec / 2, t + barSec), u = [h1, h2].filter((x, j, arr) => x !== 'N' && arr.indexOf(x) === j); bars.push(u.length ? u : ['N']); times.push(a); }
@@ -1000,9 +1012,45 @@ function exApply(list, key) {
     if (loop.length === 4 && loop[0].join() === loop[2].join() && loop[1].join() === loop[3].join()) loop = loop.slice(0, 2);
   } else loop = bars.slice(0, Math.min(8, bars.length));
   if (key) { m.altKey = m.key !== key ? m.key : m.altKey; m.key = key; m.keyConf = Math.max(m.keyConf || 0, 0.9); }
-  m.chords = { bars, times, barSec, loop, loopLen, agree, conf: 0.95, src: 'moises' };
+  m.chords = { bars, times, barSec, loop, loopLen, agree, conf, src };
   show(res); lyRender();
 }
+// ---------- Chord AI on the device: madmom's CNN chord model (Korzeniowski and Widmer), ported to JavaScript in ai/chords ----------
+// After each analysis it listens to the same part again and replaces the built-in chord guess. Weights (2 MB) are fetched once,
+// then kept by the service worker, so it works offline. Long parts are split over several workers.
+const CN_V = 'v1', CN_W = "let net=null;onmessage=(e)=>{const d=e.data;if(d.buf){net=BrytChordNet.unpack(d.buf,d.meta);return;}const f=BrytChordNet.featRange(net,d.xs,d.off,d.n,d.sr,d.f0,d.f1,(p)=>postMessage({id:d.id,p}));postMessage({id:d.id,f},[f.buffer]);};";
+let cnData = null, cnNet = null, cnUrl = null, cnJob = null;
+function cnLoad() {
+  if (!cnData) cnData = Promise.all([fetch(`ai/chords/chords-${CN_V}.bin`).then((r) => { if (!r.ok) throw new Error('no model'); return r.arrayBuffer(); }), fetch(`ai/chords/chords-${CN_V}.json`).then((r) => r.json())])
+    .then(([buf, meta]) => { cnNet = BrytChordNet.unpack(buf.slice(0), meta); return { buf, meta }; }).catch((e) => { cnData = null; throw e; });
+  return cnData;
+}
+function cnStop() { if (cnJob) { cnJob.ws.forEach((w) => w.terminate()); cnJob = null; } }
+async function cnRun(mine, mySel) {
+  cnStop(); if (typeof BrytChordNet === 'undefined' || !buf || !OAC) return;
+  const job = { ws: [] }; cnJob = job; const say = (t) => { if (cnJob === job) $('cnMsg').textContent = t; };
+  try {
+    say('Checking the chords with the chord AI…');
+    const { buf: wbuf, meta } = await cnLoad(); if (cnJob !== job) return;
+    const sr = 22050, a = mySel[0], len = mySel[1] - mySel[0], off = new OAC(1, Math.ceil(len * sr), sr), s = off.createBufferSource();
+    s.buffer = buf; s.connect(off.destination); s.start(0, a, len); const x = (await off.startRendering()).getChannelData(0); if (cnJob !== job) return;
+    const nf = BrytChordNet.nFrames(x.length, sr), cores = navigator.hardwareConcurrency || 2, k = Math.max(1, Math.min(cores > 2 ? cores - 1 : 1, 6, Math.ceil(nf / 300)));
+    if (!cnUrl) cnUrl = URL.createObjectURL(new Blob([$('cn').textContent + '\n' + CN_W], { type: 'text/javascript' }));
+    const prog = new Array(k).fill(0), feat = new Float32Array(nf * 128);
+    await Promise.all(Array.from({ length: k }, (_, i) => new Promise((ok, bad) => {
+      const f0 = Math.floor(nf * i / k), f1 = Math.floor(nf * (i + 1) / k), [s0, s1] = BrytChordNet.needs(x.length, sr, f0, f1), w = new Worker(cnUrl); job.ws.push(w);
+      w.onerror = (e) => bad(e); w.onmessage = (e) => { if (e.data.f) { feat.set(e.data.f, f0 * 128); w.terminate(); ok(); } else { prog[i] = e.data.p; say(`Checking the chords with the chord AI… ${Math.round(100 * prog.reduce((p, v) => p + v, 0) / k)}%`); } };
+      w.postMessage({ buf: wbuf, meta }); w.postMessage({ id: i, xs: x.slice(s0, s1), off: s0, n: x.length, sr, f0, f1 });
+    })));
+    if (cnJob !== job) return; cnJob = null; $('cnMsg').textContent = '';
+    if (res !== mine) return;
+    if (res.music.chords && res.music.chords.src === 'moises') return;
+    const list = BrytChordNet.decode(cnNet, feat, nf);
+    if (!list.some((c) => c.chord !== 'N')) { $('cnMsg').textContent = 'The chord AI heard no clear chords in this part.'; return; }
+    exApply(list, '', 'ai', 0.8);
+  } catch (e) { if (cnJob === job) { cnJob = null; say(''); } }
+}
+if (typeof BrytChordNet !== 'undefined' && navigator.onLine !== false) setTimeout(() => { cnLoad().catch(() => {}); }, 4000);
 $('exact').addEventListener('click', async () => {
   if (!res || !resSel || !buf || exBusy) return;
   const a = resSel[0], len = Math.min(resSel[1] - resSel[0], 600), mine = res, ck = `${fileName}|${Math.round(buf.duration)}|${a.toFixed(1)}|${len.toFixed(1)}`;
