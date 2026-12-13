@@ -290,6 +290,7 @@ footer a{color:var(--ink)}
     <div class="cprog" id="prog"></div>
     <p class="sub" id="chKey" style="margin:12px 0 0"></p>
     <div class="cbars mono" id="chBars"></div>
+    <div class="row2" id="exRow" style="margin-top:14px" hidden><button id="exact" class="primary" disabled>Exact chords (Moises engine)</button><span id="exMsg" class="empty" style="font-size:14px" role="status"></span></div>
   </section>
 </div>
 <div class="grid tp" role="tabpanel" id="tp-lyrics" aria-labelledby="tb-lyrics" tabindex="0" hidden>
@@ -620,7 +621,7 @@ function setBuf(b, name, tags = null) {
   for (let i = 0; i < bins; i++) { let m = 0; for (let j = i * step; j < (i + 1) * step && j < ch.length; j += 8) m = Math.max(m, Math.abs(ch[j]), Math.abs(ch2[j])); peaks[i] = m; mx = Math.max(mx, m); }
   peaks = peaks.map((v) => v / (mx || 1));
   const d = buf.duration; sel = [0, Math.min(d, MAXSEL)];
-  res = null; $('play').disabled = false; $('go').disabled = false; voxOn = false; vocRes = null; $('vox').disabled = false; voxUI(); updSel(); lyLoad();
+  res = null; $('play').disabled = false; $('go').disabled = false; voxOn = false; vocRes = null; $('vox').disabled = false; voxUI(); updSel(); lyLoad(); exMsg(''); exUI();
   $('rBpm2').textContent = `${fmt(d)} song loaded`;
   setStatus(d > MAXSEL ? 'The first 10 minutes are selected. Drag to choose another part, then press Analyse this part.' : 'The whole song is selected. Press Analyse this part, or drag to pick a part.', 0);
 }
@@ -894,7 +895,7 @@ $('go').addEventListener('click', async () => {
   setStatus('Preparing the section…', 0.06);
   try {
     const [l, r] = await renderSel(), mySel = sel.slice();
-    const done = (out) => { out.layers = (out.layers || []).filter((l) => l.kind !== 'drums'); (out.sections || []).forEach((x) => { if (x.parts) x.parts = x.parts.filter((p) => p.kind !== 'drums'); }); $('go').disabled = false; res = out; resSel = mySel; show(out); draw(); setStatus('Done. Select another part of the song to compare, for example the intro and the chorus.', 1); };
+    const done = (out) => { out.layers = (out.layers || []).filter((l) => l.kind !== 'drums'); (out.sections || []).forEach((x) => { if (x.parts) x.parts = x.parts.filter((p) => p.kind !== 'drums'); }); $('go').disabled = false; res = out; resSel = mySel; exMsg(''); show(out); draw(); setStatus('Done. Select another part of the song to compare, for example the intro and the chorus.', 1); };
     const one = () => {
     let w = null; try { w = getWorker(); } catch (e) { w = null; }
     if (w) {
@@ -946,16 +947,91 @@ const keyNums = (key) => { const { r, minor } = keyOf(key); if (r < 0) return []
 const level = (v) => (v >= 0.7 ? 'clear' : v >= 0.4 ? 'likely' : 'rough guess');
 
 function renderChords(ch, m) {
+  exUI();
   const minor = keyOf(m.key).minor, home = homeName(m.key);
   $('chKey').textContent = keyNums(m.key).length ? `Chords in the key: ${keyNums(m.key).join(' · ')}` : '';
   if (!ch) { $('chSub').textContent = 'BrytLab could not hear clear chords here. Try a part where the keys or guitar play chords, without a long drum break.'; $('prog').innerHTML = ''; $('chBars').innerHTML = ''; return; }
-  $('chSub').textContent = `Key ${home}, so the numbers count from ${home} (1 = ${home}).${minor ? ` The song's home chord is 6m (${chordLetter(((homeOf(m.key) + 9) % 12) + 'min', m.key)}).` : ''} ${ch.loopLen ? `This repeats every ${ch.loop.length} bar${ch.loop.length === 1 ? '' : 's'}` : 'No clear repeat, so these are the first bars'}${ch.heardIn && ch.of > 1 ? `, heard in ${ch.heardIn} of ${ch.of} parts` : ''}. ${level(ch.conf)[0].toUpperCase() + level(ch.conf).slice(1)}.`;
+  $('chSub').textContent = `Key ${home}, so the numbers count from ${home} (1 = ${home}).${minor ? ` The song's home chord is 6m (${chordLetter(((homeOf(m.key) + 9) % 12) + 'min', m.key)}).` : ''} ${ch.loopLen ? `This repeats every ${ch.loop.length} bar${ch.loop.length === 1 ? '' : 's'}` : 'No clear repeat, so these are the first bars'}${ch.heardIn && ch.of > 1 ? `, heard in ${ch.heardIn} of ${ch.of} parts` : ''}. ${ch.src === 'moises' ? 'Chords from Music.AI (Moises engine).' : level(ch.conf)[0].toUpperCase() + level(ch.conf).slice(1) + '.'}`;
   const nums = barsNum(ch.loop, m.key), lets = barsLetter(ch.loop, m.key);
   $('prog').innerHTML = nums.map((n, i) => `<div class="cb"><b>${esc(n)}</b><small>${esc(lets[i])}</small></div>`).join('');
   const all = barsNum(ch.bars, m.key), rows = [];
   for (let i = 0; i < Math.min(all.length, 48); i += 4) rows.push(`${fmt(resSel[0] + ch.times[i]).padStart(5)}  <b>${esc(barLine(all.slice(i, i + 4)))}</b>`);
   $('chBars').innerHTML = rows.length ? 'Bar by bar\n' + rows.join('\n') + (all.length > 48 ? '\n…' : '') : '';
 }
+// ---------- Exact chords: Music.AI (the engine behind Moises) through BrytLab's own server, which keeps the key secret ----------
+// The analysed part is sent as a WAV to Music.AI; the chords come back with times and replace BrytLab's own guess.
+const EX_KEY = 'brytlab.exact.v1';
+let exOk = false, exBusy = false;
+if (/\.vercel\.app$/.test(location.hostname)) fetch('/api/chords?step=check', { cache: 'no-store' }).then((r) => r.json()).then((j) => { exOk = !!(j && j.on); exUI(); }).catch(() => {});
+function exUI() {
+  $('exRow').hidden = !exOk; $('exact').disabled = exBusy || !res || !resSel || !buf;
+  $('exact').textContent = exBusy ? 'Getting exact chords…' : res && res.music && res.music.chords && res.music.chords.src === 'moises' ? 'Exact chords again' : 'Exact chords (Moises engine)';
+}
+const exMsg = (t) => { $('exMsg').textContent = t; };
+const exJson = async (url, opt) => { const r = await fetch(url, { cache: 'no-store', ...opt }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || `Server error ${r.status}`); return j; };
+async function exWav(a, len, sr) { const off = new OAC(1, Math.ceil(len * sr), sr), s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start(0, a, len); return (await wav16(await off.startRendering()).arrayBuffer()); }
+// "F#m7", "Bb:maj", "C/E", "N" -> the analyser's tokens ("6min", "10maj", "0maj", "N")
+function exTok(name) {
+  const m = /^\s*([A-G])([#b♯♭]?)(.*)$/.exec(String(name || '')); if (!m) return 'N';
+  const r = ((['C', '', 'D', '', 'E', 'F', '', 'G', '', 'A', '', 'B'].indexOf(m[1]) + (/[#♯]/.test(m[2]) ? 1 : /[b♭]/.test(m[2]) ? -1 : 0)) + 12) % 12;
+  const q = m[3].replace(/^:/, '').replace(/\/.*$/, '').trim();
+  return r + (/^(dim|o|°|m7b5|min7b5|hdim)/i.test(q) ? (/^(m7b5|min7b5|hdim)/i.test(q) ? 'min' : 'dim') : /^(m(?!aj)|min|-)/.test(q) ? 'min' : 'maj');
+}
+function exKey(k, fallback) {
+  const m = /^\s*([A-G])([#b♯♭]?)\s*:?\s*(major|minor|maj|min|m)?/i.exec(String(k || '')); if (!m) return fallback;
+  const r = ((['C', '', 'D', '', 'E', 'F', '', 'G', '', 'A', '', 'B'].indexOf(m[1].toUpperCase()) + (/[#♯]/.test(m[2]) ? 1 : /[b♭]/.test(m[2]) ? -1 : 0)) + 12) % 12;
+  return `${NOTES[r]} ${/^(minor|min|m)$/i.test(m[3] || '') ? 'minor' : 'major'}`;
+}
+// The chord list on BrytLab's bar grid: up to two chords a bar, then the loop that repeats (as the analyser does it).
+function exApply(list, key) {
+  const m = res.music, old = m.chords, len = resSel[1] - resSel[0];
+  const barSec = old && old.barSec ? old.barSec : 4 * 60 / (m.bpm || 120);
+  let t0 = old && old.times && old.times.length ? old.times[0] : 0; while (t0 - barSec > -0.25 * barSec) t0 -= barSec;
+  const seg = list.map((c) => ({ s: c.start, e: Math.max(c.end, c.start), tok: exTok(c.chord) })).filter((c) => c.e > c.s);
+  const top = (a, b) => { const w = new Map(); for (const c of seg) { const o = Math.min(b, c.e) - Math.max(a, c.s); if (o > 0 && c.tok !== 'N') w.set(c.tok, (w.get(c.tok) || 0) + o); } const x = [...w.entries()].sort((p, q) => q[1] - p[1])[0]; return x && x[1] >= 0.2 * (b - a) ? x[0] : 'N'; };
+  const bars = [], times = [];
+  for (let t = Math.max(t0, -barSec / 2); t < len - barSec * 0.25; t += barSec) { const a = Math.max(0, t), h1 = top(a, t + barSec / 2), h2 = top(t + barSec / 2, t + barSec), u = [h1, h2].filter((x, j, arr) => x !== 'N' && arr.indexOf(x) === j); bars.push(u.length ? u : ['N']); times.push(a); }
+  const tb = bars.map((b) => b.join(' ')), agreeAt = (L) => { let a = 0, n = 0; for (let i = 0; i + L < tb.length; i++) { if (tb[i] === 'N' && tb[i + L] === 'N') continue; n++; if (tb[i] === tb[i + L]) a++; } return n >= 2 ? a / n : 0; };
+  const cand = [1, 2, 3, 4, 6, 8].filter((L) => L + 2 <= tb.length).map((L) => ({ L, a: agreeAt(L) })), best = cand.reduce((x, y) => (y.a > x.a ? y : x), { L: 0, a: 0 });
+  let loopLen = 0, agree = 0; for (const c of cand) if (c.a >= best.a - 0.08 && c.a >= 0.45) { loopLen = c.L; agree = c.a; break; }
+  let loop;
+  if (loopLen) {
+    loop = []; for (let p = 0; p < loopLen; p++) { const cnt = new Map(); for (let i = p; i < tb.length; i += loopLen) if (tb[i] !== 'N') cnt.set(tb[i], (cnt.get(tb[i]) || 0) + 1); const x = [...cnt.entries()].sort((q, r) => r[1] - q[1])[0]; loop.push(x ? x[0].split(' ') : ['N']); }
+    if (loop.length === 4 && loop[0].join() === loop[2].join() && loop[1].join() === loop[3].join()) loop = loop.slice(0, 2);
+  } else loop = bars.slice(0, Math.min(8, bars.length));
+  if (key) { m.altKey = m.key !== key ? m.key : m.altKey; m.key = key; m.keyConf = Math.max(m.keyConf || 0, 0.9); }
+  m.chords = { bars, times, barSec, loop, loopLen, agree, conf: 0.95, src: 'moises' };
+  show(res); lyRender();
+}
+$('exact').addEventListener('click', async () => {
+  if (!res || !resSel || !buf || exBusy) return;
+  const a = resSel[0], len = Math.min(resSel[1] - resSel[0], 600), mine = res, ck = `${fileName}|${Math.round(buf.duration)}|${a.toFixed(1)}|${len.toFixed(1)}`;
+  const saved = (store.get(EX_KEY, {}) || {})[ck];
+  if (saved && Array.isArray(saved.chords)) { exApply(saved.chords, exKey(saved.key, res.music.key)); exMsg('Exact chords from Music.AI (saved on this device from last time).'); return; }
+  exBusy = true; exUI();
+  try {
+    exMsg('Preparing the part…');
+    let url = null;
+    try { const wav = await exWav(a, len, 22050), u = await exJson('/api/chords?step=upload'); exMsg('Sending the part to Music.AI…'); const p = await fetch(u.uploadUrl, { method: 'PUT', body: wav }); if (p.ok) url = u.downloadUrl; } catch (e) { /* storage refused the browser: go through BrytLab's server */ }
+    if (!url) { const l2 = Math.min(len, 190), wav = await exWav(a, l2, 11025); exMsg(`Sending the part to Music.AI${l2 < len ? ' (first 3 minutes)' : ''}…`); url = (await exJson('/api/chords?step=put', { method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: wav })).downloadUrl; }
+    const { id } = await exJson('/api/chords?step=job', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ inputUrl: url }) });
+    const t0 = Date.now(); let j;
+    for (;;) {
+      await new Promise((ok) => setTimeout(ok, 3000));
+      j = await exJson(`/api/chords?step=status&id=${encodeURIComponent(id)}`);
+      if (j.status === 'SUCCEEDED' || j.status === 'FAILED') break;
+      exMsg(`Music.AI is listening for the chords… ${Math.round((Date.now() - t0) / 1000)} s`);
+      if (Date.now() - t0 > 6 * 60e3) throw new Error('Music.AI took too long. Try again in a minute.');
+    }
+    if (j.status === 'FAILED') throw new Error(j.error || 'Music.AI could not read this part.');
+    if (res !== mine) { exMsg('You analysed another part meanwhile. Press Exact chords again.'); return; }
+    const all = store.get(EX_KEY, {}) || {}; all[ck] = { chords: j.chords, key: j.key || '', at: Date.now() };
+    Object.keys(all).sort((p, q) => (all[q].at || 0) - (all[p].at || 0)).slice(30).forEach((k) => delete all[k]); store.set(EX_KEY, all);
+    exApply(j.chords, exKey(j.key, res.music.key)); exMsg('Exact chords from Music.AI, the engine behind Moises.');
+  } catch (e) { exMsg(navigator.onLine === false ? 'Exact chords need the internet. BrytLab\'s own chords still work offline.' : String(e.message || e)); }
+  finally { exBusy = false; exUI(); }
+});
+
 // ---------- Chords with lyrics: find timed lyrics online (LRCLIB) or paste and tap, then write the chords above the words ----------
 const LY_KEY = 'brytlab.lyrics.v1';
 let ly = { text: '', t: [], gaps: [], off: 0, src: '', timing: false, i: 0 };
