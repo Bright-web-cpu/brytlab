@@ -82,6 +82,7 @@ h2{font-size:18px;margin:0 0 4px;line-height:1.25}.sub{color:var(--mute);font-si
 .chip{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
 .sec .pt{font-weight:600}.sec .bp{text-align:right;color:var(--mute);white-space:nowrap}
 .cprog{display:flex;flex-wrap:wrap;gap:8px}.cprog .cb{min-width:70px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--pan2)}
+.cprog .cb small.hlp{color:var(--acc2)}.chhow{margin:12px 0 0;padding-left:20px;display:grid;gap:4px}
 .cprog .cb b{display:block;font:700 24px/1.2 var(--mono,ui-monospace),monospace;color:var(--ink)}.cprog .cb small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
 #lyText{width:100%;font:500 15px/1.5 Manrope,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);color:var(--ink);resize:vertical;margin:10px 0}
 .lynow{background:var(--pan2);border:1px solid var(--acc);border-radius:12px;padding:14px 16px;margin:12px 0}.lynow small{color:var(--mute);font-size:13px;display:block}.lynow b{display:block;font-size:clamp(18px,2.4vw,24px);margin:6px 0 4px}.lynow span{color:var(--mute);font-size:14px}
@@ -288,6 +289,7 @@ footer a{color:var(--ink)}
     <h2>Chord progression</h2>
     <p class="sub" id="chSub">The chords that repeat, written in numbers. They appear here after analysis.</p>
     <div class="cprog" id="prog"></div>
+    <ul class="sub chhow" id="chHow"></ul>
     <p class="sub" id="chKey" style="margin:12px 0 0"></p>
     <div class="cbars mono" id="chBars"></div>
     <p class="sub" id="cnMsg" style="margin:10px 0 0" role="status"></p>
@@ -1825,7 +1827,7 @@ const relKey = (key) => keyName(relOf(key));
 const DEG = ['1', '♭2', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7'];
 const homeOf = (key) => { const { r, minor } = keyOf(key); return r < 0 ? 0 : minor ? (r + 3) % 12 : r; };
 const chordNum = (tok, key) => { if (!tok || tok === 'N') return '–'; const c = parseInt(tok, 10), q = tok.replace(/^\d+/, ''); return DEG[(c - homeOf(key) + 12) % 12] + (q === 'min' ? 'm' : q === 'dim' ? 'dim' : ''); };
-const chordLetter = (tok, key) => { if (!tok || tok === 'N') return '–'; const c = parseInt(tok, 10), q = tok.replace(/^\d+/, ''), { r, minor } = keyOf(key); return (r < 0 ? SHARPS : spell(r, minor))[c] + (q === 'min' ? 'm' : q === 'dim' ? 'dim' : ''); };
+const chordLetter = (tok, key) => { if (!tok || tok === 'N') return '–'; const c = parseInt(tok, 10), q = tok.replace(/^\d+/, ''), { r, minor } = keyOf(key), dg = r < 0 ? '' : DEG[(c - homeOf(key) + 12) % 12]; return (r < 0 ? SHARPS : dg[0] === '♭' ? FLATS : dg[0] === '♯' ? SHARPS : spell(r, minor))[c] + (q === 'min' ? 'm' : q === 'dim' ? 'dim' : ''); };
 const barsNum = (bars, key) => bars.map((b) => b.map((t) => chordNum(t, key)).join(' '));
 const barsLetter = (bars, key) => bars.map((b) => b.map((t) => chordLetter(t, key)).join(' '));
 const progLine = (bars, key) => { const n = barsNum(bars, key); return bars.some((b) => b.length > 1) ? n.join(' | ') : n.join('  '); };
@@ -1833,17 +1835,38 @@ const barLine = (cells) => `| ${cells.join(' | ')} |`;
 const homeName = (key) => { const { r, minor } = keyOf(key); return r < 0 ? '' : spell(r, minor)[homeOf(key)]; };
 const keyNums = (key) => { const { r, minor } = keyOf(key); if (r < 0) return []; const h = homeOf(key), n = spell(r, minor); return [[0, ''], [2, 'm'], [4, 'm'], [5, ''], [7, ''], [9, 'm'], [11, 'dim']].map(([st, t]) => `${DEG[st]}${t} ${n[(h + st) % 12]}${t}`); };
 const level = (v) => (v >= 0.7 ? 'clear' : v >= 0.4 ? 'likely' : 'rough guess');
+// Plain words for beginners: "E♭ major", and what a number with ♭ or ♯ means.
+const QW = { maj: 'major', min: 'minor', dim: 'diminished' };
+const chordWords = (tok, key) => { if (!tok || tok === 'N') return 'no chord'; const q = tok.replace(/^\d+/, ''); return chordLetter(tok.replace(/[a-z]+$/, '') + 'maj', key) + ' ' + (QW[q] || 'major'); };
+function numHelp(tok, key) {
+  if (!tok || tok === 'N') return '';
+  const n = chordNum(tok, key), d = /^([♭♯])(\d)/.exec(n); if (!d) return '';
+  const { r, minor } = keyOf(key), nm = r < 0 ? SHARPS : spell(r, minor), h = homeOf(key), st = { 1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11 }[d[2]];
+  return `Note ${d[2]} is ${nm[(h + st) % 12]}; one step ${d[1] === '♭' ? 'down' : 'up'} is ${chordLetter(tok.replace(/[a-z]+$/, '') + 'maj', key)}`;
+}
+// "How to read the numbers", only the parts the chords use
+function numGuide(bars, key) {
+  const toks = [].concat(...bars).filter((t) => t && t !== 'N'), nums = toks.map((t) => chordNum(t, key));
+  const { r, minor } = keyOf(key); if (r < 0) return [];
+  const nm = spell(r, minor), h = homeOf(key), scale = [0, 2, 4, 5, 7, 9, 11].map((st, i) => `${i + 1}=${nm[(h + st) % 12]}`).join(' ');
+  const L = [`The numbers count the notes of the ${nm[h]} major scale: ${scale}. Each number is the chord built on that note.`];
+  if (nums.some((n) => /m$/.test(n))) L.push('m means minor: a softer, sadder sound (6m = the minor chord on note 6).');
+  if (nums.some((n) => /[♭♯]/.test(n))) L.push('♭ (flat) means one step lower, ♯ (sharp) one step higher: one step is the very next key on the piano, black or white. So ♭3 is the chord one step below 3. These chords come from outside the key.');
+  if (nums.some((n) => /dim$/.test(n))) L.push('dim means diminished: a tense chord that wants to move on.');
+  return L;
+}
 
 function renderChords(ch, m) {
   exUI();
   const minor = keyOf(m.key).minor, home = homeName(m.key);
   $('chKey').textContent = keyNums(m.key).length ? `Chords in the key: ${keyNums(m.key).join(' · ')}` : '';
-  if (!ch) { $('chSub').textContent = 'BrytLab could not hear clear chords here. Try a part where the keys or guitar play chords, without a long drum break.'; $('prog').innerHTML = ''; $('chBars').innerHTML = ''; return; }
+  if (!ch) { $('chSub').textContent = 'BrytLab could not hear clear chords here. Try a part where the keys or guitar play chords, without a long drum break.'; $('prog').innerHTML = ''; $('chBars').innerHTML = ''; $('chHow').innerHTML = ''; return; }
   $('chSub').textContent = `Key ${home}, so the numbers count from ${home} (1 = ${home}).${minor ? ` The song's home chord is 6m (${chordLetter(((homeOf(m.key) + 9) % 12) + 'min', m.key)}).` : ''} ${ch.loopLen ? `This repeats every ${ch.loop.length} bar${ch.loop.length === 1 ? '' : 's'}` : 'No clear repeat, so these are the first bars'}${ch.heardIn && ch.of > 1 ? `, heard in ${ch.heardIn} of ${ch.of} parts` : ''}. ${ch.src === 'moises' ? 'Chords from Music.AI (Moises engine).' : ch.src === 'ai' ? 'Chords from BrytLab\'s chord AI, worked out on this device.' : level(ch.conf)[0].toUpperCase() + level(ch.conf).slice(1) + '.'}`;
   const nums = barsNum(ch.loop, m.key), lets = barsLetter(ch.loop, m.key);
-  $('prog').innerHTML = nums.map((n, i) => `<div class="cb"><b>${esc(n)}</b><small>${esc(lets[i])}</small></div>`).join('');
-  const all = barsNum(ch.bars, m.key), rows = [];
-  for (let i = 0; i < Math.min(all.length, 48); i += 4) rows.push(`${fmt(resSel[0] + ch.times[i]).padStart(5)}  <b>${esc(barLine(all.slice(i, i + 4)))}</b>`);
+  $('prog').innerHTML = ch.loop.map((b, i) => `<div class="cb"><b>${esc(nums[i])}</b><small>${esc(b.map((t) => chordWords(t, m.key)).join(', then '))}</small>${b.map((t) => numHelp(t, m.key)).filter(Boolean).map((x) => `<small class="hlp">${esc(x)}</small>`).join('')}</div>`).join('');
+  $('chHow').innerHTML = numGuide(ch.bars.concat(ch.loop), m.key).map((x) => `<li>${esc(x)}</li>`).join('');
+  const all = barsNum(ch.bars, m.key), allL = barsLetter(ch.bars, m.key), rows = [];
+  for (let i = 0; i < Math.min(all.length, 48); i += 4) rows.push(`${fmt(resSel[0] + ch.times[i]).padStart(5)}  <b>${esc(barLine(all.slice(i, i + 4)))}</b>   ${esc(allL.slice(i, i + 4).join('  '))}`);
   $('chBars').innerHTML = rows.length ? 'Bar by bar\n' + rows.join('\n') + (all.length > 48 ? '\n…' : '') : '';
 }
 // ---------- Exact chords: Music.AI (the engine behind Moises) through BrytLab's own server, which keeps the key secret ----------
@@ -2237,6 +2260,7 @@ function sheet({ guess: g, layers, music: m, sections, keysFrom, mine }) {
   L.push(`Numbers: 1 = ${homeName(m.key)}`);
   if (ch) L.push(`Chords:  ${barLine(barsNum(ch.loop, m.key))}  (${barsLetter(ch.loop, m.key).join(' ')}${ch.loopLen ? `, repeats every ${ch.loop.length} bar${ch.loop.length === 1 ? '' : 's'}` : ''}; ${level(ch.conf)})`);
   else L.push('Chords:  not clear in this section');
+  if (ch) { L.push(`Names:   ${ch.loop.map((b) => b.map((t) => chordWords(t, m.key)).join(', then ')).join(' | ')}`); numGuide(ch.bars.concat(ch.loop), m.key).forEach((x) => L.push(`         ${x}`)); }
   L.push(`In key:  ${keyNums(m.key).join('  ')}`, '');
   L.push('PARTS');
   const keys = layers.filter((l) => l.kind === 'keys');
