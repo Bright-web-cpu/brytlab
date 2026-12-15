@@ -288,7 +288,7 @@ footer a{color:var(--ink)}
   <section class="card s12">
     <h2>Chord progression</h2>
     <p class="sub" id="chSub">The chords that repeat, written in numbers. They appear here after analysis.</p>
-    <div class="row2" style="margin:0 0 12px"><label for="easySel" style="font-size:14px;color:var(--mute)">Chord names</label><select id="easySel" class="sel"><option value="e">Easy (as if in C)</option><option value="r">Real names</option></select></div>
+    <div class="row2" style="margin:0 0 12px"><label for="easySel" style="font-size:14px;color:var(--mute)">Chord names</label><select id="easySel" class="sel"><option value="s">Plain letters (C G A F)</option><option value="e">Full names (C G Am F)</option><option value="r">Real key names</option></select></div>
     <p class="sub" id="easyNote" style="margin:0 0 12px;color:var(--acc2)"></p>
     <div class="cprog" id="prog"></div>
     <ul class="sub chhow" id="chHow"></ul>
@@ -1828,17 +1828,20 @@ const relKey = (key) => keyName(relOf(key));
 // Chord numbers count from the 1 of the major key (for a minor key, its relative major), as bands call them: 1 5 6m 4.
 const DEG = ['1', '♭2', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7'];
 const homeOf = (key) => { const { r, minor } = keyOf(key); return r < 0 ? 0 : minor ? (r + 3) % 12 : r; };
-const chordNum = (tok, key) => { if (!tok || tok === 'N') return '–'; const c = parseInt(tok, 10), q = tok.replace(/^\d+/, ''); return DEG[(c - homeOf(key) + 12) % 12] + (q === 'min' ? 'm' : q === 'dim' ? 'dim' : ''); };
+const chordNum = (tok, key) => { if (!tok || tok === 'N') return '–'; const c = parseInt(tok, 10), q = tok.replace(/^\d+/, ''); return DEG[(c - homeOf(key) + 12) % 12] + (plainOn ? '' : q === 'min' ? 'm' : q === 'dim' ? 'dim' : ''); };
 // Easy names (Brite 2026-12-15): letters as if the song were in C (or A minor), so beginners see C, F, G instead of E♭, A♭, B♭.
 // Numbers never change. The player sets the keyboard's Transpose (or a guitar capo) so it sounds in the real key.
-let easyOn = store.get('brytlab.easy', true) !== false;
+// Chord names (Brite 2026-12-15 "use the plain ones instead of Am"): 's' plain letters in C (C G A F, no m or dim) is the default,
+// 'e' full names in C (C G Am F), 'r' the real names in the song's key.
+let nameMode = store.get('brytlab.names', store.get('brytlab.easy', true) === false ? 'r' : 's'); if (!['s', 'e', 'r'].includes(nameMode)) nameMode = 's';
+let easyOn = nameMode !== 'r', plainOn = nameMode === 's';
 const vk = (key) => { const { r, minor } = keyOf(key); return easyOn && r >= 0 ? (minor ? 'A minor' : 'C major') : key; };
 const vt = (tok, key) => (!easyOn || !tok || tok === 'N' || keyOf(key).r < 0 ? tok : ((parseInt(tok, 10) - homeOf(key) + 12) % 12) + tok.replace(/^\d+/, ''));
 const easyShift = (key) => { const h = homeOf(key); return h > 6 ? h - 12 : h; };
 const easyText = (key) => { const t = easyShift(key), real = withEasy(false, () => homeName(key)); if (!easyOn || keyOf(key).r < 0 || t === 0) return ''; const capo = (t + 12) % 12;
   return `Easy names: the chords are written as if the song were in ${keyOf(key).minor ? 'A minor' : 'C'}. Set your keyboard's Transpose to ${t > 0 ? '+' : ''}${t} and play them as written: it will sound in ${real}, the real key.${capo <= 7 ? ` Guitar: capo on fret ${capo}.` : ''}`; };
-const withEasy = (on, f) => { const was = easyOn; easyOn = on; try { return f(); } finally { easyOn = was; } };
-const chordLetter = (tok0, key0) => { const tok = vt(tok0, key0), key = vk(key0); if (!tok || tok === 'N') return '–'; const c = parseInt(tok, 10), q = tok.replace(/^\d+/, ''), { r, minor } = keyOf(key), dg = r < 0 ? '' : DEG[(c - homeOf(key) + 12) % 12]; return (r < 0 ? SHARPS : dg[0] === '♭' ? FLATS : dg[0] === '♯' ? SHARPS : spell(r, minor))[c] + (q === 'min' ? 'm' : q === 'dim' ? 'dim' : ''); };
+const withEasy = (on, f) => { const was = easyOn, wp = plainOn; easyOn = on; if (!on) plainOn = false; try { return f(); } finally { easyOn = was; plainOn = wp; } };
+const chordLetter = (tok0, key0) => { const tok = vt(tok0, key0), key = vk(key0); if (!tok || tok === 'N') return '–'; const c = parseInt(tok, 10), q = tok.replace(/^\d+/, ''), { r, minor } = keyOf(key), dg = r < 0 ? '' : DEG[(c - homeOf(key) + 12) % 12]; return (r < 0 ? SHARPS : dg[0] === '♭' ? FLATS : dg[0] === '♯' ? SHARPS : spell(r, minor))[c] + (plainOn ? '' : q === 'min' ? 'm' : q === 'dim' ? 'dim' : ''); };
 const barsNum = (bars, key) => bars.map((b) => b.map((t) => chordNum(t, key)).join(' '));
 const barsLetter = (bars, key) => bars.map((b) => b.map((t) => chordLetter(t, key)).join(' '));
 const progLine = (bars, key) => { const n = barsNum(bars, key); return bars.some((b) => b.length > 1) ? n.join(' | ') : n.join('  '); };
@@ -1848,7 +1851,7 @@ const keyNums = (key0) => { const key = vk(key0), { r, minor } = keyOf(key); if 
 const level = (v) => (v >= 0.7 ? 'clear' : v >= 0.4 ? 'likely' : 'rough guess');
 // Plain words for beginners: "E♭ major", and what a number with ♭ or ♯ means.
 const QW = { maj: 'major', min: 'minor', dim: 'diminished' };
-const chordWords = (tok, key) => { if (!tok || tok === 'N') return 'no chord'; const q = tok.replace(/^\d+/, ''); return chordLetter(tok.replace(/[a-z]+$/, '') + 'maj', key) + ' ' + (QW[q] || 'major'); };
+const chordWords = (tok, key) => { if (!tok || tok === 'N') return 'no chord'; if (plainOn) return chordLetter(tok, key); const q = tok.replace(/^\d+/, ''); return chordLetter(tok.replace(/[a-z]+$/, '') + 'maj', key) + ' ' + (QW[q] || 'major'); };
 function numHelp(tok, key) {
   if (!tok || tok === 'N') return '';
   const n = chordNum(tok, key), d = /^([♭♯])(\d)/.exec(n); if (!d) return '';
@@ -1864,6 +1867,7 @@ function numGuide(bars, key) {
   if (nums.some((n) => /m$/.test(n))) L.push('m means minor: a softer, sadder sound (6m = the minor chord on note 6).');
   if (nums.some((n) => /[♭♯]/.test(n))) L.push('♭ (flat) means one step lower, ♯ (sharp) one step higher: one step is the very next key on the piano, black or white. So ♭3 is the chord one step below 3. These chords come from outside the key.');
   if (nums.some((n) => /dim$/.test(n))) L.push('dim means diminished: a tense chord that wants to move on.');
+  if (plainOn) L.push('Plain letters: each letter is the note the chord starts on. To see which chords are minor (like Am), set Chord names to Full names.');
   return L;
 }
 
@@ -2140,8 +2144,8 @@ $('lyBack').addEventListener('click', () => {
   if (!ly.timing || !ly.i) return; ly.i--; const back = ly.t[ly.i]; ly.t.length = ly.i; lyShow();
   lyPlay(Math.max(sel[0], back - 3)).catch(() => {});
 });
-$('easySel').value = easyOn ? 'e' : 'r';
-$('easySel').addEventListener('change', () => { easyOn = $('easySel').value === 'e'; store.set('brytlab.easy', easyOn); if (res) { show(res); lyRender(); } });
+$('easySel').value = nameMode;
+$('easySel').addEventListener('change', () => { nameMode = $('easySel').value; easyOn = nameMode !== 'r'; plainOn = nameMode === 's'; store.set('brytlab.names', nameMode); if (res) { show(res); lyRender(); } });
 $('lyAs').addEventListener('change', () => { store.set('brytlab.lyAs', $('lyAs').value); lyRender(); });
 $('lyAs').value = store.get('brytlab.lyAs', 'n') === 'l' ? 'l' : 'n';
 $('lyEarly').addEventListener('click', () => { ly.off = Math.round((ly.off - 0.5) * 10) / 10; lySave(); lyRender(); $('lyMsg').textContent = `Lines moved ${Math.abs(ly.off)} s ${ly.off < 0 ? 'earlier' : 'later'}.`; });
